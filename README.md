@@ -12,6 +12,12 @@ Die Regeln für die Zusammenarbeit stehen in [CLAUDE.md](CLAUDE.md).
 Zuordnung von Ausdrücken zu Mengenbildern am Würfelbeispiel, danach Herleitung des Additionssatzes; Einsatz in der Stunde zu Verknüpfungen von Ereignissen.
 https://joshknz02.github.io/mathe-applets/stochastik/verknuepfungen/
 
+### Funktionen
+
+**Transformationen von Funktionsgraphen (Wurzelfunktion)**
+Entdecken, wie der Graph von g(x) = a · f(x − c) + d aus dem Graphen von f(x) = √x entsteht: interaktiver Graph mit Reglern, geführte Teilaufgaben A bis D, Zusatz und Experimentiermodus; Einsatz in der Stunde zu Transformationen von Funktionsgraphen.
+https://joshknz02.github.io/mathe-applets/funktionen/transformationen-wurzel/
+
 ## Aufbau der Links
 
     https://joshknz02.github.io/mathe-applets/<thema>/<applet>/
