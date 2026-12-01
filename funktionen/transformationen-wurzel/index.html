@@ -7,16 +7,19 @@
 <meta name="color-scheme" content="light">
 <title>Transformationen von Funktionsgraphen</title>
 <style>
-  :root { --ink:#1d1d1f; --ink2:#6e6e73; --bg:#f5f5f7; --fill:#e8e8ed; --hair:rgba(0,0,0,.08); --rot:#D22C24; --blau:#1F4FC4; --gut:#1a7f37; --warn:#a14a00; --fokus:#0071e3; --ease:cubic-bezier(.32,.72,0,1); }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { --nav-900:#0e1a2b; --nav-text:#e6edf7; --nav-text-gedaempft:#a9b8cd; --flaeche:#f4f6fa; --karte:#fff; --linie:#d5dde8; --text:#1b2635; --text-gedaempft:#475569; --akzent:#1f5fcf; --akzent-dunkel:#174ba3; --akzent-hell:#e8f0fd; --gut:#14602f; --falsch:#8f1d17; --warnung-text:#7a4a00; --warnung-flaeche:#fdf1d9; --rot:#D22C24; --blau:#1F4FC4; --radius:8px; --ease-out:cubic-bezier(.23,1,.32,1); --schrift:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; }
+  * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  html { -webkit-tap-highlight-color: rgba(31,95,207,.15); }
   html, body { height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  body { margin: 0; background: var(--flaeche); color: var(--text); font: 400 16px/1.5 var(--schrift); overflow: hidden; }
   sub { font-size: .72em; line-height: 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   button, input, select, textarea { font: inherit; color: inherit; }
-  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
-  p { margin: 4px 0; }
+  button, summary, label, input[type=range] { touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+  p { margin: 4px 0; text-wrap: pretty; }
+  h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 
   /* Formeln */
   .fm { font-family: Cambria, "Cambria Math", "STIX Two Text", "Times New Roman", serif; font-size: 1.1em; white-space: nowrap; }
@@ -26,136 +29,140 @@
   .rad path { fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: miter; stroke-linecap: butt; }
   .wzi { border-top: 1.5px solid currentColor; padding: .12em .12em 0 .06em; line-height: 1.15; display: block; }
 
-  /* Aufbau */
-  .app { position: fixed; inset: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "kopf" "stage" "regler" "aufg"; }
-  .app.intro { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "kopf" "aufg"; }
+  /* Rahmen: dunkle Kopfleiste, Reiter, Inhalt */
+  .app { position: fixed; inset: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr); grid-template-areas: "kopf" "leiste" "stage" "regler" "aufg"; }
+  .app.intro { grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "kopf" "leiste" "aufg"; }
   .app.intro .stage, .app.intro .regler { display: none; }
-  .kopf { grid-area: kopf; padding: 8px 10px 6px; background: rgba(245,245,247,.82); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); position: relative; z-index: 2; }
-  .seg { position: relative; display: flex; max-width: 640px; margin: 0 auto; background: var(--fill); border-radius: 11px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
-  .seg::-webkit-scrollbar { display: none; }
-  .seg button { position: relative; z-index: 1; flex: 1 0 auto; min-height: 36px; padding: 0 11px; border: 0; background: transparent; border-radius: 9px; font-size: .92rem; font-weight: 500; color: var(--ink2); cursor: pointer; touch-action: manipulation; white-space: nowrap; transition: transform 100ms ease-out, color .2s; }
-  .seg button[aria-current="true"] { color: var(--ink); font-weight: 600; }
-  .seg button:active { transform: scale(.96); }
-  .ind { position: absolute; top: 2px; bottom: 2px; left: 0; width: 0; background: #fff; border-radius: 9px; box-shadow: 0 1px 3px rgba(0,0,0,.14), 0 0 0 .5px rgba(0,0,0,.05); transition: transform .38s var(--ease), width .38s var(--ease); }
+  .kopf { grid-area: kopf; background: var(--nav-900); color: var(--nav-text); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 1rem; }
+  .marke { margin: 0; font-size: 1rem; font-weight: 600; color: var(--nav-text); }
+  .kopf-kurs { color: var(--nav-text-gedaempft); font-size: .9rem; white-space: nowrap; }
+  .abschnittsleiste { grid-area: leiste; display: flex; gap: .25rem; padding: 0 .5rem; background: var(--karte); border-bottom: 2px solid var(--linie); overflow-x: auto; scrollbar-width: none; }
+  .abschnittsleiste::-webkit-scrollbar { display: none; }
+  .abschnittsleiste button { flex: none; min-height: 42px; padding: 0 .85rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -2px; border-radius: var(--radius) var(--radius) 0 0; background: transparent; color: var(--text); cursor: pointer; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease; }
+  .abschnittsleiste button:hover { background: var(--akzent-hell); }
+  .abschnittsleiste button[aria-current="true"] { color: var(--akzent-dunkel); font-weight: 600; border-bottom-color: var(--akzent); background: #fff; }
 
-  .stage { grid-area: stage; padding: 2px 10px 0; min-width: 0; }
+  .stage { grid-area: stage; padding: 6px 10px 0; min-width: 0; }
   .formel { text-align: center; line-height: 1.3; }
-  .formel .zeile1 { font-size: .98rem; font-weight: 600; letter-spacing: -.01em; }
-  .formel .zeile2 { font-size: .95rem; font-weight: 500; min-height: 1.3em; }
-  .graph { width: min(100%, calc(33vh * 1.1667)); width: min(100%, calc(33dvh * 1.1667)); aspect-ratio: 560 / 480; margin: 4px auto 0; background: #fff; border-radius: 18px; box-shadow: 0 0 0 .5px var(--hair), 0 6px 24px rgba(0,0,0,.06); overflow: hidden; }
+  .formel .zeile1 { font-size: .98rem; font-weight: 600; }
+  .formel .zeile2 { font-size: .95rem; min-height: 1.3em; color: var(--text-gedaempft); }
+  .graph { width: min(100%, calc(30vh * 1.1667)); width: min(100%, calc(30dvh * 1.1667)); aspect-ratio: 560 / 480; margin: 4px auto 0; background: #fff; border: 1px solid var(--linie); border-radius: var(--radius); overflow: hidden; }
   .graph svg { display: block; width: 100%; height: 100%; }
 
-  .regler { grid-area: regler; margin: 8px 10px 6px; padding: 6px 12px 8px; background: #fff; border-radius: 16px; box-shadow: 0 0 0 .5px var(--hair); min-width: 0; }
+  .regler { grid-area: regler; margin: 8px 10px 6px; padding: 4px 12px 8px; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius); min-width: 0; }
   .rz { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: 8px; }
-  .rz output { font: 600 1.02rem/1 Cambria, "Times New Roman", serif; white-space: nowrap; }
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin: 0; background: transparent; touch-action: pan-y; cursor: pointer; }
-  input[type=range]::-webkit-slider-runnable-track { height: 4px; background: #d1d1d6; border-radius: 2px; }
-  input[type=range]::-moz-range-track { height: 4px; background: #d1d1d6; border-radius: 2px; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; background: #fff; border: .5px solid rgba(0,0,0,.12); box-shadow: 0 2px 6px rgba(0,0,0,.28); transition: transform 100ms ease-out; }
-  input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: .5px solid rgba(0,0,0,.12); box-shadow: 0 2px 6px rgba(0,0,0,.28); }
-  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.08); }
-  input[type=range]:focus-visible { outline: none; }
-  input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--fokus); outline-offset: 2px; }
-  input[type=range]:focus-visible::-moz-range-thumb { outline: 3px solid var(--fokus); outline-offset: 2px; }
-  .werk { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .knopf { min-height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--fill); color: var(--ink); font-size: .9rem; font-weight: 500; cursor: pointer; touch-action: manipulation; transition: transform 100ms ease-out, opacity .2s; }
-  .knopf:active { transform: scale(.97); }
-  .knopf.voll { background: var(--ink); color: #fff; min-height: 44px; padding: 0 20px; font-size: 1rem; font-weight: 600; }
-  .knopf:disabled { opacity: .4; cursor: default; }
+  .rz output { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; height: 2.4rem; margin: 0; accent-color: var(--akzent); cursor: pointer; touch-action: pan-y; }
+  .werk { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .knopf, .knopf-zweit { font: inherit; border-radius: var(--radius); min-height: 44px; padding: 0 1.1rem; cursor: pointer; transition: background-color 150ms ease, transform 160ms var(--ease-out); }
+  .knopf { border: 0; background: var(--akzent); color: #fff; }
+  .knopf:hover { background: var(--akzent-dunkel); }
+  .knopf-zweit { border: 1px solid var(--akzent); background: #fff; color: var(--akzent-dunkel); }
+  .knopf-zweit:hover { background: var(--akzent-hell); }
+  .knopf:active, .knopf-zweit:active, .kachel:active { transform: scale(.97); }
+  .knopf:disabled { background: #8896ab; cursor: default; }
+  .werk .knopf-zweit { min-height: 36px; padding: 0 .8rem; font-size: .92rem; }
   .pill { position: relative; display: inline-flex; }
   .pill input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .pill span { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--fill); font-size: .88rem; font-weight: 500; transition: transform 100ms ease-out, background-color .2s; }
-  .pill input:checked + span { background: var(--ink); color: #fff; }
+  .pill span { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 .8rem; border: 1px solid var(--linie); border-radius: 999px; background: #fff; font-size: .92rem; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out); }
+  .pill input:hover + span { background: var(--akzent-hell); }
+  .pill input:checked + span { background: var(--akzent); border-color: var(--akzent); color: #fff; }
   .pill input:checked + span::before { content: "\2713"; font-weight: 700; }
   .pill input:active + span { transform: scale(.97); }
-  .pill input:focus-visible + span { outline: 3px solid var(--fokus); outline-offset: 2px; }
+  .pill input:focus-visible + span { outline: 3px solid var(--akzent); outline-offset: 2px; }
 
-  .aufg { grid-area: aufg; position: relative; overflow-y: auto; padding: 4px 12px 36px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-width: 0; }
-  #inhalt.ein { animation: ein .38s var(--ease); }
-  @keyframes ein { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .aufg { grid-area: aufg; position: relative; overflow-y: auto; padding: 8px 12px 36px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-width: 0; }
   @media (min-width: 700px), (orientation: landscape) and (min-width: 520px) {
-    .app { grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "kopf kopf" "stage regler" "stage aufg"; }
-    .app.intro { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "kopf" "aufg"; }
-    .stage { align-self: start; padding: 4px 8px 0 12px; }
-    .graph { width: min(100%, calc((100vh - 112px) * 1.1667)); width: min(100%, calc((100dvh - 112px) * 1.1667)); }
-    .regler { margin: 4px 12px 6px 4px; }
+    .app { grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "kopf kopf" "leiste leiste" "stage regler" "stage aufg"; }
+    .app.intro { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "kopf" "leiste" "aufg"; }
+    .stage { align-self: start; padding: 8px 8px 0 12px; }
+    .graph { width: min(100%, calc((100vh - 150px) * 1.1667)); width: min(100%, calc((100dvh - 150px) * 1.1667)); }
+    .regler { margin: 8px 12px 6px 4px; }
   }
-  @media (max-width: 400px) { .pill span, .knopf { min-height: 32px; font-size: .84rem; padding: 0 10px; } .werk { gap: 5px; } .rz { grid-template-columns: 4.6rem minmax(0, 1fr); } .rz output { font-size: .96rem; } input[type=range] { height: 30px; } .seg button { padding: 0 8px; } }
-  @media (max-height: 600px) and (max-width: 699px) { .graph { width: min(100%, calc(30vh * 1.1667)); width: min(100%, calc(30dvh * 1.1667)); } }
+  @media (max-width: 400px) { .kopf-kurs { display: none; } .marke { font-size: .88rem; } .kopf { padding: .4rem .75rem; } .abschnittsleiste { padding: 0 .25rem; gap: 0; } .abschnittsleiste button { padding: 0 .5rem; } .pill span, .werk .knopf-zweit { font-size: .85rem; padding: 0 .65rem; } .rz { grid-template-columns: 4.6rem minmax(0, 1fr); } input[type=range] { height: 2.2rem; } }
+  @media (max-height: 600px) and (max-width: 699px) { .graph { width: min(100%, calc(28vh * 1.1667)); width: min(100%, calc(28dvh * 1.1667)); } }
 
-  /* Startseite */
-  .intro { max-width: 680px; margin: 0 auto; padding: 8px 2px 24px; }
-  .ueber { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); margin: 10px 0 6px; }
-  .gross { font-size: clamp(1.9rem, 7vw, 2.8rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 700; margin: 0 0 12px; }
-  .lead { font-size: 1.1rem; line-height: 1.5; margin: 0; }
-  .karte { background: #fff; border-radius: 18px; padding: 16px; margin: 18px 0; box-shadow: 0 0 0 .5px var(--hair), 0 6px 24px rgba(0,0,0,.05); }
-  .karte h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 1.15rem; letter-spacing: -.02em; margin: 0 0 8px; }
-  .zeit { font-size: .85rem; font-weight: 500; color: var(--ink2); letter-spacing: 0; }
-  .schritte { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; }
-  .schritte li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; }
-  .nr { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: .8rem; font-weight: 600; }
-  .schritte b { display: block; line-height: 1.25; }
-  .schritte span.t { color: var(--ink2); font-size: .93rem; line-height: 1.3; display: block; }
-  .regel { background: var(--bg); border-radius: 12px; padding: 10px 12px; margin: 12px 0 8px; }
-  .klein { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); margin: 22px 2px 8px; }
-  .kacheln { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  @media (min-width: 640px) { .kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .kachel { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; text-align: left; background: #fff; border: 0; border-radius: 16px; padding: 12px 14px; min-height: 78px; cursor: pointer; box-shadow: 0 0 0 .5px var(--hair), 0 4px 14px rgba(0,0,0,.04); transition: transform 100ms ease-out; touch-action: manipulation; }
-  .kachel:active { transform: scale(.97); }
-  .kb { font-size: .8rem; font-weight: 600; color: var(--ink2); }
-  .aktionen { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  /* Startseite: Seitenkopf und Kacheln wie in der Lernumgebung */
+  .intro-inhalt { max-width: 62rem; margin: 0 auto; padding: 1rem 0 1.5rem; }
+  .seitenkopf { margin: 0 0 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--linie); }
+  .seitenkopf-oben { margin: 0 0 .35rem; font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--akzent); }
+  .seitenkopf h2 { font-size: 2.2rem; letter-spacing: -.01em; margin: 0 0 .6rem; }
+  .einleitung { font-size: 1.1rem; color: var(--text-gedaempft); max-width: 42rem; margin: 0; }
+  .karte { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius); padding: 1.25rem; }
+  .karte-hervorgehoben { border-color: var(--akzent); box-shadow: inset 4px 0 0 var(--akzent); }
+  .karte h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 1.25rem; margin: 0 0 .5rem; }
+  .zeit { font-size: .9rem; font-weight: 400; color: var(--text-gedaempft); }
+  .schritte { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .75rem; }
+  .schritte li { display: grid; grid-template-columns: 2rem 1fr; gap: .75rem; align-items: start; }
+  .nr { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 8px; background: var(--akzent-hell); color: var(--akzent); font-weight: 600; font-size: .95rem; }
+  .schritte b { display: block; }
+  .schritte .t { color: var(--text-gedaempft); font-size: .95rem; display: block; }
+  .regel { background: var(--akzent-hell); border-left: 4px solid var(--akzent); border-radius: 0 var(--radius) var(--radius) 0; padding: .6rem .9rem; margin: 1rem 0; }
+  .bereichstitel { font-size: .85rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-gedaempft); margin: 1.75rem 0 .75rem; }
+  .kachelraster { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  @media (min-width: 640px) { .kachelraster { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+  .kachel { display: flex; flex-direction: column; text-align: left; background: var(--karte); border: 1px solid var(--linie); border-radius: 14px; padding: 1rem; box-shadow: 0 1px 2px rgba(15,35,70,.04); cursor: pointer; transition: border-color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-out); }
+  .kachel:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .kachel:hover { border-color: var(--akzent); box-shadow: 0 6px 20px rgba(15,35,70,.09); } }
+  .kachel-symbol { width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--akzent-hell); color: var(--akzent); font-weight: 700; margin-bottom: .75rem; }
+  .kachel-titel { margin: 0 0 .6rem; font-size: 1.05rem; }
+  .kachel-fuss { margin-top: auto; padding-top: .5rem; border-top: 1px solid var(--linie); display: flex; justify-content: space-between; align-items: center; font-size: .9rem; color: var(--text-gedaempft); }
+  .kachel-pfeil { color: var(--akzent); font-size: 1.15rem; }
+  .aktionen { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 
   /* Aufgaben */
-  h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 12px 2px 4px; }
-  h3 { font-size: 1rem; margin: 0 0 4px; }
-  .schritt { background: #fff; border-radius: 16px; padding: 14px 14px 12px; margin: 10px 0; box-shadow: 0 0 0 .5px var(--hair), 0 4px 14px rgba(0,0,0,.04); }
-  .schritt > h3 { display: flex; align-items: center; gap: 8px; font-size: 1.02rem; font-weight: 600; letter-spacing: -.01em; margin: 0 0 6px; }
-  .notiz { font-size: .9rem; color: var(--ink2); margin: 2px 2px 6px; }
+  h2 { font-size: 1.35rem; margin: .75rem 2px .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
+  .schritt { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--radius); padding: 1rem 1.1rem; margin: .75rem 0; }
+  .schritt > h3 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .4rem; }
+  .schritt .nr { width: 1.8rem; height: 1.8rem; font-size: .9rem; }
+  .notiz { font-size: .9rem; color: var(--text-gedaempft); margin: 2px 2px 6px; }
   .hinweis { font-size: .95rem; min-height: 1.4em; }
   .gut { color: var(--gut); font-weight: 600; }
-  .warn { color: var(--warn); font-weight: 600; }
+  .warn { color: var(--warnung-text); font-weight: 600; }
   .bilder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
-  .bild { position: relative; display: flex; flex-direction: column; background: #fff; border-radius: 12px; padding: 4px; cursor: pointer; min-width: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.14); transition: transform 100ms ease-out, box-shadow .2s; }
+  .bild { position: relative; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linie); border-radius: var(--radius); padding: 4px; cursor: pointer; min-width: 0; transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out); }
+  .bild:hover { background: var(--akzent-hell); }
   .bild:active { transform: scale(.97); }
   .bild input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .bild svg { width: 100%; height: auto; display: block; border-radius: 8px; }
-  .bild .bt { text-align: center; font-size: .85rem; font-weight: 500; min-height: 2.5em; padding-top: 2px; }
-  .bild.gewaehlt { box-shadow: 0 0 0 3px var(--ink); }
-  .bild.richtig { box-shadow: 0 0 0 3px var(--gut); }
-  .bild:focus-within { outline: 3px solid var(--fokus); outline-offset: 3px; }
+  .bild svg { width: 100%; height: auto; display: block; border-radius: 4px; }
+  .bild .bt { text-align: center; font-size: .88rem; min-height: 2.6em; padding-top: 2px; }
+  .bild.gewaehlt { border-color: var(--akzent); background: var(--akzent-hell); box-shadow: inset 0 0 0 1px var(--akzent); }
+  .bild.richtig { border-color: #1b7a3d; box-shadow: inset 0 0 0 2px #1b7a3d; background: #fff; }
+  .bild:focus-within { outline: 3px solid var(--akzent); outline-offset: 2px; }
   .koord { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font: 600 1.05rem Cambria, "Times New Roman", serif; }
-  .koord input, .feld { height: 40px; border: 0; border-radius: 10px; background: #f2f2f5; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); padding: 0 8px; max-width: 100%; }
-  .koord input { width: 4rem; text-align: center; font: 600 1.05rem Cambria, "Times New Roman", serif; }
-  input.feld { width: 4.2rem; text-align: center; }
-  .satzzeile { margin: 6px 0; line-height: 2.6; }
-  .rueck { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-size: .95rem; }
+  .koord input, .feld { min-height: 44px; border: 2px solid #8896ab; border-radius: var(--radius); background: #fff; padding: .3rem .6rem; max-width: 100%; transition: border-color 200ms ease; }
+  .koord input { width: 4rem; text-align: center; font: 600 1.05rem Cambria, "Times New Roman", serif; padding: .3rem; }
+  input.feld { width: 4.4rem; text-align: center; }
+  .satzzeile { margin: 6px 0 10px; line-height: 3; }
+  .rueck { margin-top: 10px; padding: .7rem 1rem; border-left: 4px solid var(--akzent); background: var(--akzent-hell); border-radius: 0 var(--radius) var(--radius) 0; font-size: .95rem; }
   .rueck ul { margin: 4px 0; padding-left: 1.2rem; }
   .rueck li { margin: 3px 0; }
-  .muster { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hair); }
+  .muster { margin-top: 8px; padding-top: 8px; border-top: 1px solid #b8cff6; }
   details { margin: 8px 0 2px; }
-  summary { cursor: pointer; font-weight: 600; min-height: 40px; display: flex; align-items: center; }
-  table.werte { border-collapse: collapse; margin: 6px 0; font-size: .92rem; }
-  .werte th, .werte td { border: 1px solid rgba(0,0,0,.15); padding: 4px 9px; text-align: center; }
-  .werte th { background: var(--bg); font-weight: 600; }
-  .zusatz { background: #ebebf0; border-radius: 20px; padding: 4px 10px 10px; margin: 8px 0; }
-  .zusatz .schritt { box-shadow: none; }
-  .opt { position: relative; display: flex; align-items: flex-start; gap: 10px; min-height: 40px; padding: 4px 0; cursor: pointer; }
-  .opt input { width: 22px; height: 22px; margin-top: 1px; flex: none; accent-color: var(--ink); }
-  textarea.feld { width: 100%; height: 5.5rem; padding: 8px; display: block; margin-bottom: 8px; }
-  dl.ablese { margin: 8px 2px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-family: Cambria, "Times New Roman", serif; font-size: 1.1rem; }
-  dl.ablese dt { font-weight: 700; } dl.ablese dd { margin: 0; }
-  .zu { margin: 2px 2px 8px; }
-  @media (prefers-reduced-motion: reduce) { * { transition-duration: 1ms !important; animation: none !important; scroll-behavior: auto !important; } }
-  @media (prefers-reduced-transparency: reduce) { .kopf { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-  @media (prefers-contrast: more) { :root { --ink2: #3a3a3c; --hair: rgba(0,0,0,.35); } .schritt, .karte, .regler, .kachel, .graph { box-shadow: 0 0 0 1px #000; } }
+  summary { cursor: pointer; color: var(--akzent-dunkel); min-height: 2.5rem; display: flex; align-items: center; }
+  table.werte { border-collapse: collapse; margin: 6px 0; font-size: .95rem; font-variant-numeric: tabular-nums; }
+  .werte th, .werte td { border: 1px solid var(--linie); padding: .4rem .7rem; text-align: center; }
+  .werte th { background: var(--flaeche); }
+  .zusatz { border: 1px dashed #8896ab; border-radius: var(--radius); padding: .25rem .75rem .75rem; margin: .5rem 0; background: #fbfcfe; }
+  .zusatz .schritt { margin: .5rem 0; }
+  .opt { position: relative; display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; padding: .3rem .6rem; margin: 4px 0; border: 1px solid var(--linie); border-radius: var(--radius); cursor: pointer; background: #fff; transition: background-color 150ms ease, border-color 150ms ease; }
+  .opt input { width: 1.25rem; height: 1.25rem; accent-color: var(--akzent); flex: none; }
+  .opt:has(input:checked) { border-color: var(--akzent); background: var(--akzent-hell); }
+  textarea.feld { width: 100%; height: 5.5rem; display: block; margin-bottom: 8px; }
+  dl.ablese { margin: 8px 2px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-variant-numeric: tabular-nums; }
+  dl.ablese dt { font-weight: 600; } dl.ablese dd { margin: 0; }
+  @media (max-width: 40rem) { .seitenkopf h2 { font-size: 1.7rem; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; } .knopf, .knopf-zweit, .kachel, .bild, .pill span { transition-property: background-color, border-color, color !important; } .knopf:active, .knopf-zweit:active, .kachel:active, .bild:active, .pill input:active + span { transform: none; } }
 </style>
 </head>
 <body>
 <div class="app intro" id="app">
   <header class="kopf">
-    <h1 class="sr">Transformationen von Funktionsgraphen</h1>
-    <nav class="seg" id="chips" aria-label="Aufgaben"></nav>
+    <h1 class="marke">Transformationen von Funktionsgraphen</h1>
+    <span class="kopf-kurs">Aufgabe 1 · Potenzfunktionen</span>
   </header>
+  <nav class="abschnittsleiste" id="chips" aria-label="Aufgaben"></nav>
 
   <section class="stage" aria-label="Graph">
     <div class="formel">
@@ -170,7 +177,7 @@
     <div class="rz"><output id="oc" for="rc" aria-live="off"></output><input id="rc" type="range" min="-8" max="8" step="1" value="0" aria-label="Regler c"></div>
     <div class="rz"><output id="od" for="rd" aria-live="off"></output><input id="rd" type="range" min="-8" max="8" step="1" value="0" aria-label="Regler d"></div>
     <div class="werk">
-      <button type="button" class="knopf" id="reset">Zurücksetzen</button>
+      <button type="button" class="knopf-zweit" id="reset">Zurücksetzen</button>
       <label class="pill"><input type="checkbox" id="swPunkte" checked><span>Punkte und Pfeile<span class="sr"> zeigen</span></span></label>
       <label class="pill"><input type="checkbox" id="swStart" checked><span>Startpunkt<span class="sr"> zeigen</span></span></label>
       <label class="pill" id="swZielWrap" hidden><input type="checkbox" id="swZiel"><span>Ziel-Graph<span class="sr"> zeigen</span></span></label>
@@ -470,14 +477,14 @@ function punktSvg(p, farbe) { return '<circle cx="' + SX(p.x).toFixed(1) + '" cy
 function gitterSvg() {
   let s = '<defs><clipPath id="plot"><rect x="' + SX(XMIN) + '" y="' + SY(YMAX) + '" width="' + ((XMAX - XMIN) * S) + '" height="' + ((YMAX - YMIN) * S) + '"/></clipPath></defs>';
   s += '<rect x="0" y="0" width="560" height="480" fill="#fff"/>';
-  for (let x = XMIN; x <= XMAX; x++) s += '<line x1="' + SX(x) + '" y1="' + SY(YMAX) + '" x2="' + SX(x) + '" y2="' + SY(YMIN) + '" stroke="#e4e7ec" stroke-width="1"/>';
-  for (let y = YMIN; y <= YMAX; y++) s += '<line x1="' + SX(XMIN) + '" y1="' + SY(y) + '" x2="' + SX(XMAX) + '" y2="' + SY(y) + '" stroke="#e4e7ec" stroke-width="1"/>';
-  s += '<line x1="' + SX(XMIN) + '" y1="' + SY(0) + '" x2="' + (SX(XMAX) + 8) + '" y2="' + SY(0) + '" stroke="#1d1d1f" stroke-width="1.8"/>';
-  s += '<line x1="' + SX(0) + '" y1="' + SY(YMIN) + '" x2="' + SX(0) + '" y2="' + (SY(YMAX) - 8) + '" stroke="#1d1d1f" stroke-width="1.8"/>';
-  s += '<polygon points="' + (SX(XMAX) + 16) + ',' + SY(0) + ' ' + (SX(XMAX) + 5) + ',' + (SY(0) - 5) + ' ' + (SX(XMAX) + 5) + ',' + (SY(0) + 5) + '" fill="#1d1d1f"/>';
-  s += '<polygon points="' + SX(0) + ',' + (SY(YMAX) - 16) + ' ' + (SX(0) - 5) + ',' + (SY(YMAX) - 5) + ' ' + (SX(0) + 5) + ',' + (SY(YMAX) - 5) + '" fill="#1d1d1f"/>';
-  for (let x = XMIN; x <= XMAX; x++) { if (x) s += text(SX(x), SY(0) + 19, (x < 0 ? MINUS : '') + Math.abs(x), '#3a3a3c', 'middle', 15); }
-  for (let y = YMIN; y <= YMAX; y++) { if (y) s += text(SX(0) - 8, SY(y) + 5, (y < 0 ? MINUS : '') + Math.abs(y), '#3a3a3c', 'end', 15); }
+  for (let x = XMIN; x <= XMAX; x++) s += '<line x1="' + SX(x) + '" y1="' + SY(YMAX) + '" x2="' + SX(x) + '" y2="' + SY(YMIN) + '" stroke="#e3e8f0" stroke-width="1"/>';
+  for (let y = YMIN; y <= YMAX; y++) s += '<line x1="' + SX(XMIN) + '" y1="' + SY(y) + '" x2="' + SX(XMAX) + '" y2="' + SY(y) + '" stroke="#e3e8f0" stroke-width="1"/>';
+  s += '<line x1="' + SX(XMIN) + '" y1="' + SY(0) + '" x2="' + (SX(XMAX) + 8) + '" y2="' + SY(0) + '" stroke="#1b2635" stroke-width="1.8"/>';
+  s += '<line x1="' + SX(0) + '" y1="' + SY(YMIN) + '" x2="' + SX(0) + '" y2="' + (SY(YMAX) - 8) + '" stroke="#1b2635" stroke-width="1.8"/>';
+  s += '<polygon points="' + (SX(XMAX) + 16) + ',' + SY(0) + ' ' + (SX(XMAX) + 5) + ',' + (SY(0) - 5) + ' ' + (SX(XMAX) + 5) + ',' + (SY(0) + 5) + '" fill="#1b2635"/>';
+  s += '<polygon points="' + SX(0) + ',' + (SY(YMAX) - 16) + ' ' + (SX(0) - 5) + ',' + (SY(YMAX) - 5) + ' ' + (SX(0) + 5) + ',' + (SY(YMAX) - 5) + '" fill="#1b2635"/>';
+  for (let x = XMIN; x <= XMAX; x++) { if (x) s += text(SX(x), SY(0) + 19, (x < 0 ? MINUS : '') + Math.abs(x), '#1b2635', 'middle', 15); }
+  for (let y = YMIN; y <= YMAX; y++) { if (y) s += text(SX(0) - 8, SY(y) + 5, (y < 0 ? MINUS : '') + Math.abs(y), '#1b2635', 'end', 15); }
   s += text(SX(0) - 8, SY(0) + 19, '0', '#222', 'end', 15);
   s += text(SX(XMAX) + 8, SY(0) + 21, 'x', '#111', 'start', 17, true);
   s += text(SX(0) + 12, 14, 'y', '#111', 'start', 17, true);
@@ -648,7 +655,7 @@ function htmlAufgabe(id) {
     } else if (s.art === 'spiegeln') {
       h += ' an der <select class="feld" data-feld="achse" aria-label="Achse der Spiegelung"><option value="">…</option><option value="x"' + (s.achse === 'x' ? ' selected' : '') + '>x-Achse</option><option value="y"' + (s.achse === 'y' ? ' selected' : '') + '>y-Achse</option></select> gespiegelt wird.';
     }
-    h += '</div><button type="submit" class="knopf voll" id="satzPruef"' + (s.art ? '' : ' disabled') + '>Satz prüfen</button></form>';
+    h += '</div><button type="submit" class="knopf" id="satzPruef"' + (s.art ? '' : ' disabled') + '>Satz prüfen</button></form>';
     h += '<div id="satzRueck" aria-live="polite">' + (T.satzErg ? satzRueckHtml(id) : '') + '</div>';
     if (id === 'B') {
       h += '<details><summary>Warum nach rechts, obwohl dort „' + MINUS + '“ steht?</summary>' + wertetabelleHtml() + '</details>';
@@ -658,7 +665,7 @@ function htmlAufgabe(id) {
 
   if (T.satzErg && T.satzErg.vollstaendig) {
     const nxt = REIHENFOLGE[REIHENFOLGE.indexOf(id) + 1];
-    h += '<p class="gut">Aufgabe ' + id + ' ist geschafft.</p><button type="button" class="knopf voll" data-aktion="weiter" data-ziel="' + nxt + '">Weiter: ' + chipText(nxt) + '</button>';
+    h += '<p class="gut">Aufgabe ' + id + ' ist geschafft.</p><button type="button" class="knopf" data-aktion="weiter" data-ziel="' + nxt + '">Weiter: ' + chipText(nxt) + '</button>';
   }
   return h;
 }
@@ -708,11 +715,11 @@ function htmlZusatz() {
   h += '<p class="hinweis ' + (Z.passt1 ? 'gut' : '') + '" id="hz1">' + (Z.passt1 ? 'Passt: ' + KG + ' ist jetzt der Graph zu ' + mathe(ZUSATZ.teil1.ziel) + '.' : zusatzHinweis(ZUSATZ.teil1.ziel)) + '</p>';
   h += '<form data-form="zusatz1"><fieldset style="border:0;padding:0;margin:0"><legend class="sr">Zwei Antworten sind richtig</legend>';
   ZUSATZ.teil1.optionen.forEach(o => { h += '<label class="opt"><input type="checkbox" data-opt="' + o.id + '"' + (Z.gew.indexOf(o.id) >= 0 ? ' checked' : '') + '><span>' + o.text + '</span></label>'; });
-  h += '</fieldset><button type="submit" class="knopf voll">Prüfen</button></form><div id="zRueck1" aria-live="polite">' + (Z.erg1 ? zusatz1Rueck(Z.erg1) : '') + '</div></section>';
+  h += '</fieldset><button type="submit" class="knopf">Prüfen</button></form><div id="zRueck1" aria-live="polite">' + (Z.erg1 ? zusatz1Rueck(Z.erg1) : '') + '</div></section>';
   h += '<section class="schritt" aria-labelledby="z2"><h3 id="z2">Zusatz 2</h3><p>Stellt <b>a = 2, c = 1, d = ' + MINUS + '1</b> ein und beschreibt, was passiert.</p>';
   h += '<p class="hinweis ' + (Z.passt2 ? 'gut' : '') + '" id="hz2">' + (Z.passt2 ? 'Passt: ' + KG + ' ist jetzt der Graph zu ' + mathe(ZUSATZ.teil2.ziel) + '.' : zusatzHinweis(ZUSATZ.teil2.ziel)) + '</p>';
   h += '<label for="ztext" class="notiz">Eure Beschreibung (wird nicht gespeichert)</label><textarea id="ztext" class="feld" data-feld="ztext">' + Z.text.replace(/</g, '&lt;') + '</textarea>';
-  h += '<button type="button" class="knopf" data-aktion="muster2">Musterlösung zeigen</button>';
+  h += '<button type="button" class="knopf-zweit" data-aktion="muster2">Musterlösung zeigen</button>';
   if (Z.muster) h += '<div class="rueck"><p class="muster" style="border:0;margin:0;padding:0"><b>Musterlösung:</b> ' + KG + ' entsteht aus ' + KF + ', indem ' + KF + ' zuerst um 1 nach rechts verschoben (in x-Richtung), dann mit dem Faktor 2 in y-Richtung gestreckt und zuletzt um 1 nach unten verschoben wird (in y-Richtung). Der Startpunkt ist S = (1 | ' + MINUS + '1).</p></div>';
   h += '</section></div>';
   return h;
@@ -742,7 +749,7 @@ function aktualisiereAblesung() {
 
 /* ---- Darstellung des Aufgabenfelds ---- */
 function initChips() {
-  $('#chips').innerHTML = '<span class="ind" aria-hidden="true"></span>' + REIHENFOLGE.map(id => '<button type="button" data-aktion="modus" data-ziel="' + id + '"></button>').join('');
+  $('#chips').innerHTML = REIHENFOLGE.map(id => '<button type="button" data-aktion="modus" data-ziel="' + id + '"></button>').join('');
 }
 function renderChips() {
   const box = $('#chips'); let sel = null;
@@ -754,22 +761,14 @@ function renderChips() {
     b.setAttribute('aria-label', chipText(id) + (fertig ? ' (erledigt)' : ''));
     if (state.modus === id) { b.setAttribute('aria-current', 'true'); sel = b; } else b.removeAttribute('aria-current');
   });
-  const ind = box.querySelector('.ind');
-  if (sel) {
-    const erst = !ind.dataset.bereit;
-    if (erst) ind.style.transition = 'none';
-    ind.style.width = sel.offsetWidth + 'px'; ind.style.transform = 'translateX(' + sel.offsetLeft + 'px)';
-    if (erst) { void ind.offsetWidth; ind.style.transition = ''; if (sel.offsetWidth > 0) ind.dataset.bereit = '1'; }
-    const links = sel.offsetLeft - (box.clientWidth - sel.offsetWidth) / 2;
-    if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: links, behavior: 'smooth' });
-  }
+  if (sel && box.scrollWidth > box.clientWidth) box.scrollTo({ left: sel.offsetLeft - (box.clientWidth - sel.offsetWidth) / 2 });
 }
 function htmlIntro() {
-  const kacheln = ['A', 'B', 'C', 'D'].map(id => '<button type="button" class="kachel" data-aktion="modus" data-ziel="' + id + '"><span class="kb">Teilaufgabe ' + id + '</span>' + mathe(AUFGABEN[id].ziel) + '</button>').join('');
-  return '<div class="intro"><p class="ueber">Mathematik · Potenzfunktionen</p>' +
-    '<h2 class="gross">Transformationen von Funktionsgraphen</h2>' +
-    '<p class="lead">Wie entsteht der Graph von ' + formelAllg() + ' aus dem Graphen von ' + formelF() + '?</p>' +
-    '<section class="karte" aria-labelledby="auf1"><h3 id="auf1">Aufgabe 1 <span class="zeit">ca. 15 Minuten</span></h3>' +
+  const kacheln = ['A', 'B', 'C', 'D'].map(id => '<button type="button" class="kachel" data-aktion="modus" data-ziel="' + id + '"><span class="kachel-symbol" aria-hidden="true">' + id + '</span><span class="kachel-titel">' + mathe(AUFGABEN[id].ziel) + '</span><span class="kachel-fuss"><span>Teilaufgabe ' + id + '</span><span class="kachel-pfeil" aria-hidden="true">\u2192</span></span></button>').join('');
+  return '<div class="intro-inhalt"><header class="seitenkopf"><p class="seitenkopf-oben">Mathematik · Potenzfunktionen</p>' +
+    '<h2>Transformationen von Funktionsgraphen</h2>' +
+    '<p class="einleitung">Wie entsteht der Graph von ' + formelAllg() + ' aus dem Graphen von ' + formelF() + '?</p></header>' +
+    '<section class="karte karte-hervorgehoben" aria-labelledby="auf1"><h3 id="auf1">Aufgabe 1 <span class="zeit">ca. 15 Minuten</span></h3>' +
     '<p><b>Arbeitet zu zweit.</b> Mit den Reglern verändert ihr den blauen Graphen ' + KG + ' und beobachtet, wie er aus dem roten Graphen ' + KF + ' entsteht.</p>' +
     '<p class="regel">Vor jeder Teilaufgabe: <b>a = 1, c = 0, d = 0</b>. Danach immer nur <b>EINEN</b> Regler verändern.</p>' +
     '<ol class="schritte">' +
@@ -778,9 +777,9 @@ function htmlIntro() {
     '<li><span class="nr">3</span><div><b>Beobachten</b><span class="t">Lest am Gitter ab, wohin die Punkte wandern.</span></div></li>' +
     '<li><span class="nr">4</span><div><b>Beschreiben</b><span class="t">Formuliert, wie ' + KG + ' aus ' + KF + ' entsteht.</span></div></li></ol>' +
     '<p>Skizziert zu jeder Teilaufgabe ' + KG + ' auf dem Arbeitsblatt in Blau und schreibt den Satz dazu.</p></section>' +
-    '<h3 class="klein">Teilaufgaben</h3><div class="kacheln">' + kacheln + '</div>' +
-    '<div class="aktionen"><button type="button" class="knopf voll" data-aktion="modus" data-ziel="A">Mit Aufgabe A beginnen</button>' +
-    '<button type="button" class="knopf" data-aktion="modus" data-ziel="frei" style="min-height:44px">Frei experimentieren</button></div></div>';
+    '<h3 class="bereichstitel">Teilaufgaben</h3><div class="kachelraster">' + kacheln + '</div>' +
+    '<div class="aktionen"><button type="button" class="knopf" data-aktion="modus" data-ziel="A">Mit Aufgabe A beginnen</button>' +
+    '<button type="button" class="knopf-zweit" data-aktion="modus" data-ziel="frei">Frei experimentieren</button></div></div>';
 }
 function renderPanel(opt) {
   opt = opt || {};
@@ -809,7 +808,6 @@ function waehleModus(id) {
   if (id !== 'frei') { state.ha = 2; state.hc = 0; state.hd = 0; }
   $('#aufg').scrollTop = 0;
   renderPanel();
-  const c = $('#inhalt'); c.classList.remove('ein'); void c.offsetWidth; c.classList.add('ein');
   aktualisiereAnzeige();
   ansage(chipText(id) + '. Die Regler stehen auf a = 1, c = 0, d = 0.');
 }
