@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Transformationen von Funktionsgraphen</title>
+<style>
+  :root { --ink:#14202e; --bg:#f4f6f9; --linie:#cfd8e3; --rot:#D22C24; --blau:#1F4FC4; --gut:#0a6b3d; --warn:#9a3400; --fokus:#e69f00; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+  .fm { font-family: Cambria, "Cambria Math", "STIX Two Text", "Times New Roman", serif; font-size: 1.12em; white-space: nowrap; }
+  .fm i { font-style: italic; }
+  .wz { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 .05em; }
+  .rad { width: .72em; flex: none; overflow: visible; }
+  .rad path { fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: miter; stroke-linecap: butt; }
+  .wzi { border-top: 1.5px solid currentColor; padding: .12em .12em 0 .06em; line-height: 1.15; display: block; }
+  sub { font-size: .72em; line-height: 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+
+  /* Aufbau: Hochformat = Graph, Regler, Aufgaben untereinander; Querformat/breit = Graph links */
+  .app { position: fixed; inset: 0; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "stage" "regler" "aufg"; }
+  .stage { grid-area: stage; padding: 4px 8px 0; min-width: 0; }
+  .formel { text-align: center; font-weight: 700; line-height: 1.25; }
+  .formel .zeile1 { font-size: 1.05rem; }
+  .formel .zeile2 { font-size: .95rem; font-weight: 600; min-height: 1.3em; }
+  .graph { width: min(100%, calc(36vh * 1.1667)); width: min(100%, calc(36dvh * 1.1667)); aspect-ratio: 560 / 480; margin: 2px auto 0; background: #fff; border: 1px solid var(--linie); border-radius: 6px; }
+  .graph svg { display: block; width: 100%; height: 100%; }
+  .regler { grid-area: regler; padding: 4px 10px 6px; border-bottom: 1px solid var(--linie); background: var(--bg); min-width: 0; }
+  .rz { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; gap: 8px; }
+  .rz output { font: 700 1.05rem/1 Cambria, "Times New Roman", serif; white-space: nowrap; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin: 0; background: transparent; touch-action: pan-y; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; background: #8fa3bd; border-radius: 3px; }
+  input[type=range]::-moz-range-track { height: 6px; background: #8fa3bd; border-radius: 3px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  input[type=range]:focus-visible { outline: none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--fokus); outline-offset: 2px; }
+  input[type=range]:focus-visible::-moz-range-thumb { outline: 3px solid var(--fokus); outline-offset: 2px; }
+  .werk { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin-top: 2px; }
+  .knopf { min-height: 36px; padding: 4px 12px; border-radius: 8px; border: 1px solid #0b57a4; background: #fff; color: #0b57a4; cursor: pointer; touch-action: manipulation; }
+  .knopf.voll { background: #0b57a4; color: #fff; }
+  .knopf:disabled { border-color: #9fb2ca; color: #5b6b7e; background: #eef2f6; cursor: default; }
+  .sw { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; font-size: .92rem; cursor: pointer; }
+  .sw input { width: 20px; height: 20px; margin: 0; }
+  .aufg { grid-area: aufg; position: relative; overflow-y: auto; padding: 8px 12px 28px; -webkit-overflow-scrolling: touch; min-width: 0; }
+  @media (min-width: 700px), (orientation: landscape) and (min-width: 520px) {
+    .app { grid-template-columns: minmax(0, 1.15fr) minmax(290px, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "stage regler" "stage aufg"; }
+    .stage { align-self: start; padding: 6px 8px 0; }
+    .graph { width: min(100%, calc((100vh - 66px) * 1.1667)); width: min(100%, calc((100dvh - 66px) * 1.1667)); }
+    .regler { border-left: 1px solid var(--linie); padding-top: 8px; }
+    .aufg { border-left: 1px solid var(--linie); }
+  }
+
+  /* Aufgabenfeld */
+  h1 { font-size: 1.1rem; margin: 2px 0 4px; }
+  h2 { font-size: 1.08rem; margin: 10px 0 4px; }
+  h3 { font-size: 1rem; margin: 0 0 4px; }
+  p { margin: 4px 0; }
+  .anw { background: #fff; border: 1px solid var(--linie); border-radius: 8px; padding: 6px 10px; font-size: .9rem; margin: 0 0 4px; }
+  nav.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 6px; padding: 2px 0; }
+  .chip { min-width: 38px; min-height: 40px; padding: 4px 8px; font-size: .9rem; border-radius: 8px; border: 2px solid #9fb2ca; background: #fff; cursor: pointer; touch-action: manipulation; }
+  .chip[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+  .chip .ok { font-weight: 700; }
+  .schritt { background: #fff; border: 1px solid var(--linie); border-radius: 10px; padding: 8px 10px; margin: 10px 0; }
+  .schritt > h3 .nr { display: inline-block; min-width: 1.5em; }
+  .notiz { font-size: .9rem; color: #3b4a5c; }
+  .hinweis { font-size: .95rem; min-height: 1.4em; }
+  .gut { color: var(--gut); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .bilder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0; }
+  .bild { position: relative; display: flex; flex-direction: column; align-items: stretch; background: #fff; border: 2px solid var(--linie); border-radius: 8px; padding: 4px; cursor: pointer; min-width: 0; }
+  .bild input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .bild svg { width: 100%; height: auto; display: block; }
+  .bild .bt { text-align: center; font-size: .88rem; font-weight: 600; min-height: 2.4em; }
+  .bild.gewaehlt { border-color: var(--ink); border-width: 4px; padding: 2px; }
+  .bild.richtig { border-style: dashed; }
+  .bild:focus-within { outline: 3px solid var(--fokus); outline-offset: 2px; }
+  .koord { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font: 600 1.05rem Cambria, "Times New Roman", serif; }
+  .koord input { width: 4rem; height: 40px; text-align: center; font: 600 1.05rem Cambria, "Times New Roman", serif; border: 2px solid #9fb2ca; border-radius: 6px; background: #fff; padding: 0 2px; }
+  .feld { height: 40px; border: 2px solid #9fb2ca; border-radius: 6px; background: #fff; padding: 0 6px; max-width: 100%; }
+  input.feld { width: 4.2rem; text-align: center; }
+  .satzzeile { margin: 6px 0; line-height: 2.5; }
+  .rueck { margin-top: 8px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 8px; background: #f8fafc; font-size: .95rem; }
+  .rueck ul { margin: 4px 0; padding-left: 1.2rem; }
+  .rueck li { margin: 2px 0; }
+  .muster { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--linie); }
+  details { margin: 6px 0; }
+  summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
+  table.werte { border-collapse: collapse; margin: 6px 0; font-size: .92rem; }
+  .werte th, .werte td { border: 1px solid #8fa3bd; padding: 3px 8px; text-align: center; }
+  .werte th { background: #eef2f6; }
+  .zusatz { border: 2px dashed var(--ink); border-radius: 10px; padding: 8px 10px; margin: 10px 0; background: #fff; }
+  .zusatz .schritt { border-style: dotted; }
+  .opt { position: relative; display: flex; align-items: flex-start; gap: 8px; min-height: 36px; padding: 3px 0; cursor: pointer; }
+  .opt input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  textarea.feld { width: 100%; height: 5.5rem; padding: 6px; }
+  dl.ablese { margin: 6px 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-family: Cambria, "Times New Roman", serif; font-size: 1.05rem; }
+  dl.ablese dt { font-weight: 700; } dl.ablese dd { margin: 0; }
+  @media (max-width: 400px) { .sw { font-size: .84rem; gap: 4px; min-height: 30px; } .knopf { min-height: 32px; padding: 2px 8px; } .werk { gap: 0 8px; } .rz { grid-template-columns: 4.6rem minmax(0, 1fr); } .rz output { font-size: .98rem; } input[type=range] { height: 30px; } }
+  @media (max-height: 600px) and (max-width: 699px) { .graph { width: min(100%, calc(32vh * 1.1667)); width: min(100%, calc(32dvh * 1.1667)); } }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" aria-label="Graph">
+    <div class="formel">
+      <div class="zeile1" id="formelKopf"></div>
+      <div class="zeile2" id="formelAktuell"></div>
+    </div>
+    <div class="graph"><svg id="svg" viewBox="0 0 560 480" role="img" aria-label="Koordinatensystem"></svg></div>
+  </section>
+
+  <section class="regler" aria-label="Regler">
+    <div class="rz"><output id="oa" for="ra" aria-live="off"></output><input id="ra" type="range" min="-6" max="6" step="1" value="2" aria-label="Regler a"></div>
+    <div class="rz"><output id="oc" for="rc" aria-live="off"></output><input id="rc" type="range" min="-8" max="8" step="1" value="0" aria-label="Regler c"></div>
+    <div class="rz"><output id="od" for="rd" aria-live="off"></output><input id="rd" type="range" min="-8" max="8" step="1" value="0" aria-label="Regler d"></div>
+    <div class="werk">
+      <button type="button" class="knopf" id="reset">Zurücksetzen</button>
+      <label class="sw"><input type="checkbox" id="swPunkte" checked> Punkte und Pfeile zeigen</label>
+      <label class="sw"><input type="checkbox" id="swStart" checked> Startpunkt zeigen</label>
+      <label class="sw" id="swZielWrap" hidden><input type="checkbox" id="swZiel"> Ziel-Graph zeigen</label>
+    </div>
+  </section>
+
+  <main class="aufg" id="aufg">
+    <h1 class="sr">Transformationen von Funktionsgraphen</h1>
+    <nav class="chips" id="chips" aria-label="Teilaufgaben"></nav>
+    <p class="anw">Arbeitet zu zweit. Vor jeder Teilaufgabe: <b>a = 1, c = 0, d = 0</b>. Danach immer nur <b>EINEN</b> Regler verändern. <b>1.</b> Vermuten, <b>2.</b> Prüfen, <b>3.</b> Beobachten, <b>4.</b> Beschreiben.</p>
+    <div id="inhalt"></div>
+  </main>
+</div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<script>
+/* LOGIK-START */
+'use strict';
+const MINUS = '−';
+
+/* ---- Zahlen: alle Reglerwerte sind ganzzahlige Halbe (h = 2 * Wert), damit es keine Rundungsfehler gibt ---- */
+function formatHalbe(h) {
+  const abs = Math.abs(h);
+  const s = String(Math.floor(abs / 2)) + (abs % 2 ? ',5' : '');
+  return (h < 0 ? MINUS : '') + s;
+}
+function formatZahl(v) { return formatHalbe(Math.round(v * 2)); }
+function formatDez(v, stellen) {
+  let s = Math.abs(v).toFixed(stellen).replace('.', ',');
+  if (s.indexOf(',') >= 0) s = s.replace(/0+$/, '').replace(/,$/, '');
+  return (v < 0 && Number(s.replace(',', '.')) !== 0 ? MINUS : '') + s;
+}
+function parseZahl(text) {
+  const t = String(text == null ? '' : text).trim().replace(/[−–]/g, '-').replace(',', '.');
+  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+}
+
+/* ---- Funktionen ---- */
+const P_X = 1, Q_X = 4;
+function wertF(x) { return x >= 0 ? Math.sqrt(x) : null; }
+function wertG(ha, hc, hd, x) {
+  const c = hc / 2;
+  if (x < c) return null;
+  return (ha / 2) * Math.sqrt(x - c) + hd / 2;
+}
+function bildpunkt(ha, hc, hd, x0) { return { x: x0 + hc / 2, y: (ha / 2) * Math.sqrt(x0) + hd / 2 }; }
+function startpunkt(hc, hd) { return { x: hc / 2, y: hd / 2 }; }
+function definitionsText(hc) { return 'x ≥ ' + formatHalbe(hc); }
+function formatPunkt(p) { return '(' + formatZahl(p.x) + ' | ' + formatZahl(p.y) + ')'; }
+/* Punkte der Kurve ueber den Parameter t = Wurzel(x - c): x = c + s * t^2, y = a * t + d (s = -1: an der y-Achse gespiegelt) */
+function kurvenPunkte(ha, hc, hd, xmax, n, s) {
+  const c = hc / 2, a = ha / 2, d = hd / 2, sg = s || 1;
+  const spanne = sg > 0 ? xmax - c : c - (-3.5);
+  if (spanne < 0) return [];
+  const tmax = Math.sqrt(spanne), pts = [];
+  for (let i = 0; i <= n; i++) { const t = tmax * i / n; pts.push({ x: c + sg * t * t, y: a * t + d }); }
+  return pts;
+}
+
+/* ---- Gleichung als Text und als MathML ---- */
+function innerText(hc) { return hc === 0 ? 'x' : (hc > 0 ? 'x ' + MINUS + ' ' + formatHalbe(hc) : 'x + ' + formatHalbe(-hc)); }
+function gleichungText(ha, hc, hd, name) {
+  const w = hc === 0 ? '√x' : '√(' + innerText(hc) + ')';
+  const a = ha === 2 ? w : ha === -2 ? MINUS + w : formatHalbe(ha) + ' · ' + w;
+  const d = hd === 0 ? '' : hd > 0 ? ' + ' + formatHalbe(hd) : ' ' + MINUS + ' ' + formatHalbe(-hd);
+  return (name || 'g') + '(x) = ' + a + d;
+}
+function wz(inner) {
+  return '<span class="wz"><svg class="rad" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0.4 12.2 L2.6 10.6 L5.2 19.4 L9.4 0 L11 0"/></svg><span class="wzi">' + inner + '</span></span>';
+}
+function gleichungHtml(ha, hc, hd, name) {
+  const zahl = h => formatHalbe(Math.abs(h));
+  const inn = hc === 0 ? '<i>x</i>' : hc > 0 ? '<i>x</i> ' + MINUS + ' ' + zahl(hc) : '<i>x</i> + ' + zahl(hc);
+  const w = wz(inn);
+  let a;
+  if (ha === 2) a = w;
+  else if (ha === -2) a = MINUS + w;
+  else a = (ha < 0 ? MINUS : '') + zahl(ha) + ' \u00B7 ' + w;
+  const d = hd === 0 ? '' : ' ' + (hd > 0 ? '+' : MINUS) + ' ' + zahl(hd);
+  return '<span class="fm" role="img" aria-label="' + gleichungText(ha, hc, hd, name) + '"><i>' + (name || 'g') + '</i>(<i>x</i>) = ' + a + d + '</span>';
+}
+
+/* ---- Aufgaben (Daten) ---- */
+/* ziel/optionen in Halben; optionen[0] ist das richtige Bild; sx = -1: an der y-Achse gespiegelt */
+const AUFGABEN = {
+  A: {
+    ziel: { ha: 2, hc: 0, hd: 2 }, regler: 'd',
+    optionen: [ { ha: 2, hc: 0, hd: 2, sx: 1 }, { ha: 2, hc: 0, hd: -2, sx: 1 }, { ha: 2, hc: -2, hd: 0, sx: 1 } ],
+    beob: { punkt: 'P', x0: P_X },
+    satz: { art: 'verschieben', richtung: 'oben', achse: 'y', wert: 1 }
+  },
+  B: {
+    ziel: { ha: 2, hc: 4, hd: 0 }, regler: 'c',
+    optionen: [ { ha: 2, hc: 4, hd: 0, sx: 1 }, { ha: 2, hc: -4, hd: 0, sx: 1 }, { ha: 2, hc: 0, hd: 4, sx: 1 } ],
+    beob: { punkt: 'S' },
+    satz: { art: 'verschieben', richtung: 'rechts', achse: 'x', wert: 2 }
+  },
+  C: {
+    ziel: { ha: 4, hc: 0, hd: 0 }, regler: 'a',
+    optionen: [ { ha: 4, hc: 0, hd: 0, sx: 1 }, { ha: 1, hc: 0, hd: 0, sx: 1 }, { ha: 2, hc: 0, hd: 4, sx: 1 } ],
+    beob: { punkt: 'Q', x0: Q_X },
+    satz: { art: 'strecken', achse: 'y', wert: 2 }
+  },
+  D: {
+    ziel: { ha: -2, hc: 0, hd: 0 }, regler: 'a',
+    optionen: [ { ha: -2, hc: 0, hd: 0, sx: 1 }, { ha: 2, hc: 0, hd: 0, sx: -1 }, { ha: 2, hc: 0, hd: -4, sx: 1 } ],
+    beob: { punkt: 'Q', x0: Q_X },
+    satz: { art: 'spiegeln', achse: 'x' }
+  }
+};
+const REIHENFOLGE = ['A', 'B', 'C', 'D', 'zusatz', 'frei'];
+const ZUSATZ = {
+  teil1: { ziel: { ha: -1, hc: 0, hd: 0 },
+    optionen: [
+      { id: 'spx', text: 'Spiegelung an der x-Achse', richtig: true },
+      { id: 'st2', text: 'Streckung mit dem Faktor 2 in y-Richtung', richtig: false },
+      { id: 'vd', text: 'Verschiebung um 0,5 nach unten', richtig: false },
+      { id: 'st05', text: 'Streckung mit dem Faktor 0,5 in y-Richtung', richtig: true },
+      { id: 'spy', text: 'Spiegelung an der y-Achse', richtig: false }
+    ] },
+  teil2: { ziel: { ha: 4, hc: 2, hd: -2 } }
+};
+
+/* Aus dem Ziel ableiten, was passiert (zur Kontrolle der Daten) */
+function leiteSatzAb(z) {
+  const ab = { a: z.ha !== 2, c: z.hc !== 0, d: z.hd !== 0 };
+  if (ab.a && !ab.c && !ab.d) return z.ha < 0 && z.ha === -2 ? { art: 'spiegeln', achse: 'x' } : { art: 'strecken', achse: 'y', wert: Math.abs(z.ha) / 2 };
+  if (ab.c && !ab.a && !ab.d) return { art: 'verschieben', richtung: z.hc > 0 ? 'rechts' : 'links', achse: 'x', wert: Math.abs(z.hc) / 2 };
+  if (ab.d && !ab.a && !ab.c) return { art: 'verschieben', richtung: z.hd > 0 ? 'oben' : 'unten', achse: 'y', wert: Math.abs(z.hd) / 2 };
+  return null;
+}
+function erwarteterPunkt(A) {
+  const z = A.ziel;
+  return A.beob.punkt === 'S' ? startpunkt(z.hc, z.hd) : bildpunkt(z.ha, z.hc, z.hd, A.beob.x0);
+}
+function gleichPunkt(a, b) { return Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9; }
+/* Pruefung der Aufgabendaten: gibt eine Liste von Fehlermeldungen zurueck (leer = in Ordnung) */
+function validiereAufgaben(aufgaben, zusatz) {
+  const fehler = [];
+  const imRaster = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+  const pruefeZiel = (name, z) => {
+    if (!imRaster(z.ha, -6, 6)) fehler.push(name + ': a liegt nicht im Raster der Regler');
+    if (!imRaster(z.hc, -8, 8)) fehler.push(name + ': c liegt nicht im Raster der Regler');
+    if (!imRaster(z.hd, -8, 8)) fehler.push(name + ': d liegt nicht im Raster der Regler');
+  };
+  Object.keys(aufgaben).forEach(id => {
+    const A = aufgaben[id];
+    pruefeZiel('Aufgabe ' + id, A.ziel);
+    const abw = ['a', 'c', 'd'].filter(r => A.ziel['h' + r] !== (r === 'a' ? 2 : 0));
+    if (abw.length !== 1 || abw[0] !== A.regler) fehler.push('Aufgabe ' + id + ': genau ein Regler (' + A.regler + ') darf vom Start abweichen');
+    if (A.optionen.length !== 3) fehler.push('Aufgabe ' + id + ': es muessen 3 Bilder vorhanden sein');
+    const z = A.ziel, o0 = A.optionen[0];
+    if (!(o0.ha === z.ha && o0.hc === z.hc && o0.hd === z.hd && o0.sx === 1)) fehler.push('Aufgabe ' + id + ': Bild 0 ist nicht das Ziel');
+    A.optionen.forEach((o, i) => { if (i > 0 && o.ha === z.ha && o.hc === z.hc && o.hd === z.hd && o.sx === 1) fehler.push('Aufgabe ' + id + ': falsches Bild ' + i + ' ist gleich dem Ziel'); });
+    const abgeleitet = leiteSatzAb(z);
+    if (!abgeleitet) fehler.push('Aufgabe ' + id + ': Satz nicht ableitbar');
+    else ['art', 'richtung', 'achse', 'wert'].forEach(k => { if (abgeleitet[k] !== A.satz[k]) fehler.push('Aufgabe ' + id + ': Musterlösung (' + k + ') passt nicht zum Ziel'); });
+  });
+  pruefeZiel('Zusatz 1', zusatz.teil1.ziel);
+  pruefeZiel('Zusatz 2', zusatz.teil2.ziel);
+  if (zusatz.teil1.optionen.filter(o => o.richtig).length !== 2) fehler.push('Zusatz 1: genau zwei Antworten muessen richtig sein');
+  return fehler;
+}
+
+/* ---- Einstellung pruefen (Schritt 2) ---- */
+function pruefeEinstellung(ziel, ist, regler) {
+  const namen = ['a', 'c', 'd'];
+  const wert = (o, r) => o['h' + r];
+  const abweichend = namen.filter(r => wert(ist, r) !== wert(ziel, r));
+  if (abweichend.length === 0) return { passt: true, art: 'passt', abweichend };
+  if (regler) {
+    const andere = abweichend.filter(r => r !== regler);
+    if (andere.length) return { passt: false, art: 'andereRegler', abweichend };
+    const start = regler === 'a' ? 2 : 0;
+    if (wert(ist, regler) === start) return { passt: false, art: 'unveraendert', abweichend };
+    if (wert(ist, regler) * wert(ziel, regler) < 0 || (wert(ist, regler) === 0 && wert(ziel, regler) !== 0)) return { passt: false, art: 'vorzeichen', abweichend };
+  }
+  return { passt: false, art: 'abweichung', abweichend };
+}
+
+/* ---- Beobachtung (Schritt 3) ---- */
+function bewerteBeobachtung(erwartet, eingabeX, eingabeY) {
+  const x = parseZahl(eingabeX), y = parseZahl(eingabeY);
+  const xOk = !isNaN(x) && Math.abs(x - erwartet.x) < 1e-9;
+  const yOk = !isNaN(y) && Math.abs(y - erwartet.y) < 1e-9;
+  return { xOk, yOk, alles: xOk && yOk, xLeer: isNaN(x), yLeer: isNaN(y) };
+}
+
+/* ---- Satz (Schritt 4) ---- */
+const RICHTUNGEN = { oben: 'nach oben', unten: 'nach unten', rechts: 'nach rechts', links: 'nach links' };
+const RICHTUNG_ACHSE = { oben: 'y', unten: 'y', rechts: 'x', links: 'x' };
+function bewerteSatz(muster, e) {
+  const teile = [];
+  const artOk = e.art === muster.art;
+  teile.push({ id: 'art', name: 'Art der Veränderung', ok: artOk, hinweis: artOk ? '' : 'Überlegt, was mit der Form und dem Startpunkt von K_g im Vergleich zu K_f passiert.' });
+  const offen = (id, name) => teile.push({ id, name, ok: null, hinweis: '' });
+  const wertOk = () => { const w = parseZahl(e.wert); return !isNaN(w) && Math.abs(w - muster.wert) < 1e-9; };
+  const wertHinweis = () => {
+    const w = parseZahl(e.wert);
+    if (isNaN(w)) return 'Tragt eine Zahl ein.';
+    if (w < 0) return 'Hier steht eine positive Zahl, die Richtung steckt im Wort.';
+    return muster.art === 'strecken' ? 'Der Faktor stimmt noch nicht. Vergleicht Punkte von K_f und K_g bei gleichem x.' : 'Der Betrag stimmt noch nicht. Lest ab, um wie viele Einheiten sich K_g verschoben hat.';
+  };
+  if (!artOk) {
+    if (muster.art === 'verschieben') { offen('richtung', 'Richtung'); offen('achse', 'x- oder y-Richtung'); offen('wert', 'Betrag'); }
+    else if (muster.art === 'strecken') { offen('achse', 'x- oder y-Richtung'); offen('wert', 'Faktor'); }
+    else offen('achse', 'Achse');
+  } else if (muster.art === 'verschieben') {
+    const rOk = e.richtung === muster.richtung;
+    let rh = '';
+    if (!rOk) rh = !e.richtung ? 'Wählt eine Richtung.' : (RICHTUNG_ACHSE[e.richtung] !== muster.achse ? 'Schaut, ob K_g höher/tiefer oder weiter rechts/links liegt als K_f.' : 'Die Richtung stimmt nicht. Schaut, auf welcher Seite K_g liegt.');
+    teile.push({ id: 'richtung', name: 'Richtung', ok: rOk, hinweis: rh });
+    const aOk = e.achse === muster.achse;
+    teile.push({ id: 'achse', name: 'x- oder y-Richtung', ok: aOk, hinweis: aOk ? '' : (!e.achse ? 'Wählt x-Richtung oder y-Richtung.' : 'Nach oben/unten gehört zur y-Richtung, nach rechts/links zur x-Richtung.') });
+    const wOk = wertOk();
+    teile.push({ id: 'wert', name: 'Betrag', ok: wOk, hinweis: wOk ? '' : wertHinweis() });
+  } else if (muster.art === 'strecken') {
+    const aOk = e.achse === muster.achse;
+    teile.push({ id: 'achse', name: 'x- oder y-Richtung', ok: aOk, hinweis: aOk ? '' : (!e.achse ? 'Wählt x-Richtung oder y-Richtung.' : 'Die Streckung wirkt auf die y-Werte, also in y-Richtung.') });
+    const wOk = wertOk();
+    teile.push({ id: 'wert', name: 'Faktor', ok: wOk, hinweis: wOk ? '' : wertHinweis() });
+  } else {
+    const aOk = e.achse === muster.achse;
+    teile.push({ id: 'achse', name: 'Achse', ok: aOk, hinweis: aOk ? '' : (!e.achse ? 'Wählt eine Achse.' : 'Schaut, ob die Kurve nach unten oder nach links geklappt wurde.') });
+  }
+  const richtig = teile.filter(t => t.ok === true).length;
+  return { teile, richtig, max: teile.length, vollstaendig: richtig === teile.length };
+}
+function satzHtml(s) {
+  const KF = 'K<sub>f</sub>', KG = 'K<sub>g</sub>';
+  const luecke = '…';
+  const wert = s.wert === undefined || s.wert === '' || s.wert === null ? luecke : (typeof s.wert === 'number' ? formatZahl(s.wert) : String(s.wert).trim());
+  const achseR = s.achse ? s.achse + '-Richtung' : luecke;
+  let ende;
+  if (s.art === 'verschieben') ende = 'um ' + wert + ' ' + (RICHTUNGEN[s.richtung] || luecke) + ' (in ' + achseR + ') verschoben wird.';
+  else if (s.art === 'strecken') ende = 'mit dem Faktor ' + wert + ' in ' + achseR + ' gestreckt wird.';
+  else if (s.art === 'spiegeln') ende = 'an der ' + (s.achse ? s.achse + '-Achse' : luecke) + ' gespiegelt wird.';
+  else ende = luecke;
+  return KG + ' entsteht aus ' + KF + ', indem ' + KF + ' ' + ende;
+}
+function mischen(feld, zufall) {
+  const r = zufall || Math.random, a = feld.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function bewerteMehrfach(optionen, gewaehlt) {
+  const g = new Set(gewaehlt);
+  const richtigGewaehlt = optionen.filter(o => o.richtig && g.has(o.id)).length;
+  const falschGewaehlt = optionen.filter(o => !o.richtig && g.has(o.id)).length;
+  return { richtigGewaehlt, falschGewaehlt, alles: richtigGewaehlt === optionen.filter(o => o.richtig).length && falschGewaehlt === 0 };
+}
+/* LOGIK-ENDE */
+
+/* ===================== Oberfläche ===================== */
+const ROT = '#D22C24', BLAU = '#1F4FC4';
+const S = 40, M = 20, XMIN = -3, XMAX = 10, YMIN = -5, YMAX = 6;
+const SX = x => M + (x - XMIN) * S, SY = y => M + (YMAX - y) * S;
+const KF = 'K<sub>f</sub>', KG = 'K<sub>g</sub>';
+const $ = s => document.querySelector(s);
+const state = { ha: 2, hc: 0, hd: 0, punkte: true, start: true, ziel: false, modus: 'A', t: {}, z: null };
+
+function fehlerNachStart() {
+  const f = validiereAufgaben(AUFGABEN, ZUSATZ);
+  if (f.length) console.error('Aufgabendaten fehlerhaft: ' + f.join('; '));
+}
+
+/* ---- Graph ---- */
+function pfadD(pts) {
+  return pts.map((p, i) => (i ? 'L' : 'M') + (SX(p.x)).toFixed(1) + ' ' + (SY(p.y)).toFixed(1)).join('');
+}
+function pfad(ha, hc, hd, farbe, breite, strich) {
+  const pts = kurvenPunkte(ha, hc, hd, XMAX + 0.5, 160);
+  if (!pts.length) return '';
+  return '<path d="' + pfadD(pts) + '" fill="none" stroke="' + farbe + '" stroke-width="' + breite + '" stroke-linecap="round" stroke-linejoin="round"' + (strich ? ' stroke-dasharray="' + strich + '"' : '') + '/>';
+}
+function labelPos(ha, hc, hd, xBevorzugt) {
+  const a = ha / 2, c = hc / 2, d = hd / 2;
+  for (let x = xBevorzugt; x >= c - 1e-9; x -= 0.25) {
+    const xx = Math.max(x, c), y = a * Math.sqrt(xx - c) + d;
+    if (y >= YMIN + 0.6 && y <= YMAX - 0.6) return { x: xx, y };
+  }
+  return null;
+}
+const halo = 'paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"';
+function text(x, y, inhalt, farbe, anker, groesse, fett) {
+  return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + farbe + '" text-anchor="' + (anker || 'middle') + '" font-size="' + (groesse || 16) + '" font-weight="' + (fett ? 700 : 400) + '" font-family="system-ui, Arial, sans-serif" ' + halo + '>' + inhalt + '</text>';
+}
+function kLabel(sub, farbe) { return 'K<tspan dy="4" font-size="12">' + sub + '</tspan>'; }
+function pfeil(p0, p1) {
+  const x0 = SX(p0.x), y0 = SY(p0.y), x1 = SX(p1.x), y1 = SY(p1.y);
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy), R = 10;
+  if (len < 2 * R + 10) return '';
+  const ux = dx / len, uy = dy / len;
+  const ax = x0 + ux * R, ay = y0 + uy * R, bx = x1 - ux * R, by = y1 - uy * R;
+  const k = 11, px = -uy, py = ux;
+  const tipp = [bx, by], l = [bx - ux * k + px * k * 0.5, by - uy * k + py * k * 0.5], r = [bx - ux * k - px * k * 0.5, by - uy * k - py * k * 0.5];
+  return '<line x1="' + ax.toFixed(1) + '" y1="' + ay.toFixed(1) + '" x2="' + (bx - ux * k * 0.6).toFixed(1) + '" y2="' + (by - uy * k * 0.6).toFixed(1) + '" stroke="#555" stroke-width="3"/>' +
+    '<polygon points="' + tipp.map(v => v.toFixed(1)).join(',') + ' ' + l.map(v => v.toFixed(1)).join(',') + ' ' + r.map(v => v.toFixed(1)).join(',') + '" fill="#555"/>';
+}
+function punktSvg(p, farbe) { return '<circle cx="' + SX(p.x).toFixed(1) + '" cy="' + SY(p.y).toFixed(1) + '" r="7" fill="' + farbe + '" stroke="#fff" stroke-width="2"/>'; }
+
+function gitterSvg() {
+  let s = '<defs><clipPath id="plot"><rect x="' + SX(XMIN) + '" y="' + SY(YMAX) + '" width="' + ((XMAX - XMIN) * S) + '" height="' + ((YMAX - YMIN) * S) + '"/></clipPath></defs>';
+  s += '<rect x="0" y="0" width="560" height="480" fill="#fff"/>';
+  for (let x = XMIN; x <= XMAX; x++) s += '<line x1="' + SX(x) + '" y1="' + SY(YMAX) + '" x2="' + SX(x) + '" y2="' + SY(YMIN) + '" stroke="#d3d9e1" stroke-width="1"/>';
+  for (let y = YMIN; y <= YMAX; y++) s += '<line x1="' + SX(XMIN) + '" y1="' + SY(y) + '" x2="' + SX(XMAX) + '" y2="' + SY(y) + '" stroke="#d3d9e1" stroke-width="1"/>';
+  s += '<line x1="' + SX(XMIN) + '" y1="' + SY(0) + '" x2="' + (SX(XMAX) + 8) + '" y2="' + SY(0) + '" stroke="#111" stroke-width="2"/>';
+  s += '<line x1="' + SX(0) + '" y1="' + SY(YMIN) + '" x2="' + SX(0) + '" y2="' + (SY(YMAX) - 8) + '" stroke="#111" stroke-width="2"/>';
+  s += '<polygon points="' + (SX(XMAX) + 16) + ',' + SY(0) + ' ' + (SX(XMAX) + 5) + ',' + (SY(0) - 5) + ' ' + (SX(XMAX) + 5) + ',' + (SY(0) + 5) + '" fill="#111"/>';
+  s += '<polygon points="' + SX(0) + ',' + (SY(YMAX) - 16) + ' ' + (SX(0) - 5) + ',' + (SY(YMAX) - 5) + ' ' + (SX(0) + 5) + ',' + (SY(YMAX) - 5) + '" fill="#111"/>';
+  for (let x = XMIN; x <= XMAX; x++) { if (x) s += text(SX(x), SY(0) + 19, (x < 0 ? MINUS : '') + Math.abs(x), '#222', 'middle', 15); }
+  for (let y = YMIN; y <= YMAX; y++) { if (y) s += text(SX(0) - 8, SY(y) + 5, (y < 0 ? MINUS : '') + Math.abs(y), '#222', 'end', 15); }
+  s += text(SX(0) - 8, SY(0) + 19, '0', '#222', 'end', 15);
+  s += text(SX(XMAX) + 8, SY(0) + 21, 'x', '#111', 'start', 17, true);
+  s += text(SX(0) + 12, 14, 'y', '#111', 'start', 17, true);
+  return s;
+}
+
+function zeichne() {
+  const { ha, hc, hd } = state;
+  let s = gitterSvg() + '<g clip-path="url(#plot)">';
+  const zielAktiv = state.ziel && zielAktuell();
+  if (zielAktiv) s += pfad(zielAktiv.ha, zielAktiv.hc, zielAktiv.hd, '#222', 3.4, '9 7');
+  s += pfad(2, 0, 0, ROT, 5);
+  s += pfad(ha, hc, hd, BLAU, 5);
+  const P = { x: P_X, y: wertF(P_X) }, Q = { x: Q_X, y: wertF(Q_X) };
+  const P2 = bildpunkt(ha, hc, hd, P_X), Q2 = bildpunkt(ha, hc, hd, Q_X);
+  if (state.punkte) {
+    s += pfeil(P, P2) + pfeil(Q, Q2);
+    s += punktSvg(P, ROT) + punktSvg(Q, ROT) + punktSvg(P2, BLAU) + punktSvg(Q2, BLAU);
+    s += text(SX(P.x) - 10, SY(P.y) - 10, 'P', ROT, 'end', 17, true) + text(SX(Q.x) - 10, SY(Q.y) - 10, 'Q', ROT, 'end', 17, true);
+    s += text(SX(P2.x) + 11, SY(P2.y) + 21, 'P′', BLAU, 'start', 17, true) + text(SX(Q2.x) + 11, SY(Q2.y) + 21, 'Q′', BLAU, 'start', 17, true);
+  }
+  if (state.start) {
+    const st = startpunkt(hc, hd);
+    s += '<circle cx="' + SX(st.x).toFixed(1) + '" cy="' + SY(st.y).toFixed(1) + '" r="5" fill="#fff" stroke="' + BLAU + '" stroke-width="3"/>';
+    s += text(SX(st.x) - 9, SY(st.y) - 9, 'S', BLAU, 'end', 17, true);
+  }
+  const lg = labelPos(ha, hc, hd, 9.2), xl = lg ? lg.x : 9.2, lf = labelPos(2, 0, 0, xl);
+  const gOben = !lg || !lf || lg.y >= lf.y - 0.3;
+  const oben = '-12', unten = '26';
+  if (lf) s += text(SX(lf.x) - 4, SY(lf.y) + (gOben ? +unten : +oben), kLabel('f'), ROT, 'end', 19, true);
+  if (lg) s += text(SX(lg.x) - 4, SY(lg.y) + (gOben ? +oben : +unten), kLabel('g'), BLAU, 'end', 19, true);
+  if (zielAktiv) { const lz = labelPos(zielAktiv.ha, zielAktiv.hc, zielAktiv.hd, 7.8); if (lz) s += text(SX(lz.x) + 6, SY(lz.y) - 12, 'Ziel', '#222', 'start', 16, true); }
+  s += '</g>';
+  $('#svg').innerHTML = s;
+  const st = startpunkt(hc, hd);
+  const beschr = 'Koordinatensystem mit K_f, dem Graphen von Wurzel x, und K_g. Aktuell gilt ' + gleichungText(ha, hc, hd) + '. K_g beginnt im Punkt ' + formatPunkt(st) + '.';
+  $('#svg').setAttribute('aria-label', beschr);
+}
+
+/* ---- Regler und Formeln ---- */
+function aktualisiereAnzeige() {
+  const { ha, hc, hd } = state;
+  $('#oa').textContent = 'a = ' + formatHalbe(ha);
+  $('#oc').textContent = 'c = ' + formatHalbe(hc);
+  $('#od').textContent = 'd = ' + formatHalbe(hd);
+  $('#ra').value = ha; $('#rc').value = hc; $('#rd').value = hd;
+  $('#ra').setAttribute('aria-valuetext', 'a gleich ' + formatHalbe(ha));
+  $('#rc').setAttribute('aria-valuetext', 'c gleich ' + formatHalbe(hc));
+  $('#rd').setAttribute('aria-valuetext', 'd gleich ' + formatHalbe(hd));
+  $('#formelAktuell').innerHTML = gleichungHtml(ha, hc, hd);
+  zeichne();
+  if (state.modus === 'frei') aktualisiereAblesung();
+}
+function setzeFormelKopf() {
+  $('#formelKopf').innerHTML = '<span class="fm" role="img" aria-label="g von x gleich a mal f von x minus c plus d"><i>g</i>(<i>x</i>) = <i>a</i> \u00B7 <i>f</i>(<i>x</i> ' + MINUS + ' <i>c</i>) + <i>d</i></span>' +
+    ' &nbsp;mit&nbsp; <span class="fm" role="img" aria-label="f von x gleich Wurzel aus x"><i>f</i>(<i>x</i>) = ' + wz('<i>x</i>') + '</span>';
+}
+function zuruecksetzen() { state.ha = 2; state.hc = 0; state.hd = 0; aktualisiereAnzeige(); pruefeZustand(); }
+let ansageTimer = null;
+function ansage(t) { clearTimeout(ansageTimer); ansageTimer = setTimeout(() => { $('#live').textContent = t; }, 500); }
+
+/* ---- Zustand je Aufgabe ---- */
+function ts(id) {
+  if (!state.t[id]) state.t[id] = {
+    reihe: mischen([0, 1, 2]), wahl: null, passt: false, passt2: false,
+    bx: '', by: '', versuche: 0, beobOk: false, beobFeedback: null,
+    satz: { art: '', richtung: '', achse: '', wert: '' }, satzErg: null
+  };
+  return state.t[id];
+}
+function zusatzState() {
+  if (!state.z) state.z = { gew: [], erg1: null, passt1: false, passt2: false, text: '', muster: false };
+  return state.z;
+}
+function zielAktuell() {
+  const m = state.modus;
+  if (AUFGABEN[m] && ts(m).wahl !== null) return AUFGABEN[m].ziel;
+  return null;
+}
+function aktuelleEinstellung() { return { ha: state.ha, hc: state.hc, hd: state.hd }; }
+function mathe(a) { return gleichungHtml(a.ha, a.hc, a.hd); }
+
+/* ---- Vorschaubilder (Schritt 1) ---- */
+function vorschauSvg(o, id) {
+  const sc = 10, w = 100, h = 80, x0 = -3, y1 = 5;
+  const X = x => (x - x0) * sc, Y = y => (y1 - y) * sc;
+  let s = '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true" focusable="false"><defs><clipPath id="vc' + id + '"><rect x="0" y="0" width="' + w + '" height="' + h + '"/></clipPath></defs><rect width="' + w + '" height="' + h + '" fill="#fff"/>';
+  for (let x = -3; x <= 7; x++) s += '<line x1="' + X(x) + '" y1="0" x2="' + X(x) + '" y2="' + h + '" stroke="#dde2e9" stroke-width=".5"/>';
+  for (let y = -3; y <= 5; y++) s += '<line x1="0" y1="' + Y(y) + '" x2="' + w + '" y2="' + Y(y) + '" stroke="#dde2e9" stroke-width=".5"/>';
+  s += '<line x1="0" y1="' + Y(0) + '" x2="' + w + '" y2="' + Y(0) + '" stroke="#111" stroke-width="1"/><line x1="' + X(0) + '" y1="0" x2="' + X(0) + '" y2="' + h + '" stroke="#111" stroke-width="1"/>';
+  const d = (ha, hc, hd, sx) => kurvenPunkte(ha, hc, hd, 7.5, 60, sx).map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('');
+  s += '<g clip-path="url(#vc' + id + ')"><path d="' + d(2, 0, 0, 1) + '" fill="none" stroke="' + ROT + '" stroke-width="1.6" stroke-dasharray="4 2.5"/>';
+  s += '<path d="' + d(o.ha, o.hc, o.hd, o.sx) + '" fill="none" stroke="' + BLAU + '" stroke-width="3" stroke-linecap="round"/></g></svg>';
+  return s;
+}
+function bildBeschreibung(o) {
+  const st = formatPunkt({ x: o.sx * 0 + o.hc / 2, y: o.hd / 2 });
+  const rechts = o.sx > 0 ? 'nach rechts' : 'nach links';
+  const hoch = o.ha > 0 ? 'aufwärts' : 'abwärts';
+  const pkt = formatPunkt({ x: o.hc / 2 + o.sx * 4, y: o.ha / 2 * 2 + o.hd / 2 });
+  return 'beginnt im Punkt ' + st + ', verläuft ' + rechts + ' ' + hoch + ' und geht durch ' + pkt;
+}
+
+/* ---- Aufgabenfeld: Aufbau ---- */
+function htmlAufgabe(id) {
+  const A = AUFGABEN[id], T = ts(id), z = A.ziel;
+  let h = '<h2>Aufgabe ' + id + ': ' + mathe(z) + '</h2>';
+  h += '<p class="notiz">Die Regler stehen jetzt auf a = 1, c = 0, d = 0.</p>';
+
+  /* Schritt 1 */
+  h += '<section class="schritt" data-schritt="1" aria-labelledby="s1"><h3 id="s1"><span class="nr">1.</span>Vermuten</h3>';
+  h += '<p>Wie sieht ' + KG + ' aus? Wählt das passende Bild. Rot gestrichelt ist ' + KF + ', blau durchgezogen ' + KG + '. Ein Kästchen entspricht einer Einheit.</p>';
+  h += '<div class="bilder" role="radiogroup" aria-label="Bilder zur Vermutung">';
+  const richtigPos = T.reihe.indexOf(0);
+  T.reihe.forEach((oi, pos) => {
+    const o = A.optionen[oi], gew = T.wahl === oi, rich = T.passt && oi === 0;
+    h += '<label class="bild' + (gew ? ' gewaehlt' : '') + (rich ? ' richtig' : '') + '"><input type="radio" name="wahl" value="' + oi + '"' + (gew ? ' checked' : '') + (T.passt ? ' disabled' : '') + ' aria-label="Bild ' + (pos + 1) + ': ' + bildBeschreibung(o) + '">' + vorschauSvg(o, id + pos) +
+      '<span class="bt">Bild ' + (pos + 1) + (gew ? '<br>(gewählt)' : '') + (rich ? (gew ? '' : '<br>') + ' ✓ richtig' : '') + '</span></label>';
+  });
+  h += '</div>';
+  if (T.wahl !== null && !T.passt) h += '<p class="hinweis">Eure Auswahl ist gespeichert. Prüft sie jetzt in Schritt 2. Ihr könnt sie bis dahin noch ändern.</p>';
+  if (T.passt) {
+    const ok = T.wahl === 0;
+    h += '<p class="hinweis ' + (ok ? 'gut' : 'warn') + '">' + (ok ? 'Eure Vermutung (Bild ' + (richtigPos + 1) + ') war richtig.' : 'Ihr habt Bild ' + (T.reihe.indexOf(T.wahl) + 1) + ' gewählt. ' + KG + ' sieht aus wie Bild ' + (richtigPos + 1) + '. Was habt ihr zuerst anders eingeschätzt?') + '</p>';
+  }
+  h += '</section>';
+
+  /* Schritt 2 */
+  if (T.wahl !== null) {
+    h += '<section class="schritt" data-schritt="2" aria-labelledby="s2"><h3 id="s2"><span class="nr">2.</span>Prüfen</h3>';
+    const reglerText = id === 'C' ? 'Stellt den Regler <b>a</b> so ein, dass ' + KG + ' zu ' + mathe(z) + ' gehört. Testet danach <b>a = 0,5</b>.' : 'Stellt den Regler <b>' + A.regler + '</b> so ein, dass ' + KG + ' zu ' + mathe(z) + ' gehört. Verändert nur diesen Regler.';
+    h += '<p>' + reglerText + '</p>';
+    if (T.passt) h += '<p class="hinweis gut" id="h2">Passt: ' + KG + ' ist jetzt der Graph zu ' + mathe(z) + '.</p>';
+    else h += '<p class="hinweis" id="h2">' + hinweisHtml(id) + '</p>';
+    if (id === 'C' && T.passt) {
+      h += T.passt2 ? '<p class="hinweis gut">a = 0,5 getestet: ' + KG + ' verläuft jetzt flacher als ' + KF + '. Stellt danach wieder a = 2 ein.</p>' : '<p class="hinweis">Testet jetzt a = 0,5 und vergleicht mit a = 2.</p>';
+    }
+    h += '</section>';
+  }
+
+  /* Schritt 3 */
+  if (T.passt) {
+    const e = erwarteterPunkt(A), nm = A.beob.punkt;
+    h += '<section class="schritt" data-schritt="3" aria-labelledby="s3"><h3 id="s3"><span class="nr">3.</span>Beobachten</h3>';
+    let frage;
+    if (nm === 'S') frage = KF + ' beginnt im Ursprung (0 | 0). Der Startpunkt von ' + KG + ' heißt S. Lest ihn ab.';
+    else frage = 'Der Punkt ' + nm + ' = ' + formatPunkt({ x: A.beob.x0, y: wertF(A.beob.x0) }) + ' liegt auf ' + KF + '. Wohin wandert ' + nm + '? Lest ' + nm + '′ auf ' + KG + ' ab.';
+    h += '<p>' + frage + (id === 'C' ? ' Dafür muss wieder a = 2 eingestellt sein.' : '') + '</p>';
+    h += '<form data-form="beob" novalidate><span class="koord">' + (nm === 'S' ? 'S' : nm + '′') + ' = (<input type="text" inputmode="decimal" autocomplete="off" data-feld="bx" value="' + T.bx + '" aria-label="x-Koordinate von ' + (nm === 'S' ? 'S' : nm + ' Strich') + '"> | <input type="text" inputmode="decimal" autocomplete="off" data-feld="by" value="' + T.by + '" aria-label="y-Koordinate von ' + (nm === 'S' ? 'S' : nm + ' Strich') + '">)</span> <button type="submit" class="knopf" id="beobPruef">Prüfen</button></form>';
+    h += '<div id="beobRueck" aria-live="polite">' + (T.beobFeedback || '') + '</div>';
+    h += '</section>';
+  }
+
+  /* Schritt 4 */
+  if (T.beobOk) {
+    const s = T.satz, m = A.satz;
+    h += '<section class="schritt" data-schritt="4" aria-labelledby="s4"><h3 id="s4"><span class="nr">4.</span>Beschreiben</h3>';
+    h += '<p>Ergänzt den Satz.</p><p><b>' + KG + ' entsteht aus ' + KF + ', indem ' + KF + '</b></p>';
+    h += '<form data-form="satz" novalidate><div class="satzzeile">';
+    h += '<select class="feld" data-feld="art" aria-label="Art der Veränderung"><option value="">Art wählen</option>' +
+      ['verschieben:verschoben', 'strecken:gestreckt', 'spiegeln:gespiegelt'].map(p => { const [v, l] = p.split(':'); return '<option value="' + v + '"' + (s.art === v ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select> ';
+    if (s.art === 'verschieben') {
+      h += ' um <input type="text" inputmode="decimal" autocomplete="off" class="feld" data-feld="wert" value="' + s.wert + '" aria-label="Betrag der Verschiebung"> ' +
+        '<select class="feld" data-feld="richtung" aria-label="Richtung"><option value="">Richtung</option>' + Object.keys(RICHTUNGEN).map(k => '<option value="' + k + '"' + (s.richtung === k ? ' selected' : '') + '>' + RICHTUNGEN[k] + '</option>').join('') + '</select> ' +
+        '(in <select class="feld" data-feld="achse" aria-label="x- oder y-Richtung"><option value="">…</option><option value="x"' + (s.achse === 'x' ? ' selected' : '') + '>x-Richtung</option><option value="y"' + (s.achse === 'y' ? ' selected' : '') + '>y-Richtung</option></select>) verschoben wird.';
+    } else if (s.art === 'strecken') {
+      h += ' mit dem Faktor <input type="text" inputmode="decimal" autocomplete="off" class="feld" data-feld="wert" value="' + s.wert + '" aria-label="Streckfaktor"> in ' +
+        '<select class="feld" data-feld="achse" aria-label="x- oder y-Richtung"><option value="">…</option><option value="x"' + (s.achse === 'x' ? ' selected' : '') + '>x-Richtung</option><option value="y"' + (s.achse === 'y' ? ' selected' : '') + '>y-Richtung</option></select> gestreckt wird.';
+    } else if (s.art === 'spiegeln') {
+      h += ' an der <select class="feld" data-feld="achse" aria-label="Achse der Spiegelung"><option value="">…</option><option value="x"' + (s.achse === 'x' ? ' selected' : '') + '>x-Achse</option><option value="y"' + (s.achse === 'y' ? ' selected' : '') + '>y-Achse</option></select> gespiegelt wird.';
+    }
+    h += '</div><button type="submit" class="knopf voll" id="satzPruef"' + (s.art ? '' : ' disabled') + '>Satz prüfen</button></form>';
+    h += '<div id="satzRueck" aria-live="polite">' + (T.satzErg ? satzRueckHtml(id) : '') + '</div>';
+    if (id === 'B') {
+      h += '<details><summary>Warum nach rechts, obwohl dort „' + MINUS + '“ steht?</summary>' + wertetabelleHtml() + '</details>';
+    }
+    h += '</section>';
+  }
+
+  if (T.satzErg && T.satzErg.vollstaendig) {
+    const nxt = REIHENFOLGE[REIHENFOLGE.indexOf(id) + 1];
+    h += '<p class="gut">Aufgabe ' + id + ' ist geschafft.</p><button type="button" class="knopf voll" data-aktion="weiter" data-ziel="' + nxt + '">Weiter: ' + chipText(nxt) + '</button>';
+  }
+  return h;
+}
+function wertetabelleHtml() {
+  const xs = [0, 1, 2, 3, 6];
+  const f = x => formatDez(Math.sqrt(x), 2);
+  const g = x => x >= 2 ? formatDez(Math.sqrt(x - 2), 2) : 'nicht definiert';
+  const kopf = '<tr><th scope="row">x</th>' + xs.map(x => '<th>' + x + '</th>').join('') + '</tr>';
+  const z1 = '<tr><th scope="row">' + wz('<i>x</i>') + '</th>' + xs.map(x => '<td>' + f(x) + '</td>').join('') + '</tr>';
+  const z2 = '<tr><th scope="row">' + wz('<i>x</i> ' + MINUS + ' 2') + '</th>' + xs.map(x => '<td>' + g(x) + '</td>').join('') + '</tr>';
+  return '<div style="overflow-x:auto"><table class="werte"><caption class="sr">Wertetabelle für Wurzel x und Wurzel aus x minus 2</caption>' + kopf + z1 + z2 + '</table></div>' +
+    '<p>Vergleicht, bei welchem x der Wert 0, 1 und 2 erreicht wird. Beim Term unter der Wurzel zählt, wann er den Wert 0 annimmt.</p>';
+}
+function chipText(id) { return id === 'zusatz' ? 'Zusatz' : id === 'frei' ? 'Experimentieren' : 'Aufgabe ' + id; }
+
+/* Hinweis in Schritt 2 */
+function hinweisHtml(id) {
+  const A = AUFGABEN[id], r = pruefeEinstellung(A.ziel, aktuelleEinstellung(), A.regler);
+  return hinweisText(r, A.ziel, A.regler);
+}
+function hinweisText(r, ziel, regler) {
+  const aktuell = aktuelleEinstellung();
+  switch (r.art) {
+    case 'passt': return 'Passt: ' + KG + ' ist jetzt der Graph zu ' + mathe(ziel) + '.';
+    case 'andereRegler': return 'Hier wird nur der Regler ' + regler + ' gebraucht. Setzt die anderen Regler zurück (Zurücksetzen) und verändert nur ' + regler + '.';
+    case 'unveraendert': return 'Stellt den Regler ' + regler + ' ein. Welcher Wert gehört zum Term von g(x) in der Aufgabe?';
+    case 'vorzeichen': return 'Fast: Das Vorzeichen stimmt noch nicht. Euer ' + KG + ' gehört gerade zu ' + mathe(aktuell) + '. Vergleicht mit der Aufgabe.';
+    default: return 'Noch nicht ganz. Euer ' + KG + ' gehört gerade zu ' + mathe(aktuell) + '. Vergleicht mit der Aufgabe.';
+  }
+}
+function satzRueckHtml(id) {
+  const A = AUFGABEN[id], T = ts(id), erg = T.satzErg;
+  let h = '<div class="rueck"><p class="' + (erg.vollstaendig ? 'gut' : 'warn') + '">' + (erg.vollstaendig ? 'Alles richtig.' : erg.richtig + ' von ' + erg.max + ' Teilen stimmen.') + '</p><ul>';
+  erg.teile.forEach(t => {
+    const st = t.ok === true ? '✓ richtig' : t.ok === false ? '✗ noch nicht' : '– noch nicht prüfbar';
+    h += '<li><b>' + t.name + ':</b> ' + st + (t.hinweis ? '. ' + t.hinweis.replace(/K_g/g, KG).replace(/K_f/g, KF) : '') + '</li>';
+  });
+  h += '</ul><p>Eure Eingabe:<br>' + satzHtml(T.satz) + '</p><p class="muster"><b>Musterlösung:</b><br>' + satzHtml(A.satz) + '</p></div>';
+  return h;
+}
+
+/* ---- Zusatz ---- */
+function htmlZusatz() {
+  const Z = zusatzState();
+  let h = '<h2>Zusatz für Schnelle</h2><div class="zusatz">';
+  h += '<section class="schritt" aria-labelledby="z1"><h3 id="z1">Zusatz 1</h3><p>Stellt <b>a = ' + MINUS + '0,5</b> ein. Welche zwei Transformationen sind es?</p>';
+  h += '<p class="hinweis ' + (Z.passt1 ? 'gut' : '') + '" id="hz1">' + (Z.passt1 ? 'Passt: ' + KG + ' ist jetzt der Graph zu ' + mathe(ZUSATZ.teil1.ziel) + '.' : zusatzHinweis(ZUSATZ.teil1.ziel)) + '</p>';
+  h += '<form data-form="zusatz1"><fieldset style="border:0;padding:0;margin:0"><legend class="sr">Zwei Antworten sind richtig</legend>';
+  ZUSATZ.teil1.optionen.forEach(o => { h += '<label class="opt"><input type="checkbox" data-opt="' + o.id + '"' + (Z.gew.indexOf(o.id) >= 0 ? ' checked' : '') + '><span>' + o.text + '</span></label>'; });
+  h += '</fieldset><button type="submit" class="knopf voll">Prüfen</button></form><div id="zRueck1" aria-live="polite">' + (Z.erg1 ? zusatz1Rueck(Z.erg1) : '') + '</div></section>';
+  h += '<section class="schritt" aria-labelledby="z2"><h3 id="z2">Zusatz 2</h3><p>Stellt <b>a = 2, c = 1, d = ' + MINUS + '1</b> ein und beschreibt, was passiert.</p>';
+  h += '<p class="hinweis ' + (Z.passt2 ? 'gut' : '') + '" id="hz2">' + (Z.passt2 ? 'Passt: ' + KG + ' ist jetzt der Graph zu ' + mathe(ZUSATZ.teil2.ziel) + '.' : zusatzHinweis(ZUSATZ.teil2.ziel)) + '</p>';
+  h += '<label for="ztext" class="notiz">Eure Beschreibung (wird nicht gespeichert)</label><textarea id="ztext" class="feld" data-feld="ztext">' + Z.text.replace(/</g, '&lt;') + '</textarea>';
+  h += '<button type="button" class="knopf" data-aktion="muster2">Musterlösung zeigen</button>';
+  if (Z.muster) h += '<div class="rueck"><p class="muster" style="border:0;margin:0;padding:0"><b>Musterlösung:</b> ' + KG + ' entsteht aus ' + KF + ', indem ' + KF + ' zuerst um 1 nach rechts verschoben (in x-Richtung), dann mit dem Faktor 2 in y-Richtung gestreckt und zuletzt um 1 nach unten verschoben wird (in y-Richtung). Der Startpunkt ist S = (1 | ' + MINUS + '1).</p></div>';
+  h += '</section></div>';
+  return h;
+}
+function zusatzHinweis(ziel) {
+  const r = pruefeEinstellung(ziel, aktuelleEinstellung(), null);
+  if (r.passt) return '';
+  const l = r.abweichend.map(x => x + ' = ' + formatHalbe(ziel['h' + x])).join(', ');
+  return 'Noch nicht ganz. Euer ' + KG + ' gehört gerade zu ' + mathe(aktuelleEinstellung()) + '. Gesucht: ' + l + '.';
+}
+function zusatz1Rueck(e) {
+  if (e.alles) return '<div class="rueck"><p class="gut">Richtig.</p><p>Der Betrag |a| = 0,5 streckt ' + KF + ' mit dem Faktor 0,5 in y-Richtung. Das Minus bewirkt zusätzlich die Spiegelung an der x-Achse.</p></div>';
+  return '<div class="rueck"><p class="warn">Noch nicht ganz: ' + e.richtigGewaehlt + ' von 2 richtigen Antworten angekreuzt' + (e.falschGewaehlt ? ', ' + e.falschGewaehlt + ' falsche dabei' : '') + '.</p><p>Hinweis: Das Vorzeichen von a und der Betrag |a| bewirken verschiedene Dinge.</p></div>';
+}
+
+/* ---- Experimentiermodus ---- */
+function htmlFrei() {
+  return '<h2>Experimentiermodus</h2><p>Verändert die Regler frei. Beobachtet, wie sich ' + KG + ', die Punkte P′ und Q′ und der Startpunkt S ändern.</p><dl class="ablese" id="ablese" aria-live="off"></dl>';
+}
+function aktualisiereAblesung() {
+  const el = $('#ablese'); if (!el) return;
+  const { ha, hc, hd } = state;
+  el.innerHTML = '<dt>P</dt><dd>' + formatPunkt({ x: P_X, y: 1 }) + '</dd><dt>P′</dt><dd>' + formatPunkt(bildpunkt(ha, hc, hd, P_X)) + '</dd>' +
+    '<dt>Q</dt><dd>' + formatPunkt({ x: Q_X, y: 2 }) + '</dd><dt>Q′</dt><dd>' + formatPunkt(bildpunkt(ha, hc, hd, Q_X)) + '</dd>' +
+    '<dt>S</dt><dd>' + formatPunkt(startpunkt(hc, hd)) + '</dd><dt>Definiert</dt><dd>' + definitionsText(hc) + '</dd>';
+}
+
+/* ---- Darstellung des Aufgabenfelds ---- */
+function renderChips() {
+  $('#chips').innerHTML = REIHENFOLGE.map(id => {
+    const fertig = AUFGABEN[id] && state.t[id] && state.t[id].satzErg && state.t[id].satzErg.vollstaendig;
+    const kurz = AUFGABEN[id] ? id : id === 'frei' ? 'Experiment' : chipText(id);
+    return '<button type="button" class="chip" data-aktion="modus" data-ziel="' + id + '"' + (state.modus === id ? ' aria-current="true"' : '') + ' aria-label="' + chipText(id) + (fertig ? ' (erledigt)' : '') + '">' + kurz + (fertig ? ' <span class="ok" aria-hidden="true">✓</span>' : '') + '</button>';
+  }).join('');
+}
+function renderPanel(opt) {
+  opt = opt || {};
+  const box = $('#aufg'), oben = box.scrollTop;
+  const m = state.modus;
+  $('#inhalt').innerHTML = AUFGABEN[m] ? htmlAufgabe(m) : m === 'zusatz' ? htmlZusatz() : htmlFrei();
+  box.scrollTop = oben;
+  if (opt.fokus) { const f = $('#inhalt ' + opt.fokus); if (f) f.focus({ preventScroll: true }); }
+  if (opt.zu) { const s = $('#inhalt [data-schritt="' + opt.zu + '"]'); if (s) { const top = s.offsetTop - $('#inhalt').offsetTop - 4; box.scrollTo({ top: Math.max(0, top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }
+  renderChips();
+  aktualisiereToggles();
+  if (m === 'frei') aktualisiereAblesung();
+}
+function aktualisiereToggles() {
+  const zeig = !!AUFGABEN[state.modus] && ts(state.modus).wahl !== null;
+  $('#swZielWrap').hidden = !zeig;
+  if (!zeig) state.ziel = false;
+  $('#swZiel').checked = state.ziel;
+  $('#swPunkte').checked = state.punkte;
+  $('#swStart').checked = state.start;
+}
+
+function waehleModus(id) {
+  state.modus = id; state.ziel = false;
+  if (id !== 'frei') { state.ha = 2; state.hc = 0; state.hd = 0; }
+  $('#aufg').scrollTop = 0;
+  renderPanel();
+  aktualisiereAnzeige();
+  ansage(chipText(id) + '. Die Regler stehen auf a = 1, c = 0, d = 0.');
+}
+
+/* ---- Zustandsprüfung bei Reglerbewegung ---- */
+function pruefeZustand() {
+  const m = state.modus, ist = aktuelleEinstellung();
+  if (AUFGABEN[m]) {
+    const T = ts(m), A = AUFGABEN[m];
+    if (T.wahl === null) return;
+    if (!T.passt) {
+      const r = pruefeEinstellung(A.ziel, ist, A.regler);
+      if (r.passt) { T.passt = true; ansage('Passt: K g ist jetzt der Graph zu ' + gleichungText(A.ziel.ha, A.ziel.hc, A.ziel.hd)); state.punkte = true; state.start = true; renderPanel({ zu: '3' }); aktualisiereAnzeige(); }
+      else { const h = $('#h2'); if (h) h.innerHTML = hinweisText(r, A.ziel, A.regler); }
+    } else if (m === 'C' && !T.passt2 && ist.ha === 1 && ist.hc === 0 && ist.hd === 0) {
+      T.passt2 = true; renderPanel(); ansage('a gleich 0,5 getestet.');
+    }
+  } else if (m === 'zusatz') {
+    const Z = zusatzState();
+    [['passt1', ZUSATZ.teil1.ziel, '#hz1'], ['passt2', ZUSATZ.teil2.ziel, '#hz2']].forEach(([k, ziel, sel]) => {
+      const r = pruefeEinstellung(ziel, ist, null), h = $(sel);
+      if (r.passt && !Z[k]) { Z[k] = true; ansage('Passt: K g ist jetzt der Graph zu ' + gleichungText(ziel.ha, ziel.hc, ziel.hd)); }
+      if (h && !Z[k]) { h.className = 'hinweis'; h.innerHTML = zusatzHinweis(ziel); }
+      else if (h) { h.className = 'hinweis gut'; h.innerHTML = 'Passt: ' + KG + ' ist jetzt der Graph zu ' + mathe(ziel) + '.'; }
+    });
+  }
+}
+
+/* ---- Ereignisse ---- */
+function aufRegler() {
+  state.ha = +$('#ra').value; state.hc = +$('#rc').value; state.hd = +$('#rd').value;
+  aktualisiereAnzeige(); pruefeZustand();
+}
+['#ra', '#rc', '#rd'].forEach(s => $(s).addEventListener('input', aufRegler));
+$('#reset').addEventListener('click', () => { zuruecksetzen(); ansage('Regler zurückgesetzt: a = 1, c = 0, d = 0.'); });
+$('#swPunkte').addEventListener('change', e => { state.punkte = e.target.checked; zeichne(); });
+$('#swStart').addEventListener('change', e => { state.start = e.target.checked; zeichne(); });
+$('#swZiel').addEventListener('change', e => { state.ziel = e.target.checked; zeichne(); });
+
+const aufg = $('#aufg');
+aufg.addEventListener('click', e => {
+  const b = e.target.closest('[data-aktion]'); if (!b) return;
+  const a = b.dataset.aktion;
+  if (a === 'modus' || a === 'weiter') waehleModus(b.dataset.ziel);
+  else if (a === 'muster2') { zusatzState().muster = true; renderPanel(); }
+});
+aufg.addEventListener('change', e => {
+  const t = e.target, m = state.modus;
+  if (t.name === 'wahl') {
+    const T = ts(m); T.wahl = +t.value; renderPanel({ fokus: 'input[name="wahl"]:checked' }); aktualisiereToggles(); return;
+  }
+  if (t.dataset.opt) {
+    const Z = zusatzState(), i = Z.gew.indexOf(t.dataset.opt);
+    if (t.checked && i < 0) Z.gew.push(t.dataset.opt); else if (!t.checked && i >= 0) Z.gew.splice(i, 1);
+    return;
+  }
+  if (t.dataset.feld && AUFGABEN[m]) {
+    const T = ts(m);
+    if (t.dataset.feld === 'art') { T.satz.art = t.value; T.satz.richtung = ''; T.satz.achse = ''; renderPanel({ fokus: '[data-feld="art"]' }); }
+    else if (t.tagName === 'SELECT') T.satz[t.dataset.feld] = t.value;
+  }
+});
+aufg.addEventListener('input', e => {
+  const t = e.target, m = state.modus;
+  if (t.dataset.feld === 'ztext') { zusatzState().text = t.value; return; }
+  if (!AUFGABEN[m] || !t.dataset.feld) return;
+  const T = ts(m);
+  if (t.dataset.feld === 'bx') T.bx = t.value;
+  else if (t.dataset.feld === 'by') T.by = t.value;
+  else if (t.dataset.feld === 'wert') T.satz.wert = t.value;
+});
+aufg.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target.dataset.form, m = state.modus;
+  if (f === 'beob') {
+    const A = AUFGABEN[m], T = ts(m), erw = erwarteterPunkt(A), r = bewerteBeobachtung(erw, T.bx, T.by);
+    const nm = A.beob.punkt === 'S' ? 'S' : A.beob.punkt + '′';
+    T.versuche++;
+    let h;
+    if (r.alles) { T.beobOk = true; h = '<p class="hinweis gut">Richtig: ' + nm + ' = ' + formatPunkt(erw) + '.</p>'; }
+    else {
+      const teile = [];
+      if (r.xLeer || r.yLeer) teile.push('Tragt beide Koordinaten als Zahl ein (Komma erlaubt).');
+      else {
+        teile.push('x-Koordinate: ' + (r.xOk ? '✓ richtig' : '✗ noch nicht') + '. y-Koordinate: ' + (r.yOk ? '✓ richtig' : '✗ noch nicht') + '.');
+        teile.push('Stellt die Regler wie in Schritt 2 ein und lest ' + nm + ' am Gitter ab.');
+      }
+      if (T.versuche >= 2) { T.beobOk = true; teile.push('Richtig wäre ' + nm + ' = ' + formatPunkt(erw) + '. Weiter mit Schritt 4.'); }
+      h = '<p class="hinweis warn">' + teile.join(' ') + '</p>';
+    }
+    T.beobFeedback = h;
+    renderPanel({ fokus: r.alles || T.beobOk ? null : '#beobPruef', zu: T.beobOk ? '4' : null });
+  } else if (f === 'satz') {
+    const T = ts(m), A = AUFGABEN[m];
+    T.satzErg = bewerteSatz(A.satz, T.satz);
+    renderPanel({ fokus: '#satzPruef' });
+    if (T.satzErg.vollstaendig) ansage('Alles richtig.');
+  } else if (f === 'zusatz1') {
+    const Z = zusatzState();
+    Z.erg1 = bewerteMehrfach(ZUSATZ.teil1.optionen, Z.gew);
+    renderPanel();
+  }
+});
+
+/* ---- Start ---- */
+fehlerNachStart();
+setzeFormelKopf();
+renderPanel();
+aktualisiereAnzeige();
+</script>
+</body>
+</html>
