@@ -171,9 +171,15 @@
   .rsv { width: .9em; flex: none; align-self: stretch; min-height: 1.4em; }
   .rr { display: inline-flex; align-items: center; gap: .15em; border-top: 2px solid currentColor; padding: .2em .25em 0 .1em; }
   .ridx { align-self: flex-start; margin-right: 2px; }
-  .pw { display: inline-flex; align-items: center; }
-  .ex { display: inline-flex; flex-direction: column; align-items: center; margin-left: 6px; transform: translateY(-.2em); }
+  /* Potenz: Basis unten, Hochzahl als hervorgehobenes Feld oben rechts, wie eine Hochzahl geschrieben wird */
+  .pw { position: relative; display: inline-flex; align-items: center; min-height: 2.4rem; padding-right: 9rem; }
+  .pw .base { font-size: 1.3em; }
+  .exw { position: relative; align-self: stretch; width: 3.4rem; }
+  .ex { position: absolute; left: .1rem; bottom: calc(50% - .2rem); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .ex .exf { display: inline-flex; flex-direction: column; align-items: center; padding: 5px 6px; background: #f3eefb; border: 1.5px dashed #6a3fb5; border-radius: 10px; }
   .ex .line { width: 100%; height: 2px; background: currentColor; margin: 3px 0; }
+  .ex .hzl { font: 600 .72rem system-ui, sans-serif; color: #6a3fb5; }
+  .zeile:has(.pw) { padding-top: 4.4rem; row-gap: 4.6rem; }
   .supin { display: inline-flex; margin: 0; }
   .frb { display: inline-flex; flex-direction: column; align-items: center; }
   .frb .line { align-self: stretch; height: 2px; background: currentColor; margin: 5px 0; }
@@ -351,7 +357,7 @@ const F = {
   kmd: () => '<span class="frb"><span class="oben">' + IN("s", "Faktor vor der Wurzel") + rad(IN("s", "Zahl unter der Wurzel")) + '</span><span class="line"></span><span class="unten">' + IN("s", "Nenner") + "</span></span>",
   nroot: L => rad('<span class="base">' + L + "</span>" + '<span class="supin">' + IN("xs", "Hochzahl unter der Wurzel") + "</span>", IN("xs", "Wurzelexponent")),
   recnroot: L => '<span class="frb"><span class="oben">1</span><span class="line"></span><span class="unten">' + F.nroot(L) + "</span></span>",
-  pow: L => '<span class="pw"><span class="base">' + L + '</span><span class="ex">' + IN("xs", "Zähler des Exponenten") + '<span class="line"></span>' + IN("xs", "Nenner des Exponenten") + "</span></span>"
+  pow: L => '<span class="pw"><span class="base">' + L + '</span><span class="exw"><span class="ex"><span class="exf">' + IN("xs", "Zähler der Hochzahl") + '<span class="line"></span>' + IN("xs", "Nenner der Hochzahl") + '</span><span class="hzl">Hochzahl</span></span></span></span>'
 };
 // Kurzform für Mathe im Text
 const kmTip = (a, b) => M(a) + (b ? " " + b : "");
