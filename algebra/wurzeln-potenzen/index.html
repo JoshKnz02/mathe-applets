@@ -28,14 +28,43 @@
   .mute { color: var(--mute); }
 
   /* Formeln */
-  math { font-family: var(--math); font-size: 1.12em; padding: 0 .12em; }
-  .formel { font-size: 1rem; margin: .8rem 0; overflow-x: auto; overflow-y: hidden; padding: .3rem 0; }
-  .formel math { font-size: 1.25em; }
-  msup > mrow:nth-child(2) mfrac > * { math-depth: 1; }
-  mfrac > mrow { padding: .12em .1em; }
-  msup > mrow:nth-child(2) mfrac > mrow { padding: .14em .12em; }
-  .wz { overflow-x: auto; overflow-y: hidden; padding: .35rem 0; }
-  .wz math { font-size: 1.2em; }
+  .m { font-family: var(--math); font-size: 1.1em; line-height: 1.25; white-space: nowrap; padding: 0 .08em; }
+  .m .mn, .m .mi, .m .mo, .m .mt { display: inline; }
+  .m .mi { font-style: italic; padding-right: .04em; }
+  .m .mo.bin, .m .mo.dt { margin: 0 .2em; }
+  .m .mo.rel { margin: 0 .3em; }
+  .m .mo.com { margin-right: .3em; }
+  .m .mo.u { margin: 0 .04em 0 .02em; }
+  .m .mo.f { margin-left: 0; }
+  .m .mt { font-family: system-ui, sans-serif; }
+  .m svg path { fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  /* Bruch: Zähler und Nenner gleich hoch, Strich in der Mitte (Achse) */
+  .m .fr { display: inline-grid; grid-template-rows: 1fr auto 1fr; vertical-align: middle; text-align: center; line-height: 1.2; margin: 0 .12em; }
+  .m .fn { align-self: end; padding: 0 .28em .12em; }
+  .m .fd { align-self: start; padding: .12em .28em 0; }
+  .m .fbar { height: max(1.4px, .065em); background: currentColor; }
+  /* Hochzahl */
+  .m .sx { display: inline-block; font-size: .78em; line-height: 1.2; vertical-align: .62em; margin-left: .08em; }
+  .m .sx.tall { vertical-align: 1em; }
+  .m .sx.hi { vertical-align: 1.45em; }
+  .m .sx .fn, .m .sx .fd { padding-left: .14em; padding-right: .14em; }
+  .m .sx .fr { margin: 0 .04em; }
+  .m .sx .mo.u { vertical-align: -.3em; }
+  /* Wurzel: Zeichen und Überstrich als eine Linie, Zeichen wächst mit dem Inhalt */
+  .m .rt { position: relative; display: inline-block; padding-left: .86em; margin: .12em 0 0 .06em; }
+  .m .rt.n { margin-left: .35em; }
+  .m .rsg { position: absolute; left: 0; top: .75px; width: .86em; height: calc(100% - .75px); overflow: visible; }
+  .m .rtc { display: inline-block; border-top: max(1.5px, .07em) solid currentColor; padding: .16em .14em 0 .04em; margin-left: -.5px; }
+  .m .ri { position: absolute; right: calc(100% - .52em); bottom: 50%; font-size: .62em; line-height: 1; font-style: normal; }
+  /* Klammern wachsen mit dem Inhalt */
+  .m .gp { position: relative; display: inline-block; padding: 0 .3em; }
+  .m .pl, .m .pr { position: absolute; top: -.02em; height: calc(100% + .04em); width: .26em; overflow: visible; }
+  .m .pl { left: 0; }
+  .m .pr { right: 0; }
+  .formel { font-size: 1rem; margin: .8rem 0; overflow-x: auto; padding: .55rem 0 .45rem; }
+  .formel .m { font-size: 1.22em; }
+  .wz { overflow-x: auto; padding: .5rem 0 .4rem; }
+  .wz .m { font-size: 1.15em; }
 
   /* Startseite */
   .kopf p { color: var(--mute); max-width: 44rem; }
@@ -53,8 +82,8 @@
   .kz { grid-area: kz; font-size: 2rem; font-weight: 800; color: var(--a); line-height: 1.1; align-self: start; }
   .teil.b .kz { color: var(--b); }
   .tt { grid-area: tt; font-weight: 650; line-height: 1.3; }
-  .kachel .bsp { grid-area: ex; color: var(--mute); overflow: hidden; }
-  .kachel .bsp math { font-size: 1.05em; }
+  .kachel .bsp { grid-area: ex; color: var(--mute); padding-top: .35em; overflow-x: auto; }
+  .kachel .bsp .m { font-size: 1em; }
   .st { grid-area: st; align-self: end; margin-top: 8px; font-size: .9rem; font-weight: 650; color: var(--mute); }
   .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; }
   .dot.begonnen { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
@@ -71,7 +100,7 @@
   .sttitel { display: flex; gap: 12px; align-items: baseline; }
   .sttitel .chip { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
   .sttitel h1 { margin: 0; }
-  .sttitel h1 math { font-size: 1em; }
+  .sttitel h1 .m { font-size: 1em; }
   .snav { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
   .sn-home { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-weight: 650; text-decoration: none; }
   .sn-home:hover { text-decoration: underline; }
@@ -123,8 +152,8 @@
   /* Aufgaben */
   .auftrag { font-weight: 650; margin-bottom: .6rem; }
   .zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 14px; padding: 6px 0; }
-  .frage { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
-  .frage math { font-size: 1.2em; }
+  .frage { overflow-x: auto; max-width: 100%; padding: .55em 0 .45em; }
+  .frage .m { font-size: 1.2em; }
   .gl { font-size: 1.2rem; font-family: var(--math); }
   .eingabe { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--math); font-size: 1.15rem; }
   .eingabe .base { font-style: italic; }
@@ -153,7 +182,7 @@
   .opt.richtig { border-color: var(--ok); background: var(--ok-soft); }
   .opt.falsch { border-color: var(--warn); background: var(--warn-soft); }
   .opt:disabled { cursor: default; }
-  .opt math { font-size: 1.1em; }
+  .opt .m { font-size: 1.1em; }
   .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
   .match .col { display: grid; gap: 8px; align-content: start; }
   .mb { position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 6px 30px 6px 8px; font: inherit; background: #fff; color: var(--ink); border: 2px solid #7a8aa0; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
@@ -162,7 +191,7 @@
   .mb .bd { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 800; display: none; align-items: center; justify-content: center; }
   .mb.paar .bd { display: inline-flex; }
   .mb:disabled { cursor: default; }
-  .mb math { font-size: 1.1em; }
+  .mb .m { font-size: 1.1em; }
   .mb { min-height: 64px; }
   .aktion { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .fb { margin-top: 12px; min-height: 1.5em; font-weight: 600; }
@@ -170,7 +199,7 @@
   .fb .ok { background: var(--ok-soft); color: var(--ok); }
   .fb .warn { background: var(--warn-soft); color: var(--warn); }
   .fb .info { background: #eef2f7; color: var(--ink); }
-  .fb math { font-size: 1.05em; }
+  .fb .m { font-size: 1.05em; }
   .fb .sym { font-weight: 800; margin-right: .3rem; }
   .loesung { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: #fafbfd; }
   .loesung .lh { font-weight: 700; margin-bottom: .2rem; }
@@ -232,49 +261,62 @@ function parseInt0(s) { s = String(s).replace(/[−–]/g, "-").trim(); return /
 // Dezimalschreibweise von d / 10^s
 function decStr(d, s) { let z = String(d); if (s === 0) return z; while (z.length <= s) z = "0" + z; let t = z.slice(0, z.length - s) + "," + z.slice(z.length - s); t = t.replace(/0+$/, "").replace(/,$/, ""); return t; }
 
-/* ====================== MathML aus Kurzschreibweise ====================== */
+/* ====================== Formelsatz aus Kurzschreibweise (HTML/CSS, ohne MathML) ====================== */
 // Kurzschreibweise: sqrt{x}  root{n}{x}  frac{a}{b}  x^2  x^{frac{1}{2}}  (...)  "Text"
-function mathml(src) {
+const RSG = '<svg class="rsg" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0.6 11.8 L2.4 10.8 L5 19 L9.6 0 H10"/></svg>';
+const PSL = '<svg class="pl" viewBox="0 0 6 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M5 0.6 C1.2 5 1.2 15 5 19.4"/></svg>';
+const PSR = '<svg class="pr" viewBox="0 0 6 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M1 0.6 C4.8 5 4.8 15 1 19.4"/></svg>';
+function mathHTML(src) {
   let i = 0;
   const esc = c => c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === "&" ? "&amp;" : c;
-  const wrap = x => "<mrow>" + x + "</mrow>";
+  const REL = "=<>≠≥≤∈", BIN = "+−", DOT = "·:";
+  const root = (inner, idx) => '<span class="rt' + (idx ? " n" : "") + '">' + (idx ? '<span class="ri">' + idx + "</span>" : "") + RSG + '<span class="rtc">' + inner + "</span></span>";
   function seq(end) {
     const out = [];
     while (i < src.length && src[i] !== end) {
       if (src[i] === " ") { i++; continue; }
-      if (src[i] === "^") { i++; const e = atom(); const b = out.pop() || "<mrow></mrow>"; out.push("<msup>" + wrap(b) + wrap(e) + "</msup>"); continue; }
+      if (src[i] === "^") {
+        i++; const e = atom(); const base = out.pop() || { h: "" };
+        const tall = /class="(fr|rt)/.test(e.h);
+        const hi = base.h.startsWith('<span class="gp"') && /class="(fr|rt|sx tall)/.test(base.h);
+        out.push({ h: base.h + '<span class="sx' + (hi ? " hi" : tall ? " tall" : "") + '">' + e.h + "</span>" });
+        continue;
+      }
       out.push(atom());
     }
-    return out.join("");
+    return out.map((it, k) => {
+      if (!it.op) return it.h;
+      const prev = out[k - 1];
+      let cls = "mo";
+      if (it.c === "−" && (!prev || prev.op)) cls += " u";
+      else if (REL.includes(it.c)) cls += " rel"; else if (BIN.includes(it.c)) cls += " bin"; else if (DOT.includes(it.c)) cls += " dt"; else if (it.c === ",") cls += " com";
+      if (!prev && !cls.includes(" u")) cls += " f";
+      return '<span class="' + cls + '">' + esc(it.c) + "</span>";
+    }).join("");
   }
-  function group() { while (src[i] === " ") i++; i++; const r = seq("}"); i++; return wrap(r); }
+  function group() { while (src[i] === " ") i++; i++; const r = seq("}"); i++; return r; }
   function atom() {
     while (src[i] === " ") i++;
     const c = src[i];
-    if (c === "{") return group();
-    if (c === "(") { i++; const r = seq(")"); i++; return "<mrow><mo>(</mo>" + wrap(r) + "<mo>)</mo></mrow>"; }
-    if (c === '"') { const j = src.indexOf('"', i + 1); const t = src.slice(i + 1, j); i = j + 1; return "<mtext>" + t + "</mtext>"; }
-    if (src.startsWith("sqrt{", i)) { i += 4; return "<msqrt>" + group() + "</msqrt>"; }
-    if (src.startsWith("root{", i)) {
-      i += 4; const st = i; const n = group(); const raw = src.slice(st + 1, i - 1); const a = group();
-      return raw === "2" ? "<msqrt>" + a + "</msqrt>" : "<mroot>" + a + n + "</mroot>";
-    }
-    if (src.startsWith("frac{", i)) { i += 4; const a = group(); const b = group(); return "<mfrac>" + a + b + "</mfrac>"; }
+    if (c === "{") return { h: group() };
+    if (c === "(") { i++; const r = seq(")"); i++; return { h: '<span class="gp">' + PSL + '<span class="gc">' + r + "</span>" + PSR + "</span>" }; }
+    if (c === '"') { const j = src.indexOf('"', i + 1); const t = src.slice(i + 1, j); i = j + 1; return { h: '<span class="mt">' + t + "</span>" }; }
+    if (src.startsWith("sqrt{", i)) { i += 4; return { h: root(group(), "") }; }
+    if (src.startsWith("root{", i)) { i += 4; const st = i; const n = group(); const raw = src.slice(st + 1, i - 1); const a2 = group(); return { h: root(a2, raw === "2" ? "" : n) }; }
+    if (src.startsWith("frac{", i)) { i += 4; const n = group(); const d = group(); return { h: '<span class="fr"><span class="fn">' + n + '</span><span class="fbar"></span><span class="fd">' + d + "</span></span>" }; }
     const num = src.slice(i).match(/^\d+(?:[.,]\d+)?/);
-    if (num) { i += num[0].length; return "<mn>" + num[0] + "</mn>"; }
-    if (/[A-Za-zℝ]/.test(c)) { i++; return "<mi>" + c + "</mi>"; }
+    if (num) { i += num[0].length; return { h: '<span class="mn">' + num[0] + "</span>" }; }
+    if (/[A-Za-zℝ]/.test(c)) { i++; return { h: '<i class="mi">' + c + "</i>" }; }
     i++;
-    if (c === "-") return "<mo>−</mo>";
-    if (c === "*") return "<mo>·</mo>";
-    if (c === "|") return '<mo stretchy="false">|</mo>';
-    if (c === ",") return '<mo separator="true">,</mo>';
-    return "<mo>" + esc(c) + "</mo>";
+    if (c === "-") return { op: true, c: "−" };
+    if (c === "*") return { op: true, c: "·" };
+    if (c === "|") return { h: '<span class="mn">|</span>' };
+    return { op: true, c: c };
   }
   return seq(null);
 }
 const txt = t => String(t).replace(/\$([^$]+)\$/g, (m, a) => M(a));
-const M = src => "<math>" + wrap1(mathml(src)) + "</math>";
-function wrap1(x) { return "<mrow>" + x + "</mrow>"; }
+const M = src => '<span class="m">' + mathHTML(src) + "</span>";
 const nroot = (n, x) => n === 2 ? "sqrt{" + x + "}" : "root{" + n + "}{" + x + "}";
 
 // Rechenweg: Zeilen. "#Text" ist Fließtext, sonst Formelzeile; Ketten mit " = " werden untereinander gesetzt.
@@ -291,7 +333,7 @@ function weg(lines) {
 
 /* ====================== Eingabefelder ====================== */
 const IN = (cls, label) => '<input class="in ' + cls + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="9" aria-label="' + label + '">';
-const RSV = '<svg class="rsv" viewBox="0 0 12 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0.5 11.5 L3 10 L6.5 18.5 L11.8 1.2 L12 1.2" fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const RSV = '<svg class="rsv" viewBox="0 0 12 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0.6 11.8 L2.4 10.8 L5 19 L9.6 0 H10" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 const rad = (inner, idx) => '<span class="rad">' + (idx ? '<span class="ridx">' + idx + "</span>" : "") + RSV + '<span class="rr">' + inner + "</span></span>";
 const F = {
   num: () => IN("", "Ergebnis"),
@@ -713,7 +755,7 @@ function genB4mc() {
 const EINTRAG = { a: "Tragen Sie die Regel in Ihre Regelübersicht (Arbeitsblatt S. 1) ein.", b: "Tragen Sie die Regel in Ihre Regelübersicht (Arbeitsblatt S. 2) ein." };
 const lab = t => '<p class="bsplabel">' + t + "</p>";
 const fo = s => '<p class="formel">' + M(s) + "</p>";
-const mini = (ans, tip) => '<span class="mini" data-ans="' + ans + '" data-tip="' + tip + '">' + IN("s", "Ihre Antwort") + '<button type="button" class="btn sm">Prüfen</button><span class="mfb" aria-live="polite"></span></span>';
+const mini = (ans, tip) => '<span class="mini" data-ans="' + ans + '" data-tip="' + tip.replace(/"/g, "&quot;") + '">' + IN("s", "Ihre Antwort") + '<button type="button" class="btn sm">Prüfen</button><span class="mfb" aria-live="polite"></span></span>';
 
 const STATIONS = {
   a1: {
