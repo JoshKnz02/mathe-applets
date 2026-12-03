@@ -91,7 +91,6 @@
   .st.begonnen { color: var(--warn); }
   .st.geschafft { color: var(--ok); }
   .bonus { font-size: .78rem; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 0 .4rem; margin-left: .3rem; white-space: nowrap; }
-  .hinweis-unten { margin-top: 2rem; color: var(--mute); font-size: .95rem; }
 
   /* Station */
   .stkopf { background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--accent); border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(20, 32, 46, .08); }
@@ -1048,7 +1047,7 @@ const STATIONS = {
     blocks: [
       '<div class="regel"><p>Bonus, freiwillig. Eine Wurzel im Nenner beseitigt man durch Erweitern mit dieser Wurzel:</p>' + fo("frac{a}{sqrt{b}} = frac{a·sqrt{b}}{b}") + "</div>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Erweitern Sie mit " + M("sqrt{2}") + ". Im Nenner steht dann " + M("sqrt{2}·sqrt{2} = 2") + ".</p>" + fo("frac{1}{sqrt{2}} = frac{1·sqrt{2}}{sqrt{2}·sqrt{2}} = frac{sqrt{2}}{2}"),
-      lab("Beispiel von Arbeitsblatt S. 4") + "<p>Nach dem Erweitern kürzen Sie, wenn möglich:</p>" + fo("frac{6}{sqrt{3}} = frac{6sqrt{3}}{3} = 2sqrt{3}")
+      lab("Beispiel vom Arbeitsblatt 2") + "<p>Nach dem Erweitern kürzen Sie, wenn möglich:</p>" + fo("frac{6}{sqrt{3}} = frac{6sqrt{3}}{3} = 2sqrt{3}")
     ],
     achtung: null
   },
@@ -1077,11 +1076,11 @@ const STATIONS = {
   b3: {
     teil: "b", kz: "B3", titel: "Wurzelterme vereinfachen", bsp: "sqrt{a}·root{3}{a} = a^{frac{5}{6}}", gen: wrap("b3", genB3),
     blocks: [
-      '<div class="regel"><p>Vorgehen in drei Schritten:</p><ol style="margin:0 0 .4rem;padding-left:1.3rem"><li>Wurzeln als Potenzen schreiben.</li><li>Potenzgesetze anwenden.</li><li>Das Ergebnis wenn nötig wieder als Wurzel schreiben.</li></ol>' +
+      '<div class="regel"><p>Vorgehen in drei Schritten:</p><ol style="margin:0 0 .4rem;padding-left:1.3rem"><li>Wurzeln als Potenzen schreiben.</li><li>Potenzgesetze anwenden.</li><li>Ergebnis ggf. wieder als Wurzel schreiben.</li></ol>' +
         '<details class="nachschlagen"><summary>Potenzgesetze zum Nachschlagen</summary><ul><li>' + M("a^r·a^s = a^{r+s}") + "</li><li>" + M("a^r:a^s = a^{r-s}") + "</li><li>" + M("(a^r)^s = a^{r·s}") + "</li><li>" + M("a^r·b^r = (a·b)^r") + "</li><li>" + M("a^r:b^r = (a:b)^r") + "</li></ul></details></div>",
       lab("Beispiel vom Arbeitsblatt, Schritt 1") + "<p>Wurzeln als Potenzen schreiben:</p>" + fo("sqrt{a}·root{3}{a} = a^{frac{1}{2}}·a^{frac{1}{3}}"),
       lab("Schritt 2") + "<p>Gleiche Basis beim Multiplizieren: Exponenten addieren. Machen Sie die Brüche gleichnamig.</p>" + fo("a^{frac{1}{2}}·a^{frac{1}{3}} = a^{frac{1}{2}+frac{1}{3}} = a^{frac{5}{6}}"),
-      lab("Schritt 3") + "<p>Wenn nötig, wieder als Wurzel schreiben:</p>" + fo("a^{frac{5}{6}} = root{6}{a^5}")
+      lab("Schritt 3") + "<p>Ergebnis ggf. wieder als Wurzel schreiben:</p>" + fo("a^{frac{5}{6}} = root{6}{a^5}")
     ],
     achtung: "<strong>Achtung:</strong> Brüche im Exponenten erst <b>gleichnamig</b> machen, dann addieren: " + M("frac{1}{2}+frac{1}{3} = frac{3}{6}+frac{2}{6} = frac{5}{6}") + ", nicht " + M("frac{2}{5}") + "."
   },
@@ -1198,8 +1197,7 @@ function showHome() {
   const tile = id => { const s = STATIONS[id], st = statusOf(id); return '<a class="kachel" href="#' + id + '"><span class="kz">' + s.kz + '</span><span class="tt">' + (s.titelH || s.titel) + '</span><span class="bsp">' + M(s.bsp) + '</span><span class="st ' + st[0] + '">' + statusSym(st[0]) + " " + st[1] + "</span></a>"; };
   app.innerHTML = '<header class="kopf"><h1>Wurzeln und rationale Exponenten</h1><p>Wählen Sie eine Station. Jede Station beginnt mit einer kurzen Einführung. Notieren Sie Ihre Rechenwege im Heft.</p></header>' +
     '<section class="teil a"><h2><span class="teil-chip">Teil A</span> Rechnen mit Wurzeln</h2><div class="kacheln">' + ["a1", "a2", "a3", "a4"].map(tile).join("") + "</div></section>" +
-    '<section class="teil b"><h2><span class="teil-chip">Teil B</span> Potenzen mit rationalen Exponenten</h2><div class="kacheln">' + ["b1", "b2", "b3", "b4"].map(tile).join("") + "</div></section>" +
-    '<p class="hinweis-unten">Ohne Internet? Arbeitsblatt S. 4: Üben ohne Gerät.</p>';
+    '<section class="teil b"><h2><span class="teil-chip">Teil B</span> Potenzen mit rationalen Exponenten</h2><div class="kacheln">' + ["b1", "b2", "b3", "b4"].map(tile).join("") + "</div></section>";
   const h = app.querySelector("h1"); h.tabIndex = -1;
 }
 
