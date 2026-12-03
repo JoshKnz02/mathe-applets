@@ -28,13 +28,14 @@
   .mute { color: var(--mute); }
 
   /* Formeln */
-  math { font-family: var(--math); font-size: 1.3em; }
-  .formel { font-size: 1.1rem; margin: .5rem 0; overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
-  .formel math { font-size: 1.45em; }
+  math { font-family: var(--math); font-size: 1.12em; padding: 0 .12em; }
+  .formel { font-size: 1rem; margin: .8rem 0; overflow-x: auto; overflow-y: hidden; padding: .3rem 0; }
+  .formel math { font-size: 1.25em; }
   msup > mrow:nth-child(2) mfrac > * { math-depth: 1; }
   mfrac > mrow { padding: .12em .1em; }
   msup > mrow:nth-child(2) mfrac > mrow { padding: .14em .12em; }
-  .wz { overflow-x: auto; overflow-y: hidden; padding: .15rem 0; }
+  .wz { overflow-x: auto; overflow-y: hidden; padding: .35rem 0; }
+  .wz math { font-size: 1.2em; }
 
   /* Startseite */
   .kopf p { color: var(--mute); max-width: 44rem; }
@@ -53,8 +54,11 @@
   .teil.b .kz { color: var(--b); }
   .tt { grid-area: tt; font-weight: 650; line-height: 1.3; }
   .kachel .bsp { grid-area: ex; color: var(--mute); overflow: hidden; }
-  .kachel .bsp math { font-size: 1.15em; }
+  .kachel .bsp math { font-size: 1.05em; }
   .st { grid-area: st; align-self: end; margin-top: 8px; font-size: .9rem; font-weight: 650; color: var(--mute); }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; }
+  .dot.begonnen { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .ok-sym { font-weight: 800; }
   .st.begonnen { color: var(--warn); }
   .st.geschafft { color: var(--ok); }
   .bonus { font-size: .78rem; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 0 .4rem; margin-left: .3rem; white-space: nowrap; }
@@ -67,6 +71,22 @@
   .sttitel { display: flex; gap: 12px; align-items: baseline; }
   .sttitel .chip { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
   .sttitel h1 { margin: 0; }
+  .sttitel h1 math { font-size: 1em; }
+  .snav { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .sn-home { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-weight: 650; text-decoration: none; }
+  .sn-home:hover { text-decoration: underline; }
+  .sn-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (min-width: 640px) { .sn-chips { grid-template-columns: repeat(8, 1fr); } }
+  .sn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 6px; background: var(--card); color: var(--a); font-weight: 700; text-decoration: none; border: 2px solid var(--line); border-top: 4px solid var(--a); border-radius: 10px; }
+  .sn.b { color: var(--b); border-top-color: var(--b); }
+  .sn .ss { font-size: .9rem; color: var(--mute); }
+  .sn.geschafft .ss { color: var(--ok); }
+  .sn.begonnen .ss { color: var(--warn); }
+  .sn:hover { border-color: var(--a); }
+  .sn.b:hover { border-color: var(--b); }
+  .sn.akt { background: var(--a); border-color: var(--a); color: #fff; }
+  .sn.b.akt { background: var(--b); border-color: var(--b); }
+  .sn.akt .ss { color: #fff; }
   .prog { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: .95rem; font-weight: 600; }
   .punkte { display: inline-flex; gap: 5px; }
   .punkte i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); display: inline-block; }
@@ -75,11 +95,12 @@
   .tab { flex: 1; min-height: 48px; font: inherit; font-weight: 650; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; cursor: pointer; padding: 6px 10px; touch-action: manipulation; }
   .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .karte { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(20, 32, 46, .08); }
-  .blk { margin-bottom: 14px; }
+  .karte p, .regel p, .achtung, .eintrag, .fb p { line-height: 1.9; }
+  .blk { margin-bottom: 20px; }
   .blk:last-child { margin-bottom: 0; }
   .regel { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 8px; padding: 10px 14px; }
   .regel p { margin-bottom: .4rem; }
-  .regel .formel { margin: .4rem 0; }
+  .regel .formel { margin: .6rem 0; }
   .bsplabel { font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); margin-bottom: .2rem; }
   .achtung { background: var(--warn-soft); border-left: 6px solid var(--warn); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
   .achtung strong { color: var(--warn); }
@@ -101,22 +122,22 @@
 
   /* Aufgaben */
   .auftrag { font-weight: 650; margin-bottom: .6rem; }
-  .zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 14px; padding: 6px 0; }
   .frage { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
-  .frage math { font-size: 1.5em; }
-  .gl { font-size: 1.5rem; font-family: var(--math); }
-  .eingabe { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--math); font-size: 1.5rem; }
+  .frage math { font-size: 1.2em; }
+  .gl { font-size: 1.2rem; font-family: var(--math); }
+  .eingabe { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--math); font-size: 1.15rem; }
   .eingabe .base { font-style: italic; }
-  .in { width: 4.6rem; height: 44px; padding: 0 6px; text-align: center; font: 600 1.1rem system-ui, sans-serif; color: var(--ink); background: #fff; border: 2px solid #7a8aa0; border-radius: 8px; }
-  .in.s { width: 3.8rem; }
-  .in.xs { width: 3.2rem; }
+  .in { width: 4.2rem; height: 44px; padding: 0 6px; text-align: center; font: 600 1rem system-ui, sans-serif; color: var(--ink); background: #fff; border: 2px solid #7a8aa0; border-radius: 8px; }
+  .in.s { width: 3.4rem; }
+  .in.xs { width: 3rem; height: 40px; }
   .in:disabled { background: #eef2f7; color: var(--ink); }
   .rad { display: inline-flex; align-items: stretch; vertical-align: middle; }
   .rsv { width: .9em; flex: none; align-self: stretch; min-height: 1.4em; }
   .rr { display: inline-flex; align-items: center; gap: .15em; border-top: 2px solid currentColor; padding: .2em .25em 0 .1em; }
   .ridx { align-self: flex-start; margin-right: 2px; }
   .pw { display: inline-flex; align-items: center; }
-  .ex { display: inline-flex; flex-direction: column; align-items: center; margin-left: 4px; transform: translateY(-.35em); }
+  .ex { display: inline-flex; flex-direction: column; align-items: center; margin-left: 6px; transform: translateY(-.2em); }
   .ex .line { width: 100%; height: 2px; background: currentColor; margin: 3px 0; }
   .supin { display: inline-flex; margin: 0; }
   .frb { display: inline-flex; flex-direction: column; align-items: center; }
@@ -132,7 +153,7 @@
   .opt.richtig { border-color: var(--ok); background: var(--ok-soft); }
   .opt.falsch { border-color: var(--warn); background: var(--warn-soft); }
   .opt:disabled { cursor: default; }
-  .opt math { font-size: 1.3em; }
+  .opt math { font-size: 1.1em; }
   .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
   .match .col { display: grid; gap: 8px; align-content: start; }
   .mb { position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 6px 30px 6px 8px; font: inherit; background: #fff; color: var(--ink); border: 2px solid #7a8aa0; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
@@ -141,14 +162,15 @@
   .mb .bd { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 800; display: none; align-items: center; justify-content: center; }
   .mb.paar .bd { display: inline-flex; }
   .mb:disabled { cursor: default; }
-  .mb math { font-size: 1.35em; }
+  .mb math { font-size: 1.1em; }
+  .mb { min-height: 64px; }
   .aktion { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   .fb { margin-top: 12px; min-height: 1.5em; font-weight: 600; }
   .fb p { margin: 0; padding: 10px 12px; border-radius: 8px; }
   .fb .ok { background: var(--ok-soft); color: var(--ok); }
   .fb .warn { background: var(--warn-soft); color: var(--warn); }
   .fb .info { background: #eef2f7; color: var(--ink); }
-  .fb math { font-size: 1.15em; }
+  .fb math { font-size: 1.05em; }
   .fb .sym { font-weight: 800; margin-right: .3rem; }
   .loesung { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: #fafbfd; }
   .loesung .lh { font-weight: 700; margin-bottom: .2rem; }
@@ -250,6 +272,7 @@ function mathml(src) {
   }
   return seq(null);
 }
+const txt = t => String(t).replace(/\$([^$]+)\$/g, (m, a) => M(a));
 const M = src => "<math>" + wrap1(mathml(src)) + "</math>";
 function wrap1(x) { return "<mrow>" + x + "</mrow>"; }
 const nroot = (n, x) => n === 2 ? "sqrt{" + x + "}" : "root{" + n + "}{" + x + "}";
@@ -272,6 +295,7 @@ const RSV = '<svg class="rsv" viewBox="0 0 12 20" preserveAspectRatio="none" ari
 const rad = (inner, idx) => '<span class="rad">' + (idx ? '<span class="ridx">' + idx + "</span>" : "") + RSV + '<span class="rr">' + inner + "</span></span>";
 const F = {
   num: () => IN("", "Ergebnis"),
+  bruch: () => '<span class="frb"><span class="oben">' + IN("s", "Zähler") + '</span><span class="line"></span><span class="unten">' + IN("s", "Nenner") + "</span></span>",
   km: () => IN("s", "Faktor vor der Wurzel") + rad(IN("s", "Zahl unter der Wurzel")),
   rad1: () => rad(IN("", "Zahl unter der Wurzel")),
   kmd: () => '<span class="frb"><span class="oben">' + IN("s", "Faktor vor der Wurzel") + rad(IN("s", "Zahl unter der Wurzel")) + '</span><span class="line"></span><span class="unten">' + IN("s", "Nenner") + "</span></span>",
@@ -283,7 +307,7 @@ const F = {
 const kmTip = (a, b) => M(a) + (b ? " " + b : "");
 
 /* ====================== Prüfhelfer ====================== */
-const BAD_NUM = "Bitte eine Zahl eintragen, z. B. 12, 0,5 oder 1/8.";
+const BAD_NUM = "Bitte eine Zahl eintragen, z. B. 12 oder 0,5.";
 const BAD_INT = "Bitte in jedes Feld eine ganze Zahl eintragen.";
 
 function numCheck(R, o = {}) {
@@ -292,6 +316,17 @@ function numCheck(R, o = {}) {
     if (!p) return { r: "bad", tip: BAD_NUM };
     if (req(p.r, R)) return p.bruch && !p.gekuerzt ? { r: "nudge", tip: "Richtig, aber bitte kürzen." } : { r: "ok" };
     for (const t of o.traps || []) if (req(p.r, t.r)) return { r: "wrong", tip: t.tip };
+    return { r: "wrong", tip: o.generic };
+  };
+}
+// Bruch aus Zähler- und Nennerfeld
+function fracCheck(R, o = {}) {
+  return v => {
+    const n = parseNum(v[0]), d = parseNum(v[1]);
+    if (!n || !d || d.r.n === 0) return { r: "bad", tip: "Bitte Zähler und Nenner eintragen." };
+    const q = rat(n.r.n * d.r.d, n.r.d * d.r.n);
+    if (req(q, R)) return (n.r.d === 1 && d.r.d === 1 && gcd(n.r.n, d.r.n) > 1) ? { r: "nudge", tip: "Richtig, aber bitte kürzen." } : { r: "ok" };
+    for (const t of o.traps || []) if (req(q, t.r)) return { r: "wrong", tip: t.tip };
     return { r: "wrong", tip: o.generic };
   };
 }
@@ -337,25 +372,25 @@ function facPairs(P, n) { const out = []; for (let a = 2; a * a < P; a++) if (P 
 
 /* ---------- A1 ---------- */
 const TF_A1 = [
-  { m: "sqrt{a}·sqrt{b} = sqrt{a·b}", z: " für a, b ≥ 0", ok: true, e: "Das ist die Multiplikationsregel für Wurzeln mit gleichem Wurzelexponenten." },
+  { m: "sqrt{a}·sqrt{b} = sqrt{a·b}", z: " für $a, b ≥ 0$", ok: true, e: "Das ist die Multiplikationsregel für Wurzeln mit gleichem Wurzelexponenten." },
   { m: "root{3}{a}·sqrt{b} = sqrt{a·b}", ok: false, tip: "Die Regel gilt nur bei gleichem Wurzelexponenten.", e: "Hier stehen eine dritte und eine zweite Wurzel. Die Regel gilt nur bei gleichem Wurzelexponenten." },
-  { m: "sqrt{a}:sqrt{b} = sqrt{a:b}", z: " für a ≥ 0 und b > 0", ok: true, e: "Das ist die Divisionsregel." },
-  { m: "root{4}{a}·root{4}{b} = root{4}{a·b}", z: " für a, b ≥ 0", ok: true, e: "Die Regel gilt für jeden gleichen Wurzelexponenten." },
-  { m: "sqrt{12}:sqrt{3} = 4", ok: false, tip: "Rechnen Sie nach: √12 : √3 = √(12 : 3). Wie viel ist das?", e: "√12 : √3 = √4 = 2, nicht 4." },
-  { m: "root{3}{8}·root{3}{27} = 6", ok: true, e: "∛8 · ∛27 = ∛216 = 6. Oder einzeln: 2 · 3 = 6." },
-  { m: "sqrt{a·b} = sqrt{a}·sqrt{b}", z: " für alle reellen Zahlen a und b", ok: false, tip: "Die Regel hat eine Bedingung für a und b. Welche?", e: "Die Regel gilt nur für a, b ≥ 0. Für negative Zahlen ist die Wurzel nicht definiert." },
-  { m: "sqrt{6}·sqrt{6} = 12", ok: false, tip: "Multiplizieren Sie unter der Wurzel und ziehen Sie dann die Wurzel.", e: "√6 · √6 = √36 = 6." },
-  { m: "sqrt{18}:sqrt{2} = 3", ok: true, e: "√18 : √2 = √9 = 3." },
-  { m: "sqrt{5}·sqrt{20} = 10", ok: true, e: "√5 · √20 = √100 = 10." },
-  { m: "root{3}{16}:root{3}{2} = 2", ok: true, e: "∛16 : ∛2 = ∛8 = 2." },
-  { m: "sqrt{3}·sqrt{27} = 9", ok: true, e: "√3 · √27 = √81 = 9." }
+  { m: "sqrt{a}:sqrt{b} = sqrt{a:b}", z: " für $a ≥ 0$ und $b > 0$", ok: true, e: "Das ist die Divisionsregel." },
+  { m: "root{4}{a}·root{4}{b} = root{4}{a·b}", z: " für $a, b ≥ 0$", ok: true, e: "Die Regel gilt für jeden gleichen Wurzelexponenten." },
+  { m: "sqrt{12}:sqrt{3} = 4", ok: false, tip: "Rechnen Sie nach: $sqrt{12}:sqrt{3} = sqrt{12:3}$. Wie viel ist das?", e: "$sqrt{12}:sqrt{3} = sqrt{4} = 2$, nicht 4." },
+  { m: "root{3}{8}·root{3}{27} = 6", ok: true, e: "$root{3}{8}·root{3}{27} = root{3}{216} = 6$. Oder einzeln: $2·3 = 6$." },
+  { m: "sqrt{a·b} = sqrt{a}·sqrt{b}", z: " für alle reellen Zahlen $a$ und $b$", ok: false, tip: "Die Regel hat eine Bedingung für a und b. Welche?", e: "Die Regel gilt nur für $a, b ≥ 0$. Für negative Zahlen ist die Wurzel nicht definiert." },
+  { m: "sqrt{6}·sqrt{6} = 12", ok: false, tip: "Multiplizieren Sie unter der Wurzel und ziehen Sie dann die Wurzel.", e: "$sqrt{6}·sqrt{6} = sqrt{36} = 6$." },
+  { m: "sqrt{18}:sqrt{2} = 3", ok: true, e: "$sqrt{18}:sqrt{2} = sqrt{9} = 3$." },
+  { m: "sqrt{5}·sqrt{20} = 10", ok: true, e: "$sqrt{5}·sqrt{20} = sqrt{100} = 10$." },
+  { m: "root{3}{16}:root{3}{2} = 2", ok: true, e: "$root{3}{16}:root{3}{2} = root{3}{8} = 2$." },
+  { m: "sqrt{3}·sqrt{27} = 9", ok: true, e: "$sqrt{3}·sqrt{27} = sqrt{81} = 9$." }
 ];
 function genTF(pool, o) {
   const s = pick(pool);
   return {
     kind: "mc", key: "tf:" + s.m + s.z, auftrag: "Ist die Aussage wahr oder falsch?",
-    frage: M(s.m) + (s.z || ""), options: [{ h: "wahr", tip: s.ok ? null : s.tip }, { h: "falsch", tip: s.ok ? "Überprüfen Sie die Aussage mit konkreten Zahlen." : null }],
-    correct: s.ok ? 0 : 1, generic: "Setzen Sie Zahlen ein und rechnen Sie beide Seiten aus.", sol: '<p class="wt">' + s.e + "</p>", sv: null, meta: { skip: true }
+    frage: M(s.m) + txt(s.z || ""), options: [{ h: "wahr", tip: s.ok ? null : s.tip }, { h: "falsch", tip: s.ok ? "Überprüfen Sie die Aussage mit konkreten Zahlen." : null }],
+    correct: s.ok ? 0 : 1, generic: "Setzen Sie Zahlen ein und rechnen Sie beide Seiten aus.", sol: '<p class="wt">' + txt(s.e) + "</p>", sv: null, meta: { skip: true }
   };
 }
 function genA1(o = {}) {
@@ -430,18 +465,18 @@ function genA2(o = {}) {
 
 /* ---------- A3 ---------- */
 const TF_A3 = [
-  { m: "sqrt{9}+sqrt{16} = sqrt{25}", ok: false, tip: "Berechnen Sie beide Seiten einzeln und vergleichen Sie.", e: "√9 + √16 = 3 + 4 = 7, aber √25 = 5." },
-  { m: "sqrt{25}-sqrt{9} = sqrt{16}", ok: false, tip: "Berechnen Sie beide Seiten einzeln und vergleichen Sie.", e: "√25 − √9 = 5 − 3 = 2, aber √16 = 4." },
-  { m: "3sqrt{2}+5sqrt{2} = 8sqrt{2}", ok: true, e: "Gleiche Wurzeln: (3 + 5)·√2 = 8·√2." },
-  { m: "sqrt{2}+sqrt{2} = sqrt{4}", ok: false, tip: "√2 + √2 sind zwei gleiche Wurzeln. Wie fasst man 1 Stück und 1 Stück zusammen?", e: "√2 + √2 = 2·√2. Unter der Wurzel wird nicht addiert." },
-  { m: "sqrt{x^2} = x", z: " für alle x ∈ ℝ", ok: false, tip: "Setzen Sie eine negative Zahl ein, z. B. x = −3.", e: "√(x²) = |x|. Für x = −3 ist √9 = 3, nicht −3." },
-  { m: "sqrt{x^2} = |x|", z: " für alle x ∈ ℝ", ok: true, e: "Die Wurzel ist nie negativ, daher der Betrag." },
-  { m: "sqrt{a+b} = sqrt{a}+sqrt{b}", ok: false, tip: "Testen Sie mit a = 9 und b = 16.", e: "√25 = 5, aber √9 + √16 = 7." },
+  { m: "sqrt{9}+sqrt{16} = sqrt{25}", ok: false, tip: "Berechnen Sie beide Seiten einzeln und vergleichen Sie.", e: "$sqrt{9}+sqrt{16} = 3+4 = 7$, aber $sqrt{25} = 5$." },
+  { m: "sqrt{25}-sqrt{9} = sqrt{16}", ok: false, tip: "Berechnen Sie beide Seiten einzeln und vergleichen Sie.", e: "$sqrt{25}-sqrt{9} = 5-3 = 2$, aber $sqrt{16} = 4$." },
+  { m: "3sqrt{2}+5sqrt{2} = 8sqrt{2}", ok: true, e: "Gleiche Wurzeln: $(3+5)sqrt{2} = 8sqrt{2}$." },
+  { m: "sqrt{2}+sqrt{2} = sqrt{4}", ok: false, tip: "$sqrt{2}+sqrt{2}$ sind zwei gleiche Wurzeln. Wie fasst man 1 Stück und 1 Stück zusammen?", e: "$sqrt{2}+sqrt{2} = 2sqrt{2}$. Unter der Wurzel wird nicht addiert." },
+  { m: "sqrt{x^2} = x", z: " für alle $x ∈ ℝ$", ok: false, tip: "Setzen Sie eine negative Zahl ein, z. B. $x = -3$.", e: "$sqrt{x^2} = |x|$. Für $x = -3$ ist $sqrt{9} = 3$, nicht $-3$." },
+  { m: "sqrt{x^2} = |x|", z: " für alle $x ∈ ℝ$", ok: true, e: "Die Wurzel ist nie negativ, daher der Betrag." },
+  { m: "sqrt{a+b} = sqrt{a}+sqrt{b}", ok: false, tip: "Testen Sie mit $a = 9$ und $b = 16$.", e: "$sqrt{25} = 5$, aber $sqrt{9}+sqrt{16} = 7$." },
   { m: "2sqrt{3}+3sqrt{5} = 5sqrt{8}", ok: false, tip: "Lassen sich Wurzeln mit verschiedenen Zahlen unter der Wurzel zusammenfassen?", e: "Nur gleiche Wurzeln lassen sich zusammenfassen. Hier geht es nicht." },
-  { m: "7sqrt{3}-2sqrt{3} = 5sqrt{3}", ok: true, e: "(7 − 2)·√3 = 5·√3." },
-  { m: "sqrt{50}-sqrt{2} = 4sqrt{2}", ok: true, e: "√50 = 5·√2, also 5√2 − √2 = 4√2." },
-  { m: "sqrt{(-5)^2} = -5", ok: false, tip: "Eine Wurzel ist nie negativ.", e: "√((−5)²) = √25 = 5." },
-  { m: "sqrt{a^2+b^2} = a+b", ok: false, tip: "Testen Sie mit a = 3 und b = 4.", e: "√(9 + 16) = 5, aber 3 + 4 = 7." }
+  { m: "7sqrt{3}-2sqrt{3} = 5sqrt{3}", ok: true, e: "$(7-2)sqrt{3} = 5sqrt{3}$." },
+  { m: "sqrt{50}-sqrt{2} = 4sqrt{2}", ok: true, e: "$sqrt{50} = 5sqrt{2}$, also $5sqrt{2}-sqrt{2} = 4sqrt{2}$." },
+  { m: "sqrt{(-5)^2} = -5", ok: false, tip: "Eine Wurzel ist nie negativ.", e: "$sqrt{(-5)^2} = sqrt{25} = 5$." },
+  { m: "sqrt{a^2+b^2} = a+b", ok: false, tip: "Testen Sie mit $a = 3$ und $b = 4$.", e: "$sqrt{9+16} = 5$, aber $3+4 = 7$." }
 ];
 function genA3(o = {}) {
   const k = pick(o.inputOnly ? ["gleich", "teil", "teil", "betrag"] : ["gleich", "teil", "teil", "tf", "tf", "betrag"]);
@@ -561,9 +596,9 @@ function genB2(o = {}) {
     const w = neg ? [`${frage} = frac{1}{${b}^{frac{${m}}{${n}}}} = frac{1}{(${nroot(n, b)})^${m}} = frac{1}{${r}^${m}} = frac{1}{${val}}`] : [`${frage} = (${nroot(n, b)})^${m} = ${r}^${m} = ${val}`];
     w.push("#Merke: Erst die Wurzel ziehen, dann potenzieren. Die Zahlen bleiben klein.");
     return {
-      kind: "input", key: "b2c:" + frage, auftrag: "Berechnen Sie ohne Taschenrechner." + (neg ? " Ein Bruch darf als 1/8 oder als Dezimalzahl eingegeben werden." : ""), frage: M(frage), form: F.num(),
-      check: numCheck(E, { traps, generic: "Der Nenner des Exponenten ist der Wurzelexponent, der Zähler die Hochzahl. Ziehen Sie erst die Wurzel." }),
-      sol: weg(w), solVals: [neg ? "1/" + val : String(val)], sv: () => neg ? 1 / val : val, meta: { val: Math.pow(b, (neg ? -1 : 1) * m / n) }
+      kind: "input", key: "b2c:" + frage, auftrag: "Berechnen Sie ohne Taschenrechner." + (neg ? " Tragen Sie das Ergebnis als Bruch ein." : ""), frage: M(frage), form: neg ? F.bruch() : F.num(),
+      check: (neg ? fracCheck : numCheck)(E, { traps, generic: "Der Nenner des Exponenten ist der Wurzelexponent, der Zähler die Hochzahl. Ziehen Sie erst die Wurzel." }),
+      sol: weg(w), solVals: neg ? ["1", String(val)] : [String(val)], sv: () => neg ? 1 / val : val, meta: { val: Math.pow(b, (neg ? -1 : 1) * m / n) }
     };
   }
   if (k === "p2w" || k === "negw") {
@@ -641,7 +676,7 @@ function genB3(o = {}) {
     let n1, n2; do { n1 = rnd(2, 6); n2 = rnd(2, 6); } while (n1 === 2 && n2 === 2);
     const E = rsub(rat(1, 1), radd(rat(1, n1), rat(1, n2))), l = lcm(n1, n2);
     const frage = "frac{" + L + "}{" + nroot(n1, L) + "·" + nroot(n2, L) + "}";
-    return mk(frage, E, [{ r: radd(rat(1, n1), rat(1, n2)), tip: "Im Zähler steht " + L + " = " + L + "^1. Der Exponent 1 muss mit einfließen." }, { r: rsub(radd(rat(1, n1), rat(1, n2)), rat(1, 1)), tip: "Zähler minus Nenner: Rechnen Sie 1 − (Summe der Exponenten im Nenner)." }], "Schreiben Sie alles als Potenz. Im Zähler steht " + L + "^1. Im Nenner addieren Sie die Exponenten, dann subtrahieren.",
+    return mk(frage, E, [{ r: radd(rat(1, n1), rat(1, n2)), tip: "Im Zähler steht $" + L + " = " + L + "^1$. Der Exponent 1 muss mit einfließen." }, { r: rsub(radd(rat(1, n1), rat(1, n2)), rat(1, 1)), tip: "Zähler minus Nenner: Rechnen Sie 1 − (Summe der Exponenten im Nenner)." }], "Schreiben Sie alles als Potenz. Im Zähler steht $" + L + "^1$. Im Nenner addieren Sie die Exponenten, dann subtrahieren.",
       [`${frage} = frac{${L}^1}{${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}}} = ${L}^{1-(frac{1}{${n1}}+frac{1}{${n2}})} = ${L}^{${rs(E)}}`], x => x / (Math.pow(x, 1 / n1) * Math.pow(x, 1 / n2)), frage);
   }
   if (k === "mixed") {
@@ -663,12 +698,12 @@ function genB3(o = {}) {
 /* ---------- B4: Begründung ---------- */
 function genB4mc() {
   const opts = shuffle([
-    { h: "Der Wert hinge von der Schreibweise des Bruchs ab, deshalb legt man a^(m/n) nur für a > 0 fest.", tip: null },
+    { h: "Der Wert hinge von der Schreibweise des Bruchs ab, deshalb legt man $a^{frac{m}{n}}$ nur für $a > 0$ fest.", tip: null },
     { h: "Tom hat falsch gekürzt.", tip: "Prüfen Sie nach: " + M("frac{2}{6} = frac{1}{3}") + ". Das Kürzen ist in Ordnung. Das Problem liegt woanders." },
     { h: "Man darf keine negativen Zahlen potenzieren.", tip: "Doch, das geht, z. B. " + M("(-8)^2 = 64") + ". Es geht um Hochzahlen, die Brüche sind." }
   ]);
   return {
-    kind: "mc", key: "b4mc", auftrag: "Wo ist das Problem? Wählen Sie die richtige Begründung.", frage: "", options: opts.map(o => ({ h: o.h.replace(/a\^\(m\/n\)/, "a^(m/n)"), tip: o.tip })), correct: opts.findIndex(o => o.tip === null),
+    kind: "mc", key: "b4mc", auftrag: "Wo ist das Problem? Wählen Sie die richtige Begründung.", frage: "", options: opts.map(o => ({ h: o.h, tip: o.tip })), correct: opts.findIndex(o => o.tip === null),
     generic: "Beide rechnen korrekt, aber sie bekommen verschiedene Ergebnisse für denselben Ausdruck.",
     sol: '<p class="wt">Beide Rechnungen sind in sich richtig, liefern aber −2 und 2. Das Ergebnis hinge davon ab, wie man den Bruch schreibt. Deshalb legt man ' + M("a^{frac{m}{n}}") + " nur für " + M("a > 0") + " fest.</p>", meta: { skip: true }
   };
@@ -723,7 +758,7 @@ const STATIONS = {
     achtung: null
   },
   b1: {
-    teil: "b", kz: "B1", titel: "Hochzahl ½, ⅓, …: Wurzel als Potenz", bsp: "9^{frac{1}{2}} = 3", gen: genB1,
+    teil: "b", kz: "B1", titel: "Hochzahl 1/2, 1/3, …: Wurzel als Potenz", titelH: "Hochzahl " + M("frac{1}{2}") + ", " + M("frac{1}{3}") + ", …: Wurzel als Potenz", bsp: "9^{frac{1}{2}} = 3", gen: genB1,
     blocks: [
       lab("Schritt 1") + "<p>Das Potenzgesetz soll auch gelten, wenn der Exponent ein Bruch ist:</p>" + fo("(a^r)^s = a^{r·s}"),
       lab("Schritt 2") + "<p>Probieren Sie es mit " + M("9^{frac{1}{2}}") + " aus. Quadrieren Sie die Potenz:</p>" + '<div class="formel">' + M("(9^{frac{1}{2}})^2 = 9^{frac{1}{2}·2} = 9^1 =") + mini("9", "Rechnen Sie im Exponenten " + M("frac{1}{2}·2") + ".") + "</div>",
@@ -761,7 +796,7 @@ const STATIONS = {
       '<div class="regel"><p>Lena und Tom berechnen denselben Ausdruck.</p><p><b>Lena:</b></p><div class="wz">' + M("(-8)^{frac{1}{3}} = root{3}{-8} = -2") + '</div><p style="margin-top:.6rem"><b>Tom:</b></p><div class="wz">' + M("(-8)^{frac{1}{3}} = (-8)^{frac{2}{6}}") + '</div><div class="wz">' + M("= root{6}{(-8)^2} = root{6}{64} = 2") + "</div><p>Beide Rechnungen sind in sich richtig. <b>Wo ist das Problem?</b></p></div>",
       '<div class="b4mc"></div>'
     ],
-    eintragText: "Tragen Sie in Ihre Regelübersicht (Arbeitsblatt S. 2) ein, dass " + "a^(m/n)" + " nur für a > 0 festgelegt wird.",
+    eintragText: "Tragen Sie in Ihre Regelübersicht (Arbeitsblatt S. 2) ein, dass " + M("a^{frac{m}{n}}") + " nur für " + M("a > 0") + " festgelegt wird.",
     achtung: null
   }
 };
@@ -782,11 +817,11 @@ function nextTask(id, o) {
 
 /* ====================== Aufgaben-Ansicht ====================== */
 function taskHTML(t) {
-  let h = '<div class="aufgabe"><p class="auftrag">' + t.auftrag + "</p>";
+  let h = '<div class="aufgabe"><p class="auftrag">' + txt(t.auftrag) + "</p>";
   if (t.kind === "input") h += '<div class="zeile"><div class="frage">' + t.frage + '</div><span class="gl">=</span><div class="eingabe">' + t.form + "</div></div>";
   else if (t.kind === "mc") {
     if (t.frage) h += '<div class="frage" style="margin-bottom:10px">' + t.frage + "</div>";
-    h += '<div class="mc" role="radiogroup" aria-label="Antworten">' + t.options.map((o, i) => '<button type="button" class="opt" role="radio" aria-checked="false" data-i="' + i + '"><span class="mk" aria-hidden="true"></span><span>' + o.h + "</span></button>").join("") + "</div>";
+    h += '<div class="mc" role="radiogroup" aria-label="Antworten">' + t.options.map((o, i) => '<button type="button" class="opt" role="radio" aria-checked="false" data-i="' + i + '"><span class="mk" aria-hidden="true"></span><span>' + txt(o.h) + "</span></button>").join("") + "</div>";
   } else if (t.kind === "match") {
     h += '<div class="match"><div class="col" data-side="l">' + t.left.map((x, i) => '<button type="button" class="mb" data-i="' + i + '">' + x + '<span class="bd"></span></button>').join("") + '</div><div class="col" data-side="r">' + t.right.map((x, i) => '<button type="button" class="mb" data-i="' + i + '">' + x + '<span class="bd"></span></button>').join("") + "</div></div>";
   }
@@ -799,7 +834,7 @@ function mount(el, t, o) {
   let attempts = 0, locked = false, selMC = -1, selL = -1, pairs = t.kind === "match" ? t.left.map(() => -1) : null;
   el.innerHTML = taskHTML(t) + '<div class="aktion"><button type="button" class="btn prim" data-act="pruef">Prüfen</button><button type="button" class="btn" data-act="loesung" hidden>Lösung zeigen</button></div><div class="fb" role="status" aria-live="polite"></div><div class="loesung" hidden></div><div class="aktion"><button type="button" class="btn prim" data-act="next" hidden>' + (o.nextLabel || "Nächste Aufgabe") + "</button></div>";
   const fb = $(el, ".fb"), lo = $(el, ".loesung"), bP = $(el, '[data-act="pruef"]'), bL = $(el, '[data-act="loesung"]'), bN = $(el, '[data-act="next"]');
-  const say = (cls, sym, txt) => { fb.innerHTML = '<p class="' + cls + '"><span class="sym" aria-hidden="true">' + sym + "</span>" + txt + "</p>"; };
+  const say = (cls, sym, t2) => { fb.innerHTML = '<p class="' + cls + '"><span class="sym" aria-hidden="true">' + sym + "</span>" + txt(t2) + "</p>"; };
   const inputs = () => Array.from(el.querySelectorAll("input.in"));
 
   function finish(correct, revealed) {
@@ -808,7 +843,7 @@ function mount(el, t, o) {
     el.querySelectorAll(".opt,.mb").forEach(b => { b.disabled = true; });
     if (t.kind === "mc") el.querySelectorAll(".opt").forEach((b, i) => { if (i === t.correct) b.classList.add("richtig"); else if (b.getAttribute("aria-checked") === "true") b.classList.add("falsch"); });
     if (t.kind === "match") el.querySelectorAll('.col[data-side="l"] .mb').forEach((b, i) => { b.classList.add(pairs[i] === t.answer[i] ? "richtig" : "falsch"); });
-    lo.innerHTML = t.sol; lo.hidden = false; bP.hidden = true; bL.hidden = true;
+    lo.innerHTML = txt(t.sol); lo.hidden = false; bP.hidden = true; bL.hidden = true;
     if (!o.noNext) { bN.hidden = false; }
     if (o.onDone) o.onDone(correct, revealed);
   }
@@ -845,12 +880,13 @@ function mount(el, t, o) {
 
 /* ====================== Ansichten ====================== */
 const app = document.getElementById("app");
-const statusOf = id => S[id].done ? ["geschafft", "✓ geschafft"] : S[id].visited ? ["begonnen", "◐ begonnen"] : ["offen", "○ offen"];
+const statusOf = id => S[id].done ? ["geschafft", "geschafft"] : S[id].visited ? ["begonnen", "begonnen"] : ["offen", "offen"];
+const statusSym = c => c === "geschafft" ? '<span class="ok-sym" aria-hidden="true">✓</span>' : '<span class="dot ' + c + '" aria-hidden="true"></span>';
 
 function showHome() {
   document.body.removeAttribute("data-teil");
   document.title = "Wurzeln und rationale Exponenten";
-  const tile = id => { const s = STATIONS[id], st = statusOf(id); return '<a class="kachel" href="#' + id + '"><span class="kz">' + s.kz + '</span><span class="tt">' + s.titel + '</span><span class="bsp">' + M(s.bsp) + '</span><span class="st ' + st[0] + '">' + st[1] + "</span></a>"; };
+  const tile = id => { const s = STATIONS[id], st = statusOf(id); return '<a class="kachel" href="#' + id + '"><span class="kz">' + s.kz + '</span><span class="tt">' + (s.titelH || s.titel) + '</span><span class="bsp">' + M(s.bsp) + '</span><span class="st ' + st[0] + '">' + statusSym(st[0]) + " " + st[1] + "</span></a>"; };
   app.innerHTML = '<header class="kopf"><h1>Wurzeln und rationale Exponenten</h1><p>Wählen Sie eine Station. Jede Station beginnt mit einer kurzen Einführung. Notieren Sie Ihre Rechenwege im Heft.</p></header>' +
     '<section class="teil a"><h2><span class="teil-chip">Teil A</span> Rechnen mit Wurzeln</h2><div class="kacheln">' + ["a1", "a2", "a3", "a4"].map(tile).join("") + "</div></section>" +
     '<section class="teil b"><h2><span class="teil-chip">Teil B</span> Potenzen mit rationalen Exponenten</h2><div class="kacheln">' + ["b1", "b2", "b3", "b4"].map(tile).join("") + "</div></section>" +
@@ -868,7 +904,8 @@ function showStation(id) {
   const idx = ORDER.indexOf(id), prev = ORDER[idx - 1], next = ORDER[idx + 1];
   const need = s.need || 5;
   app.innerHTML =
-    '<header class="stkopf"><a class="zurueck" href="#">← Übersicht</a><div class="sttitel"><span class="chip">' + s.kz + '</span><h1 id="h1" tabindex="-1">' + s.titel + "</h1></div>" +
+    '<nav class="snav" id="snav" aria-label="Stationen und Übersicht"></nav>' +
+    '<header class="stkopf"><div class="sttitel"><span class="chip">' + s.kz + '</span><h1 id="h1" tabindex="-1">' + (s.titelH || s.titel) + "</h1></div>" +
     (s.bonus ? '<p style="margin:.2rem 0 0"><span class="bonus">Bonus, freiwillig</span></p>' : "") +
     '<div class="prog"><span id="progtxt"></span><span class="punkte" id="dots" aria-hidden="true"></span></div></header>' +
     '<div class="tabs" role="tablist"><button class="tab" role="tab" id="tab-intro" aria-selected="true" aria-controls="p-intro">① Einführung</button><button class="tab" role="tab" id="tab-ueben" aria-selected="false" aria-controls="p-ueben">② ' + (id === "b4" ? "Abschluss-Check" : "Üben") + "</button></div>" +
@@ -877,7 +914,11 @@ function showStation(id) {
 
   const pIntro = document.getElementById("p-intro"), pUeben = document.getElementById("p-ueben");
   const tabI = document.getElementById("tab-intro"), tabU = document.getElementById("tab-ueben");
+  function navR() {
+    document.getElementById("snav").innerHTML = '<a class="sn-home" href="#">← Übersicht</a><div class="sn-chips">' + ORDER.map(i => { const q = statusOf(i); return '<a class="sn ' + STATIONS[i].teil + (i === id ? " akt" : "") + " " + q[0] + '" href="#' + i + '"' + (i === id ? ' aria-current="page"' : "") + ' aria-label="' + STATIONS[i].kz + ", " + q[0] + '"><span class="sk">' + STATIONS[i].kz + '</span><span class="ss" aria-hidden="true">' + statusSym(q[0]) + "</span></a>"; }).join("") + "</div>";
+  }
   function prog() {
+    navR();
     const pts = Math.min(need, id === "b4" ? (st.chk ? st.chk.res.filter(r => r.ok).length : 0) : st.points);
     document.getElementById("progtxt").textContent = id === "b4" ? (st.chk ? "Abschluss-Check: " + pts + " von " + need + " richtig" : "Abschluss-Check: noch nicht gestartet") : pts + " von " + need + " Punkten";
     document.getElementById("dots").innerHTML = dots(pts, need);
@@ -927,7 +968,7 @@ function showStation(id) {
       const b = document.getElementById("banner");
       if (!st.done) { b.innerHTML = ""; return; }
       const nx = next;
-      b.innerHTML = '<div class="banner"><p><strong>✓ Station geschafft.</strong> Sie haben 5 Aufgaben richtig gelöst.</p><p><a class="btn prim" href="#' + (nx || "") + '">' + (nx ? "Weiter zu " + STATIONS[nx].kz + " " + STATIONS[nx].titel + " →" : "Zurück zur Übersicht") + '</a></p><p class="mute" style="margin:0">Sie können hier auch weiterüben.</p></div>';
+      b.innerHTML = '<div class="banner"><p><strong>✓ Station geschafft.</strong> Sie haben 5 Aufgaben richtig gelöst.</p><div class="aktion" style="margin-top:0"><a class="btn prim" href="#">Zur Übersicht</a>' + (nx ? '<a class="btn" href="#' + nx + '">Weiter zu ' + STATIONS[nx].kz + ' →</a>' : "") + '</div><p class="mute" style="margin:.6rem 0 0">Sie können hier auch weiterüben.</p></div>';
     }
     function show(focus) {
       if (!st.task) st.task = nextTask(id);
@@ -982,7 +1023,7 @@ function route() {
   if (ORDER.includes(h)) showStation(h); else { showHome(); window.scrollTo(0, 0); }
 }
 window.addEventListener("hashchange", route);
-window.LP = { STATIONS, ORDER, S, parseNum, parseInt0, rat, req, rval, nextTask, CHECK_PLAN, genB4mc, numCheck, kmCheck, expCheck, rootConvCheck };
+window.LP = { STATIONS, ORDER, S, parseNum, parseInt0, rat, req, rval, nextTask, CHECK_PLAN, genB4mc, numCheck, kmCheck, expCheck, rootConvCheck, fracCheck };
 route();
 </script>
 </body>
