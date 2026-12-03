@@ -155,6 +155,8 @@
   .frage { overflow-x: auto; max-width: 100%; padding: .55em 0 .45em; }
   .frage .m { font-size: 1.2em; }
   .gl { font-size: 1.2rem; font-family: var(--math); }
+  .lbl { font-weight: 650; }
+  .loesung .why { margin-top: .6rem; padding-left: .7rem; border-left: 3px solid var(--line, #c9d1dc); }
   .eingabe { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--math); font-size: 1.15rem; }
   .eingabe .base { font-style: italic; }
   .in { width: 4.2rem; height: 44px; padding: 0 6px; text-align: center; font: 600 1rem system-ui, sans-serif; color: var(--ink); background: #fff; border: 2px solid #7a8aa0; border-radius: 8px; }
@@ -432,7 +434,7 @@ function genTF(pool, o) {
   return {
     kind: "mc", key: "tf:" + s.m + s.z, auftrag: "Ist die Aussage wahr oder falsch?",
     frage: M(s.m) + txt(s.z || ""), options: [{ h: "wahr", tip: s.ok ? null : s.tip }, { h: "falsch", tip: s.ok ? "Überprüfen Sie die Aussage mit konkreten Zahlen." : null }],
-    correct: s.ok ? 0 : 1, generic: "Setzen Sie Zahlen ein und rechnen Sie beide Seiten aus.", sol: '<p class="wt">' + txt(s.e) + "</p>", sv: null, meta: { skip: true }
+    correct: s.ok ? 0 : 1, generic: "Setzen Sie Zahlen ein und rechnen Sie beide Seiten aus.", sol: '<p class="wt"><b>Begründung:</b> ' + txt(s.e) + "</p>", sv: null, meta: { skip: true }
   };
 }
 function genA1(o = {}) {
@@ -578,13 +580,7 @@ function genA4(o = {}) {
   const frage = `frac{${a}}{sqrt{${b}}}`;
   return {
     kind: "input", key: "a4:" + a + "," + b, auftrag: "Beseitigen Sie die Wurzel im Nenner. Kürzen Sie, wenn möglich. Ist der Nenner danach 1, lassen Sie das Nennerfeld leer.", frage: M(frage), form: F.kmd(),
-    check: v => {
-      const k = v[0].trim() === "" ? 1 : parseInt0(v[0]), m = parseInt0(v[1]), d = v[2].trim() === "" ? 1 : parseInt0(v[2]);
-      if (k === null || m === null || d === null || k < 1 || m < 1 || d < 1) return { r: "bad", tip: "Bitte ganze Zahlen eintragen. Faktor und Nenner dürfen leer bleiben, wenn sie 1 sind." };
-      if (k * k * m * b === a * a * d * d) return (!isSqf(m) || gcd(k, d) > 1) ? { r: "nudge", tip: "Richtig, aber bitte vollständig kürzen bzw. vereinfachen." } : { r: "ok" };
-      if (k === a && m === b && d === 1) return { r: "wrong", tip: "Nach dem Erweitern steht im Nenner " + M("sqrt{" + b + "}·sqrt{" + b + "} = " + b) + ". Der Nenner muss mit." };
-      return { r: "wrong", tip: "Erweitern Sie den Bruch mit " + M("sqrt{" + b + "}") + ", damit im Nenner eine ganze Zahl steht." };
-    },
+    check: a4Check(a, b),
     sol: weg([`#Mit ${M("sqrt{" + b + "}")} erweitern:`, `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}} = ${D === 1 ? K + "sqrt{" + b + "}" : (K === 1 ? "" : K) + "frac{sqrt{" + b + "}}{" + D + "}"}`]),
     solVals: [String(K), String(b), String(D)], sv: () => K * Math.sqrt(b) / D, meta: { val: a / Math.sqrt(b) }
   };
@@ -684,49 +680,49 @@ function genB3(o = {}) {
   const kinds = ["mulW", "mulW", "divW", "potW", "nest", "bruch", "mixed", "mulP"];
   const k = pick(kinds);
   const lcmTip = (e1, e2, plus) => { const l = lcm(e1.d, e2.d); return "Erst gleichnamig machen: " + M("frac{" + e1.n * l / e1.d + "}{" + l + "}" + (plus ? "+" : "-") + "frac{" + e2.n * l / e2.d + "}{" + l + "}") + "."; };
-  const mk = (frage, E, traps, generic, wlines, fn, key) => ({
+  const mk = (frage, E, traps, generic, wlines, fn, key, why) => ({
     kind: "input", key: "b3:" + key, auftrag: "Vereinfachen Sie. Schreiben Sie das Ergebnis als Potenz mit Bruch im Exponenten.", frage: M(frage), form: F.pow(L),
-    check: expCheck(E, { traps, generic }), sol: weg(wlines), solVals: [String(E.n), String(E.d)], sv: x => Math.pow(x, E.n / E.d), meta: { fn }
+    check: expCheck(E, { traps, generic }), sol: weg(wlines), solVals: [String(E.n), String(E.d)], sv: x => Math.pow(x, E.n / E.d), meta: { fn }, why
   });
   if (k === "mulW") {
     let n1, n2; do { n1 = rnd(2, 6); n2 = rnd(2, 6); } while (n1 === n2);
     const e1 = rat(1, n1), e2 = rat(1, n2), E = radd(e1, e2), l = lcm(n1, n2);
     const frage = nroot(n1, L) + "·" + nroot(n2, L);
     return mk(frage, E, [{ r: rat(1, n1 * n2), tip: "Gleiche Basis multiplizieren: Exponenten addieren." }, { r: rat(2, n1 + n2), tip: lcmTip(e1, e2, true) }], "Schreiben Sie jede Wurzel als Potenz. Bei gleicher Basis werden beim Multiplizieren die Exponenten addiert.",
-      [`${frage} = ${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{frac{${l / n1}}{${l}}+frac{${l / n2}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, 1 / n1) * Math.pow(x, 1 / n2), frage);
+      [`${frage} = ${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{frac{${l / n1}}{${l}}+frac{${l / n2}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, 1 / n1) * Math.pow(x, 1 / n2), frage, "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert: $a^m·a^n = a^{m+n}$. Die Brüche werden dafür gleichnamig gemacht.");
   }
   if (k === "divW") {
     let n1, n2; do { n1 = rnd(2, 6); n2 = rnd(2, 6); } while (n1 === n2 || (n1 > n2 && Math.random() < .6));
     const e1 = rat(1, n1), e2 = rat(1, n2), E = rsub(e1, e2), l = lcm(n1, n2);
     const frage = nroot(n1, L) + ":" + nroot(n2, L);
     return mk(frage, E, [{ r: radd(e1, e2), tip: "Gleiche Basis dividieren: Exponenten subtrahieren." }, { r: rat(0, 1), tip: lcmTip(e1, e2, false) }], "Schreiben Sie jede Wurzel als Potenz. Bei gleicher Basis werden beim Dividieren die Exponenten subtrahiert. Erst gleichnamig machen.",
-      [`${frage} = ${L}^{frac{1}{${n1}}}:${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}-frac{1}{${n2}}} = ${L}^{frac{${l / n1}}{${l}}-frac{${l / n2}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, 1 / n1) / Math.pow(x, 1 / n2), frage);
+      [`${frage} = ${L}^{frac{1}{${n1}}}:${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}-frac{1}{${n2}}} = ${L}^{frac{${l / n1}}{${l}}-frac{${l / n2}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, 1 / n1) / Math.pow(x, 1 / n2), frage, "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert: $a^m:a^n = a^{m-n}$.");
   }
   if (k === "potW") {
     const n = rnd(2, 6), m = rnd(2, 5), kk = rnd(2, 6), E = rat(m * kk, n);
     const frage = "(" + nroot(n, L + "^" + m) + ")^" + kk;
     return mk(frage, E, [{ r: radd(rat(m, n), rat(kk, 1)), tip: "Potenz einer Potenz: Exponenten multiplizieren, nicht addieren." }, { r: rat(m * kk, n * kk), tip: "Potenz einer Potenz: Exponenten multiplizieren." }], "Schreiben Sie die Wurzel als Potenz und wenden Sie dann " + M("(a^r)^s = a^{r·s}") + " an.",
-      [`${frage} = (${L}^{frac{${m}}{${n}}})^${kk} = ${L}^{frac{${m}}{${n}}·${kk}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, m / n), kk), frage + "|" + n + m + kk);
+      [`${frage} = (${L}^{frac{${m}}{${n}}})^${kk} = ${L}^{frac{${m}}{${n}}·${kk}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, m / n), kk), frage + "|" + n + m + kk, "Eine Potenz wird potenziert, indem man die Hochzahlen multipliziert: $(a^m)^n = a^{m·n}$.");
   }
   if (k === "nest") {
     const n = rnd(2, 4), m = rnd(2, 4), E = rat(1, n * m);
     const frage = nroot(n, nroot(m, L));
     return mk(frage, E, [{ r: radd(rat(1, n), rat(1, m)), tip: "Wurzel aus einer Wurzel: Exponenten multiplizieren, nicht addieren." }], "Schreiben Sie beide Wurzeln als Potenz: Potenz einer Potenz, die Exponenten werden multipliziert.",
-      [`${frage} = (${L}^{frac{1}{${m}}})^{frac{1}{${n}}} = ${L}^{frac{1}{${m}}·frac{1}{${n}}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, 1 / m), 1 / n), frage);
+      [`${frage} = (${L}^{frac{1}{${m}}})^{frac{1}{${n}}} = ${L}^{frac{1}{${m}}·frac{1}{${n}}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, 1 / m), 1 / n), frage, "Eine Potenz wird potenziert, indem man die Hochzahlen multipliziert. Die Wurzel aus der Wurzel ist die Hochzahl $frac{1}{m}·frac{1}{n}$.");
   }
   if (k === "bruch") {
     let n1, n2; do { n1 = rnd(2, 6); n2 = rnd(2, 6); } while (n1 === 2 && n2 === 2);
     const E = rsub(rat(1, 1), radd(rat(1, n1), rat(1, n2))), l = lcm(n1, n2);
     const frage = "frac{" + L + "}{" + nroot(n1, L) + "·" + nroot(n2, L) + "}";
     return mk(frage, E, [{ r: radd(rat(1, n1), rat(1, n2)), tip: "Im Zähler steht $" + L + " = " + L + "^1$. Der Exponent 1 muss mit einfließen." }, { r: rsub(radd(rat(1, n1), rat(1, n2)), rat(1, 1)), tip: "Zähler minus Nenner: Rechnen Sie 1 − (Summe der Exponenten im Nenner)." }], "Schreiben Sie alles als Potenz. Im Zähler steht $" + L + "^1$. Im Nenner addieren Sie die Exponenten, dann subtrahieren.",
-      [`${frage} = frac{${L}^1}{${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}}} = ${L}^{1-(frac{1}{${n1}}+frac{1}{${n2}})} = ${L}^{${rs(E)}}`], x => x / (Math.pow(x, 1 / n1) * Math.pow(x, 1 / n2)), frage);
+      [`${frage} = frac{${L}^1}{${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}}} = ${L}^{1-(frac{1}{${n1}}+frac{1}{${n2}})} = ${L}^{${rs(E)}}`], x => x / (Math.pow(x, 1 / n1) * Math.pow(x, 1 / n2)), frage, "Der Zähler ist $a = a^1$. Beim Dividieren werden die Hochzahlen subtrahiert: Hochzahl des Zählers minus Hochzahl des Nenners.");
   }
   if (k === "mixed") {
     let n, m, kk; do { n = rnd(3, 6); m = rnd(2, 5); kk = rnd(2, 4); } while (rsub(rat(m, n), rat(1, kk)).n <= 0 || rat(m, n).d === 1);
     const e1 = rat(m, n), e2 = rat(1, kk), E = rsub(e1, e2);
     const frage = nroot(n, L + "^" + m) + ":" + nroot(kk, L);
     return mk(frage, E, [{ r: radd(e1, e2), tip: "Gleiche Basis dividieren: Exponenten subtrahieren." }, { r: rat(m - 1, n - kk === 0 ? 1 : n - kk), tip: lcmTip(e1, e2, false) }], "Schreiben Sie beide Wurzeln als Potenz und subtrahieren Sie die Exponenten. Erst gleichnamig machen.",
-      [`${frage} = ${L}^{frac{${m}}{${n}}}:${L}^{frac{1}{${kk}}} = ${L}^{frac{${m}}{${n}}-frac{1}{${kk}}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, m), 1 / n) / Math.pow(x, 1 / kk), frage);
+      [`${frage} = ${L}^{frac{${m}}{${n}}}:${L}^{frac{1}{${kk}}} = ${L}^{frac{${m}}{${n}}-frac{1}{${kk}}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, m), 1 / n) / Math.pow(x, 1 / kk), frage, "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert. Dafür müssen die Brüche gleichnamig sein.");
   }
   // Potenzen mit Bruch-Exponenten multiplizieren
   let p1, q1, p2, q2; do { q1 = rnd(2, 6); q2 = rnd(2, 6); p1 = rnd(1, 5); p2 = rnd(1, 5); } while (rat(p1, q1).d === 1 || rat(p2, q2).d === 1 || (p1 === p2 && q1 === q2));
@@ -734,7 +730,236 @@ function genB3(o = {}) {
   const frage = `${L}^{frac{${p1}}{${q1}}}·${L}^{frac{${p2}}{${q2}}}`;
   const l = lcm(e1.d, e2.d);
   return mk(frage, E, [{ r: rmul(e1, e2), tip: "Gleiche Basis multiplizieren: Exponenten addieren." }, { r: rat(p1 + p2, q1 + q2), tip: lcmTip(e1, e2, true) }], "Bei gleicher Basis werden beim Multiplizieren die Exponenten addiert. Erst gleichnamig machen.",
-    [`${frage} = ${L}^{frac{${p1}}{${q1}}+frac{${p2}}{${q2}}} = ${L}^{frac{${e1.n * l / e1.d}}{${l}}+frac{${e2.n * l / e2.d}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, p1 / q1) * Math.pow(x, p2 / q2), frage);
+    [`${frage} = ${L}^{frac{${p1}}{${q1}}+frac{${p2}}{${q2}}} = ${L}^{frac{${e1.n * l / e1.d}}{${l}}+frac{${e2.n * l / e2.d}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, p1 / q1) * Math.pow(x, p2 / q2), frage, "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert. Die Brüche werden dafür gleichnamig gemacht.");
+}
+
+/* ---------- Fehlersuche, Korrektur, Begründung ---------- */
+// Eine Rechnung ist als Kette "A = B = C" in Kurzschreibweise gegeben. l und r sind der Wert der ersten und der letzten Seite
+// (Zahl oder Funktion von x), damit sich automatisch prüfen lässt, ob die Rechnung stimmt.
+const ST_OK = "Die Rechnung ist richtig.";
+function chainHTML(c) {
+  const parts = c.split(" = ");
+  if (parts.length <= 2) return '<div class="wz">' + M(parts.join(" = ")) + "</div>";
+  return parts.map((p, k) => '<div class="wz">' + M(k ? "= " + p : p) + "</div>").join("");
+}
+const whyP = w => '<p class="wt why"><b>Begründung:</b> ' + w + "</p>";
+const evf = (f, x) => typeof f === "function" ? f(x) : f;
+const isEq = s => [1.7, 2.3].every(x => Math.abs(evf(s.l, x) - evf(s.r, x)) < 1e-9 * (1 + Math.abs(evf(s.l, x))));
+const sq = n => n * n;
+
+const ERR = {
+  a1: {
+    wz: { d: "Unter der Wurzel wurde richtig multipliziert, aber danach die Wurzel nicht gezogen.", why: "Das Ergebnis unter der Wurzel ist noch nicht das Ergebnis der Rechnung. Aus der Zahl unter der Wurzel muss noch die Wurzel gezogen werden.", tip: "Prüfen Sie den letzten Schritt: Aus der Zahl unter der Wurzel muss noch die Wurzel gezogen werden." },
+    add: { d: "Unter der Wurzel wurde addiert statt multipliziert.", why: "Die Regel heißt $sqrt{a}·sqrt{b} = sqrt{a·b}$. Zwischen den Wurzeln steht ein Malpunkt, also wird unter der gemeinsamen Wurzel multipliziert, nicht addiert.", tip: "Zwischen den Wurzeln steht ein Malpunkt. Unter der gemeinsamen Wurzel wird dann multipliziert." },
+    ex: { d: "Die Regel wurde angewendet, obwohl die Wurzelexponenten verschieden sind.", why: "Die Multiplikationsregel gilt nur bei gleichem Wurzelexponenten. Eine Quadratwurzel und eine dritte Wurzel lassen sich nicht unter einer Wurzel zusammenfassen.", tip: "" },
+    sub: { d: "Unter der Wurzel wurde subtrahiert statt dividiert.", why: "Die Regel heißt $sqrt{a}:sqrt{b} = sqrt{a:b}$. Zwischen den Wurzeln steht ein Geteiltzeichen, also wird unter der Wurzel dividiert.", tip: "Zwischen den Wurzeln steht ein Geteiltzeichen. Unter der gemeinsamen Wurzel wird dann dividiert." },
+    split: { d: "Eine Wurzel aus einem Produkt wurde in eine Summe von Wurzeln zerlegt.", why: "Aus einem Produkt unter der Wurzel wird ein Produkt von Wurzeln: $sqrt{a·b} = sqrt{a}·sqrt{b}$. Eine Summe von Wurzeln ist etwas anderes.", tip: "" }
+  },
+  a2: {
+    k2: { d: "Aus der Quadratzahl wurde nicht die Wurzel gezogen, die Quadratzahl selbst steht vor der Wurzel.", why: "Vor die Wurzel kommt die Wurzel aus der Quadratzahl: $sqrt{k²} = k$. Die Quadratzahl selbst, also $k²$, bleibt nicht stehen.", tip: "Vor die Wurzel kommt die Wurzel aus der Quadratzahl, nicht die Quadratzahl selbst." },
+    part: { d: "Die Wurzel wurde nicht vollständig vereinfacht.", why: "Unter der Wurzel steckt noch eine Quadratzahl als Faktor. Man sucht die größte Quadratzahl, die ein Teiler ist, und zieht sie ganz heraus. Erst dann ist die Wurzel vereinfacht.", tip: "Unter der Wurzel steckt noch eine Quadratzahl als Faktor. Ziehen Sie weiter." },
+    ins: { d: "Beim Hineinziehen wurde der Faktor nicht quadriert.", why: "Ein Faktor vor der Wurzel kommt quadriert unter die Wurzel: $k·sqrt{m} = sqrt{k²·m}$. Denn $k = sqrt{k²}$.", tip: "Der Faktor kommt quadriert unter die Wurzel, denn $k = sqrt{k²}$." },
+    sw: { d: "Die Wurzel wurde aus einer Summe summandenweise gezogen.", why: "Aus einer Summe darf man nicht summandenweise die Wurzel ziehen. $sqrt{a+b}$ ist nicht $sqrt{a}+sqrt{b}$. Zuerst muss man die Summe unter der Wurzel ausrechnen.", tip: "Erst die Summe unter der Wurzel ausrechnen, dann die Wurzel ziehen." }
+  },
+  a3: {
+    rsum: { d: "Die Zahlen unter den Wurzeln wurden addiert.", why: "Wurzeln mit verschiedenen Zahlen lassen sich nicht zu einer Wurzel addieren. $sqrt{a}+sqrt{b}$ ist nicht $sqrt{a+b}$. Man darf nur gleiche Wurzeln zusammenfassen, indem man die Faktoren davor addiert.", tip: "Ziehen Sie zuerst jede Wurzel einzeln und addieren Sie dann." },
+    psum: { d: "Die Regel für Produkte wurde auf eine Summe angewendet.", why: "Die Regel $sqrt{a}·sqrt{b} = sqrt{a·b}$ gilt für ein Produkt. Für eine Summe $sqrt{a}+sqrt{b}$ gibt es keine solche Regel.", tip: "" },
+    radd: { d: "Die Faktoren und die Zahlen unter der Wurzel wurden addiert.", why: "Nur die Faktoren vor der Wurzel werden addiert. Die Zahl unter der Wurzel bleibt gleich, so wie bei $3x+2x = 5x$.", tip: "Die Zahl unter der Wurzel bleibt gleich. Nur die Faktoren vor der Wurzel werden addiert." },
+    vers: { d: "Verschiedene Wurzeln wurden zusammengefasst.", why: "Man kann nur gleiche Wurzeln zusammenfassen, so wie bei $3x+2y$, das sich auch nicht zusammenfassen lässt. Hier stehen verschiedene Zahlen unter den Wurzeln.", tip: "" },
+    nort: { d: "Die Wurzel ist im Ergebnis weggefallen.", why: "Die Wurzel bleibt erhalten: $a·sqrt{m}+b·sqrt{m} = (a+b)·sqrt{m}$. Nur der Faktor davor ändert sich.", tip: "Die Wurzel bleibt erhalten. Nur der Faktor davor ändert sich." }
+  },
+  a4: {
+    noz: { d: "Der Bruch wurde nur im Zähler mit der Wurzel erweitert.", why: "Erweitern bedeutet, Zähler und Nenner mit derselben Zahl zu multiplizieren. Wird nur der Zähler multipliziert, ändert sich der Wert des Bruchs.", tip: "Beim Erweitern müssen Zähler und Nenner mit derselben Zahl multipliziert werden." },
+    gestr: { d: "Die Wurzel im Nenner wurde einfach zur Zahl gemacht.", why: "Man kann die Wurzel nicht einfach weglassen. Sie wird durch Erweitern beseitigt, denn $sqrt{b}·sqrt{b} = b$.", tip: "Die Wurzel verschwindet erst durch Erweitern mit der Wurzel, denn $sqrt{b}·sqrt{b} = b$." },
+    ungl: { d: "Zähler und Nenner wurden mit verschiedenen Zahlen erweitert.", why: "Beim Erweitern muss man Zähler und Nenner mit derselben Zahl multiplizieren. Sonst ist der neue Bruch nicht mehr gleich dem alten.", tip: "Zähler und Nenner müssen mit derselben Zahl erweitert werden." }
+  },
+  b1: {
+    mal: { d: "Die Basis wurde mit dem Bruch in der Hochzahl multipliziert.", why: "Eine Hochzahl bedeutet Potenzieren, nicht Multiplizieren. $a^{frac{1}{n}}$ ist die $n$-te Wurzel aus $a$.", tip: "Eine Hochzahl wird nicht mit der Basis multipliziert. Der Nenner der Hochzahl ist der Wurzelexponent." },
+    wex: { d: "Es wurde die falsche Wurzel gezogen. Der Nenner der Hochzahl gibt den Wurzelexponenten an.", why: "Der Nenner der Hochzahl ist der Wurzelexponent. Bei $frac{1}{4}$ ist es die vierte Wurzel, nicht die Quadratwurzel.", tip: "Der Nenner der Hochzahl ist der Wurzelexponent." },
+    inv: { d: "Die Basis wurde mit dem Nenner der Hochzahl potenziert.", why: "Die Hochzahl $frac{1}{n}$ bedeutet nicht „hoch $n$“. Der Nenner wird zum Wurzelexponenten.", tip: "Der Nenner der Hochzahl ist der Wurzelexponent, keine Hochzahl." }
+  },
+  b2: {
+    swap: { d: "Wurzelexponent und Hochzahl wurden vertauscht.", why: "Bei $a^{frac{m}{n}}$ ist $n$ der Wurzelexponent und $m$ die Hochzahl: $a^{frac{m}{n}} = (root{n}{a})^m$. Der Nenner gehört an die Wurzel.", tip: "Der Nenner des Exponenten gehört an die Wurzel, der Zähler ist die Hochzahl." },
+    neg: { d: "Das Minus im Exponenten wurde als negatives Vorzeichen des Ergebnisses gedeutet.", why: "Ein Minus im Exponenten bedeutet den Kehrwert, nicht ein negatives Ergebnis: $a^{-x} = frac{1}{a^x}$. Eine Potenz mit positiver Basis ist immer positiv.", tip: "Ein Minus im Exponenten bedeutet den Kehrwert, nicht ein negatives Ergebnis." },
+    nokehr: { d: "Das Minus im Exponenten wurde ignoriert.", why: "Das Minus im Exponenten bedeutet den Kehrwert. Man rechnet erst mit der positiven Hochzahl und bildet dann den Kehrwert.", tip: "Ein Minus im Exponenten bedeutet den Kehrwert." },
+    mult: { d: "Die Basis wurde mit dem Exponenten multipliziert.", why: "Eine Hochzahl bedeutet Wurzelziehen und Potenzieren, nicht Multiplizieren.", tip: "Eine Hochzahl wird nicht mit der Basis multipliziert. Ziehen Sie die Wurzel und potenzieren Sie dann." }
+  },
+  b3: {
+    mulexp: { d: "Beim Multiplizieren der Potenzen wurden die Exponenten multipliziert statt addiert.", why: "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert: $a^m·a^n = a^{m+n}$.", tip: "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert." },
+    addbr: { d: "Beim Addieren der Exponenten wurden Zähler und Nenner einzeln addiert.", why: "Brüche addiert man, indem man sie gleichnamig macht, zum Beispiel $frac{1}{2}+frac{1}{3} = frac{3}{6}+frac{2}{6} = frac{5}{6}$. Zähler und Nenner dürfen nicht einzeln addiert werden.", tip: "Brüche werden erst gleichnamig gemacht und dann addiert." },
+    potadd: { d: "Beim Potenzieren einer Potenz wurden die Exponenten addiert statt multipliziert.", why: "Eine Potenz wird potenziert, indem man die Hochzahlen multipliziert: $(a^m)^n = a^{m·n}$.", tip: "Beim Potenzieren einer Potenz werden die Hochzahlen multipliziert." },
+    divexp: { d: "Beim Dividieren der Potenzen wurden die Exponenten dividiert statt subtrahiert.", why: "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert: $a^m:a^n = a^{m-n}$.", tip: "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert." }
+  }
+};
+
+const nrt = (n, x) => nroot(n, x);
+const SQP = [[9, 16], [36, 64], [25, 144], [64, 225]];
+const FM = {
+  a1: {
+    ok: [
+      () => { const a = rnd(2, 9); let b = rnd(2, 9); if (b === a) b = a + 1; return { c: `sqrt{${a}}·sqrt{${b}} = sqrt{${a}·${b}}`, l: Math.sqrt(a) * Math.sqrt(b), r: Math.sqrt(a * b), why: "Bei gleichem Wurzelexponenten darf man unter der Wurzel multiplizieren: $sqrt{a}·sqrt{b} = sqrt{a·b}$." }; },
+      () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c; return { c: `sqrt{${a}}·sqrt{${B}} = sqrt{${a}·${B}} = ${a * c}`, l: Math.sqrt(a) * Math.sqrt(B), r: a * c, why: "Erst unter der Wurzel multiplizieren, dann die Wurzel ziehen. $" + a + "·" + B + " = " + sq(a * c) + "$ und $sqrt{" + sq(a * c) + "} = " + a * c + "$." }; },
+      () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c; return { c: `sqrt{${B}}:sqrt{${a}} = sqrt{${B}:${a}} = ${c}`, l: Math.sqrt(B) / Math.sqrt(a), r: c, why: "Bei der Division wird unter der Wurzel dividiert: $sqrt{a}:sqrt{b} = sqrt{a:b}$. Hier ist $" + B + ":" + a + " = " + c * c + "$." }; },
+      () => { const a = rnd(2, 6), b = rnd(2, 6); return { c: `root{3}{${a}}·root{3}{${b}} = root{3}{${a}·${b}}`, l: Math.cbrt(a) * Math.cbrt(b), r: Math.cbrt(a * b), why: "Die Regel gilt für jeden gleichen Wurzelexponenten, auch für dritte Wurzeln." }; }
+    ],
+    bad: {
+      wz: () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c, P = a * B, v = a * c; return { c: `sqrt{${a}}·sqrt{${B}} = sqrt{${P}} = ${P}`, l: Math.sqrt(a) * Math.sqrt(B), r: P, right: `sqrt{${a}}·sqrt{${B}} = sqrt{${P}} = ${v}`, ans: { k: "num", R: rat(v), wr: rat(P) } }; },
+      add: () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c, v = a * c; return { c: `sqrt{${a}}·sqrt{${B}} = sqrt{${a}+${B}}`, l: Math.sqrt(a) * Math.sqrt(B), r: Math.sqrt(a + B), right: `sqrt{${a}}·sqrt{${B}} = sqrt{${a}·${B}} = ${v}`, ans: { k: "num", R: rat(v) } }; },
+      ex: () => { const a = rnd(2, 6), b = rnd(2, 6); return { c: `sqrt{${a}}·root{3}{${b}} = sqrt{${a}·${b}}`, l: Math.sqrt(a) * Math.cbrt(b), r: Math.sqrt(a * b), rightT: "Die Wurzelexponenten sind verschieden. Die beiden Wurzeln lassen sich so nicht unter einer Wurzel zusammenfassen." }; },
+      sub: () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c; return { c: `sqrt{${B}}:sqrt{${a}} = sqrt{${B}-${a}}`, l: Math.sqrt(B) / Math.sqrt(a), r: Math.sqrt(B - a), right: `sqrt{${B}}:sqrt{${a}} = sqrt{${B}:${a}} = ${c}`, ans: { k: "num", R: rat(c) } }; },
+      split: () => { const a = rnd(2, 7); let b = rnd(2, 7); if (b === a) b = a + 1; return { c: `sqrt{${a}·${b}} = sqrt{${a}}+sqrt{${b}}`, l: Math.sqrt(a * b), r: Math.sqrt(a) + Math.sqrt(b), right: `sqrt{${a}·${b}} = sqrt{${a}}·sqrt{${b}}` }; }
+    }
+  },
+  a2: {
+    ok: [
+      () => { const k = rnd(2, 7), m = pick(SQFREE); return { c: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k}sqrt{${m}}`, l: k * Math.sqrt(m), r: k * Math.sqrt(m), why: "$" + k * k + "$ ist eine Quadratzahl und steckt als Faktor in $" + k * k * m + "$. Aus ihr wird die Wurzel gezogen: $sqrt{" + k * k + "} = " + k + "$." }; },
+      () => { const k = rnd(2, 6), m = pick(SQFREE); return { c: `${k}sqrt{${m}} = sqrt{${k * k}·${m}} = sqrt{${k * k * m}}`, l: k * Math.sqrt(m), r: Math.sqrt(k * k * m), why: "Der Faktor kommt quadriert unter die Wurzel: $" + k + " = sqrt{" + k * k + "}$, also $" + k + "·sqrt{" + m + "} = sqrt{" + k * k + "·" + m + "}$." }; }
+    ],
+    bad: {
+      k2: () => { const k = rnd(3, 7), m = pick(SQFREE); return { c: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k * k}sqrt{${m}}`, l: Math.sqrt(k * k * m), r: k * k * Math.sqrt(m), right: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k}sqrt{${m}}`, ans: { k: "km", K: k, M: m } }; },
+      part: () => { const p = rnd(2, 3), q = rnd(2, 3), m = pick([2, 3, 5]); return { c: `sqrt{${sq(p * q) * m}} = sqrt{${p * p}·${q * q * m}} = ${p}sqrt{${q * q * m}}`, l: Math.sqrt(sq(p * q) * m), r: p * Math.sqrt(q * q * m), inc: true, right: `sqrt{${sq(p * q) * m}} = ${p}sqrt{${q * q * m}} = ${p}·${q}sqrt{${m}} = ${p * q}sqrt{${m}}`, ans: { k: "km", K: p * q, M: m } }; },
+      ins: () => { const k = rnd(2, 6), m = pick([2, 3, 5, 6, 7]); return { c: `${k}sqrt{${m}} = sqrt{${k * m}}`, l: k * Math.sqrt(m), r: Math.sqrt(k * m), right: `${k}sqrt{${m}} = sqrt{${k * k}·${m}} = sqrt{${k * k * m}}`, ans: { k: "rad1", v: k * k * m } }; },
+      sw: () => { const [s1, s2] = pick(SQP), a = Math.sqrt(s1), b = Math.sqrt(s2), S = Math.sqrt(s1 + s2); return { c: `sqrt{${s1}+${s2}} = sqrt{${s1}}+sqrt{${s2}} = ${a}+${b} = ${a + b}`, l: S, r: a + b, right: `sqrt{${s1}+${s2}} = sqrt{${s1 + s2}} = ${S}`, ans: { k: "num", R: rat(S), wr: rat(a + b) } }; }
+    }
+  },
+  a3: {
+    ok: [
+      () => { const m = pick([2, 3, 5, 6, 7]), a = rnd(2, 9), b = rnd(2, 9); return { c: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}sqrt{${m}}`, l: (a + b) * Math.sqrt(m), r: (a + b) * Math.sqrt(m), why: "Gleiche Wurzeln werden zusammengefasst wie gleiche Variablen: Die Faktoren davor werden addiert, die Wurzel bleibt." }; },
+      () => { const m = pick([2, 3, 5, 6, 7]), a = rnd(4, 9), b = rnd(2, a - 1); return { c: `${a}sqrt{${m}}-${b}sqrt{${m}} = ${a - b}sqrt{${m}}`, l: (a - b) * Math.sqrt(m), r: (a - b) * Math.sqrt(m), why: "Auch beim Subtrahieren bleibt die Wurzel stehen. Nur die Faktoren davor werden subtrahiert." }; },
+      () => { const m = pick([2, 3, 5, 6, 7]), p = rnd(2, 4), q = rnd(2, 5); return { c: `sqrt{${p * p * m}}+${q}sqrt{${m}} = ${p}sqrt{${m}}+${q}sqrt{${m}} = ${p + q}sqrt{${m}}`, l: (p + q) * Math.sqrt(m), r: (p + q) * Math.sqrt(m), why: "Zuerst wird bei $sqrt{" + p * p * m + "}$ teilweise die Wurzel gezogen. Dann sind beide Wurzeln gleich und lassen sich zusammenfassen." }; }
+    ],
+    bad: {
+      rsum: () => { const [s1, s2] = pick([[4, 9], [9, 16], [4, 25], [16, 25]]); const a = Math.sqrt(s1), b = Math.sqrt(s2); return { c: `sqrt{${s1}}+sqrt{${s2}} = sqrt{${s1}+${s2}} = sqrt{${s1 + s2}}`, l: a + b, r: Math.sqrt(s1 + s2), right: `sqrt{${s1}}+sqrt{${s2}} = ${a}+${b} = ${a + b}`, ans: { k: "num", R: rat(a + b) } }; },
+      psum: () => { const a = pick([2, 3, 5]), b = pick([4, 9]); return { c: `sqrt{${a}}+sqrt{${b}} = sqrt{${a * b}}`, l: Math.sqrt(a) + Math.sqrt(b), r: Math.sqrt(a * b), rightT: "Die Summe lässt sich nicht zu einer Wurzel zusammenfassen. Man kann nur $sqrt{" + b + "} = " + Math.sqrt(b) + "$ ziehen: $sqrt{" + a + "}+" + Math.sqrt(b) + "$. Das Produkt $sqrt{" + a + "}·sqrt{" + b + "}$ wäre dagegen $sqrt{" + a * b + "}$." }; },
+      radd: () => { const m = pick([2, 3, 5, 6, 7]), a = rnd(2, 9), b = rnd(2, 9); return { c: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}sqrt{${m + m}}`, l: (a + b) * Math.sqrt(m), r: (a + b) * Math.sqrt(2 * m), right: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}sqrt{${m}}`, ans: { k: "km", K: a + b, M: m } }; },
+      vers: () => { const p = pick([2, 3, 5]), q = pick([6, 7, 10]), a = rnd(2, 9), b = rnd(2, 9); return { c: `${a}sqrt{${p}}+${b}sqrt{${q}} = ${a + b}sqrt{${p + q}}`, l: a * Math.sqrt(p) + b * Math.sqrt(q), r: (a + b) * Math.sqrt(p + q), rightT: "Die Zahlen unter den Wurzeln sind verschieden. Die Summe lässt sich nicht zusammenfassen und bleibt so stehen." }; },
+      nort: () => { const m = pick([2, 3, 5, 6, 7]), a = rnd(2, 9), b = rnd(2, 9); return { c: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}`, l: (a + b) * Math.sqrt(m), r: a + b, right: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}sqrt{${m}}`, ans: { k: "km", K: a + b, M: m } }; }
+    }
+  },
+  a4: {
+    ok: [
+      () => { const b = pick([2, 3, 5, 6, 7]), a = rnd(1, 9); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, l: a / Math.sqrt(b), r: a * Math.sqrt(b) / b, why: "Der Bruch wird mit $sqrt{" + b + "}$ erweitert. Im Nenner steht dann $sqrt{" + b + "}·sqrt{" + b + "} = " + b + "$, also keine Wurzel mehr." }; },
+      () => { const b = pick([2, 3, 5, 7]), a = rnd(1, 9); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, l: a / Math.sqrt(b), r: a * Math.sqrt(b) / b, why: "Erweitern mit $sqrt{" + b + "}$ macht den Nenner zur ganzen Zahl: $sqrt{" + b + "}·sqrt{" + b + "} = " + b + "$." }; }
+    ],
+    bad: {
+      noz: () => { const b = pick([2, 3, 5, 6, 7]), a = rnd(1, 9), g = gcd(a, b); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}}`, l: a / Math.sqrt(b), r: a, right: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, ans: { k: "a4", a, b } }; },
+      gestr: () => { const b = pick([2, 3, 5, 6, 7]), a = rnd(1, 9); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}}{${b}}`, l: a / Math.sqrt(b), r: a / b, right: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, ans: { k: "a4", a, b } }; },
+      ungl: () => { const b = pick([2, 3, 5, 6, 7]), a = rnd(1, 9); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{${b}·sqrt{${b}}}`, l: a / Math.sqrt(b), r: a / b, right: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, ans: { k: "a4", a, b } }; }
+    }
+  },
+  b1: {
+    ok: [
+      () => { const n = pick([2, 3, 4]), c = n === 2 ? rnd(2, 12) : n === 3 ? rnd(2, 6) : rnd(2, 4), b = Math.pow(c, n); return { c: `${b}^{frac{1}{${n}}} = ${nrt(n, b)} = ${c}`, l: c, r: c, why: "Die Hochzahl $frac{1}{" + n + "}$ bedeutet die " + n + "-te Wurzel. Die " + n + "-te Wurzel aus " + b + " ist " + c + ", denn $" + c + "^" + n + " = " + b + "$." }; },
+      () => { const n = pick([2, 3, 4, 5]), L = pick(LETTERS); return { c: `${L}^{frac{1}{${n}}} = ${nrt(n, L)}`, l: x => Math.pow(x, 1 / n), r: x => Math.pow(x, 1 / n), why: "Ein Stammbruch $frac{1}{n}$ im Exponenten ist die $n$-te Wurzel: $a^{frac{1}{n}} = root{n}{a}$." }; }
+    ],
+    bad: {
+      mal: () => { const n = pick([2, 3, 4]), c = n === 2 ? rnd(3, 12) : n === 3 ? rnd(2, 5) : rnd(2, 3), b = Math.pow(c, n); return { c: `${b}^{frac{1}{${n}}} = ${b}·frac{1}{${n}} = frac{${b}}{${n}}`, l: c, r: b / n, right: `${b}^{frac{1}{${n}}} = ${nrt(n, b)} = ${c}`, ans: { k: "num", R: rat(c), wr: rat(b, n) } }; },
+      wex: () => { const t = pick([{ b: 16, n: 4, c: 2, w: 4 }, { b: 81, n: 4, c: 3, w: 9 }, { b: 625, n: 4, c: 5, w: 25 }, { b: 64, n: 3, c: 4, w: 8 }]); return { c: `${t.b}^{frac{1}{${t.n}}} = sqrt{${t.b}} = ${t.w}`, l: t.c, r: t.w, right: `${t.b}^{frac{1}{${t.n}}} = ${nrt(t.n, t.b)} = ${t.c}`, ans: { k: "num", R: rat(t.c), wr: rat(t.w) } }; },
+      inv: () => { const n = pick([2, 3]), c = pick([2, 3]), b = Math.pow(c, n); return { c: `${b}^{frac{1}{${n}}} = ${b}^${n} = ${Math.pow(b, n)}`, l: c, r: Math.pow(b, n), right: `${b}^{frac{1}{${n}}} = ${nrt(n, b)} = ${c}`, ans: { k: "num", R: rat(c), wr: rat(Math.pow(b, n)) } }; }
+    }
+  },
+  b2: {
+    ok: [
+      () => { const t = pick([[8, 3, 2], [27, 3, 3], [16, 2, 4], [25, 2, 5], [9, 2, 3]]), m = pick([2, 3]); const [b, n, c] = t; return { c: `${b}^{frac{${m}}{${n}}} = (${nrt(n, b)})^${m} = ${c}^${m} = ${Math.pow(c, m)}`, l: Math.pow(c, m), r: Math.pow(c, m), why: "Der Nenner $" + n + "$ ist der Wurzelexponent, der Zähler $" + m + "$ die Hochzahl: erst die Wurzel ziehen, dann potenzieren." }; },
+      () => { const t = pick([[8, 3, 2], [27, 3, 3], [16, 2, 4], [25, 2, 5], [9, 2, 3]]); const [b, n, c] = t; return { c: `${b}^{-frac{1}{${n}}} = frac{1}{${b}^{frac{1}{${n}}}} = frac{1}{${c}}`, l: 1 / c, r: 1 / c, why: "Ein Minus im Exponenten bedeutet den Kehrwert. Danach rechnet man mit der positiven Hochzahl weiter." }; }
+    ],
+    bad: {
+      swap: () => { const t = pick([[27, 3, 3, 2], [8, 3, 2, 2], [16, 2, 4, 3], [25, 2, 5, 3]]); const [b, n, c, m] = t; return { c: `${b}^{frac{${m}}{${n}}} = (${nrt(m, b)})^${n}`, l: Math.pow(c, m), r: Math.pow(b, n / m), right: `${b}^{frac{${m}}{${n}}} = (${nrt(n, b)})^${m} = ${c}^${m} = ${Math.pow(c, m)}`, ans: { k: "num", R: rat(Math.pow(c, m)) } }; },
+      neg: () => { const t = pick([[8, 3, 2], [27, 3, 3], [16, 2, 4], [25, 2, 5]]), m = pick([1, 2]); const [b, n, c] = t, v = Math.pow(c, m); return { c: `${b}^{-frac{${m}}{${n}}} = -${v}`, l: 1 / v, r: -v, right: `${b}^{-frac{${m}}{${n}}} = frac{1}{(${nrt(n, b)})^${m}} = frac{1}{${v}}`, ans: { k: "frac", R: rat(1, v), wr: rat(-v) } }; },
+      nokehr: () => { const t = pick([[8, 3, 2], [27, 3, 3], [16, 2, 4], [25, 2, 5]]), m = pick([1, 2]); const [b, n, c] = t, v = Math.pow(c, m); return { c: `${b}^{-frac{${m}}{${n}}} = ${v}`, l: 1 / v, r: v, right: `${b}^{-frac{${m}}{${n}}} = frac{1}{(${nrt(n, b)})^${m}} = frac{1}{${v}}`, ans: { k: "frac", R: rat(1, v), wr: rat(v) } }; },
+      mult: () => { const t = pick([[27, 3, 3, 2]]); const [b, n, c, m] = t; return { c: `${b}^{frac{${m}}{${n}}} = ${b}·frac{${m}}{${n}} = ${b * m / n}`, l: Math.pow(c, m), r: b * m / n, right: `${b}^{frac{${m}}{${n}}} = (${nrt(n, b)})^${m} = ${c}^${m} = ${Math.pow(c, m)}`, ans: { k: "num", R: rat(Math.pow(c, m)), wr: rat(b * m / n) } }; }
+    }
+  },
+  b3: {
+    ok: [
+      () => { const L = pick(LETTERS), [n1, n2] = pick(NP), e = radd(rat(1, n1), rat(1, n2)); return { c: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{${rs(e)}}`, l: x => Math.pow(x, 1 / n1 + 1 / n2), r: x => Math.pow(x, rval(e)), why: "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert. Die Brüche müssen dafür gleichnamig gemacht werden." }; },
+      () => { const L = pick(LETTERS), [n1, n2] = pick(NP), a = Math.min(n1, n2), b = Math.max(n1, n2), e = rsub(rat(1, a), rat(1, b)); return { c: `${L}^{frac{1}{${a}}}:${L}^{frac{1}{${b}}} = ${L}^{frac{1}{${a}}-frac{1}{${b}}} = ${L}^{${rs(e)}}`, l: x => Math.pow(x, 1 / a - 1 / b), r: x => Math.pow(x, rval(e)), why: "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert, also wieder gleichnamig machen und dann subtrahieren." }; },
+      () => { const L = pick(LETTERS), [n1, n2] = pick(NP), e = rat(1, n1 * n2); return { c: `(${L}^{frac{1}{${n1}}})^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}·frac{1}{${n2}}} = ${L}^{${rs(e)}}`, l: x => Math.pow(Math.pow(x, 1 / n1), 1 / n2), r: x => Math.pow(x, rval(e)), why: "Eine Potenz wird potenziert, indem man die Hochzahlen multipliziert." }; }
+    ],
+    bad: {
+      mulexp: () => { const L = pick(LETTERS), [n1, n2] = pick(NP), E = radd(rat(1, n1), rat(1, n2)); return { L, c: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}·frac{1}{${n2}}} = ${L}^{frac{1}{${n1 * n2}}}`, l: x => Math.pow(x, 1 / n1 + 1 / n2), r: x => Math.pow(x, 1 / (n1 * n2)), right: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{${rs(E)}}`, ans: { k: "exp", E } }; },
+      addbr: () => { const L = pick(LETTERS), [n1, n2] = pick(NP), E = radd(rat(1, n1), rat(1, n2)); return { L, c: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1+1}{${n1}+${n2}}} = ${L}^{frac{2}{${n1 + n2}}}`, l: x => Math.pow(x, 1 / n1 + 1 / n2), r: x => Math.pow(x, 2 / (n1 + n2)), right: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{${rs(E)}}`, ans: { k: "exp", E } }; },
+      potadd: () => { const L = pick(LETTERS), n1 = pick([2, 3, 4, 5]), k = pick([2, 3]), E = rat(k, n1), W = radd(rat(1, n1), rat(k)); return { L, c: `(${L}^{frac{1}{${n1}}})^${k} = ${L}^{frac{1}{${n1}}+${k}} = ${L}^{${rs(W)}}`, l: x => Math.pow(Math.pow(x, 1 / n1), k), r: x => Math.pow(x, rval(W)), right: `(${L}^{frac{1}{${n1}}})^${k} = ${L}^{frac{1}{${n1}}·${k}} = ${L}^{${rs(E)}}`, ans: { k: "exp", E } }; },
+      divexp: () => { const L = pick(LETTERS), [n1, n2] = pick(NP), a = Math.min(n1, n2), b = Math.max(n1, n2), E = rsub(rat(1, a), rat(1, b)), W = rat(b, a); return { L, c: `${L}^{frac{1}{${a}}}:${L}^{frac{1}{${b}}} = ${L}^{frac{1}{${a}}:frac{1}{${b}}} = ${L}^{${rs(W)}}`, l: x => Math.pow(x, 1 / a - 1 / b), r: x => Math.pow(x, rval(W)), right: `${L}^{frac{1}{${a}}}:${L}^{frac{1}{${b}}} = ${L}^{frac{1}{${a}}-frac{1}{${b}}} = ${L}^{${rs(E)}}`, ans: { k: "exp", E } }; }
+    }
+  }
+};
+const NP = [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [3, 7]];
+
+const TFFS = "Beurteilen Sie die Rechnung. Stimmt sie? Wenn nicht, was ist schiefgegangen?";
+function fehlerTask(sid) {
+  const F2 = FM[sid], ER = ERR[sid], wantOk = Math.random() < .3;
+  let s;
+  for (let i = 0; i < 60; i++) {
+    if (wantOk) { s = pick(F2.ok)(); if (isEq(s)) break; }
+    else { const id = pick(Object.keys(F2.bad)); s = F2.bad[id](); s.e = id; if (s.inc || !isEq(s)) break; }
+  }
+  const ids = Object.keys(ER);
+  const errOpt = id => ({ h: ER[id].d, tip: wantOk ? "Diese Rechnung enthält keinen Fehler. Prüfen Sie jeden Schritt noch einmal." : "Dieser Fehler ist hier nicht passiert. Vergleichen Sie jeden Schritt mit der Regel." });
+  const okOpt = { h: ST_OK, tip: "Prüfen Sie Schritt für Schritt: Stimmt wirklich jede Gleichung? Setzen Sie bei Bedarf Zahlen ein." };
+  let opts;
+  if (wantOk) opts = [{ h: ST_OK, tip: null }, ...shuffle(ids).slice(0, 3).map(errOpt)];
+  else opts = [{ h: ER[s.e].d, tip: null }, okOpt, ...shuffle(ids.filter(i => i !== s.e)).slice(0, 2).map(errOpt)];
+  opts = shuffle(opts);
+  const sol = wantOk ? '<p class="wt">' + ST_OK + "</p>" + whyP(s.why)
+    : '<p class="lh">Richtig wäre</p>' + (s.right ? chainHTML(s.right) : '<p class="wt">' + s.rightT + "</p>") + whyP(ER[s.e].why);
+  return {
+    kind: "mc", key: "fs:" + sid + ":" + s.c, auftrag: TFFS, frage: chainHTML(s.c), options: opts, correct: opts.findIndex(o => o.tip === null),
+    generic: "Vergleichen Sie jeden Schritt der Rechnung mit der Regel. Wo weicht sie ab?", sol, sv: null,
+    meta: { skip: true, fehler: { ok: wantOk, inc: !!s.inc, l: s.l, r: s.r, okText: wantOk ? opts.find(o => o.tip === null).h : null } }
+  };
+}
+
+function a4Check(a, b) {
+  return v => {
+    const k = v[0].trim() === "" ? 1 : parseInt0(v[0]), m = parseInt0(v[1]), d = v[2].trim() === "" ? 1 : parseInt0(v[2]);
+    if (k === null || m === null || d === null || k < 1 || m < 1 || d < 1) return { r: "bad", tip: "Bitte ganze Zahlen eintragen. Faktor und Nenner dürfen leer bleiben, wenn sie 1 sind." };
+    if (k * k * m * b === a * a * d * d) return (!isSqf(m) || gcd(k, d) > 1) ? { r: "nudge", tip: "Richtig, aber bitte vollständig kürzen bzw. vereinfachen." } : { r: "ok" };
+    if (k === a && m === b && d === 1) return { r: "wrong", tip: "Nach dem Erweitern steht im Nenner " + M("sqrt{" + b + "}·sqrt{" + b + "} = " + b) + ". Der Nenner muss mit." };
+    return { r: "wrong", tip: "Erweitern Sie den Bruch mit " + M("sqrt{" + b + "}") + ", damit im Nenner eine ganze Zahl steht." };
+  };
+}
+function korrTask(sid) {
+  const F2 = FM[sid], ER = ERR[sid];
+  let s, id;
+  for (let i = 0; i < 80; i++) {
+    id = pick(Object.keys(F2.bad)); s = F2.bad[id]();
+    if (s.ans && (s.inc || !isEq(s))) break;
+  }
+  const tip = txt(ER[id].tip), A = s.ans;
+  const t = { kind: "input", key: "ko:" + sid + ":" + s.c, auftrag: "In dieser Rechnung steckt ein Fehler. Geben Sie das richtige, vollständig vereinfachte Ergebnis ein.", stack: true, label: "Richtig:", frage: chainHTML(s.c) };
+  const trap = A.wr ? [{ r: A.wr, tip }] : [];
+  if (A.k === "num") { t.form = F.num(); t.check = numCheck(A.R, { traps: trap, generic: tip }); t.solVals = [String(A.R.n)]; t.sv = () => rval(A.R); t.meta = { val: s.l }; }
+  else if (A.k === "frac") { t.form = F.bruch(); t.check = fracCheck(A.R, { traps: trap, generic: tip }); t.solVals = [String(A.R.n), String(A.R.d)]; t.sv = () => rval(A.R); t.meta = { val: s.l }; }
+  else if (A.k === "km") { t.form = F.km(); t.check = kmCheck(A.K, A.M, { generic: tip }); t.solVals = [String(A.K), String(A.M)]; t.sv = () => A.K * Math.sqrt(A.M); t.meta = { val: s.l }; }
+  else if (A.k === "rad1") { t.form = F.rad1(); t.check = numCheck(rat(A.v), { generic: tip }); t.solVals = [String(A.v)]; t.sv = () => Math.sqrt(A.v); t.meta = { val: s.l }; }
+  else if (A.k === "a4") { const g = gcd(A.a, A.b), K = A.a / g, D = A.b / g; t.form = F.kmd(); t.check = a4Check(A.a, A.b); t.solVals = [String(K), String(A.b), String(D)]; t.sv = () => K * Math.sqrt(A.b) / D; t.meta = { val: s.l }; }
+  else if (A.k === "exp") { t.form = F.pow(s.L); t.check = expCheck(A.E, { generic: tip }); t.solVals = [String(A.E.n), String(A.E.d)]; t.sv = x => Math.pow(x, rval(A.E)); t.meta = { fn: s.l }; }
+  t.sol = '<p class="lh">Richtig wäre</p>' + chainHTML(s.right) + whyP(ER[id].why);
+  return t;
+}
+
+// Begründungen für die bisherigen Aufgabentypen (nach Schlüssel oder Station)
+const WHYS = {
+  a1: "Bei gleichem Wurzelexponenten gilt $sqrt{a}·sqrt{b} = sqrt{a·b}$ und $sqrt{a}:sqrt{b} = sqrt{a:b}$. Man rechnet unter der Wurzel und zieht danach die Wurzel.",
+  a2: "Man sucht die größte Quadratzahl, die in der Zahl steckt, und zieht aus ihr die Wurzel vor die Wurzel: $sqrt{k²·m} = k·sqrt{m}$. Umgekehrt kommt ein Faktor quadriert unter die Wurzel.",
+  a3: "Nur gleiche Wurzeln lassen sich zusammenfassen: $a·sqrt{m}+b·sqrt{m} = (a+b)·sqrt{m}$. Die Zahl unter der Wurzel bleibt gleich, nur die Faktoren davor werden verrechnet.",
+  a4: "Beim Erweitern mit $sqrt{b}$ steht im Nenner $sqrt{b}·sqrt{b} = b$, also keine Wurzel mehr. Zähler und Nenner müssen dabei mit derselben Zahl multipliziert werden.",
+  b1: "Die Hochzahl $frac{1}{n}$ bedeutet die $n$-te Wurzel: $a^{frac{1}{n}} = root{n}{a}$.",
+  b3: "Die Potenzgesetze gelten auch für Brüche im Exponenten: Beim Multiplizieren addiert man die Hochzahlen, beim Dividieren subtrahiert man sie, beim Potenzieren multipliziert man sie.",
+  b2: "Der Nenner der Hochzahl ist der Wurzelexponent, der Zähler die Hochzahl: $a^{frac{m}{n}} = root{n}{a^m}$. Ein Minus im Exponenten bedeutet den Kehrwert."
+};
+function wrap(sid, base) {
+  return o => {
+    o = o || {};
+    const r = Math.random();
+    const useF = o.inputOnly ? false : r < .28, useK = o.inputOnly ? r < .2 : (r >= .28 && r < .4);
+    if (useF) return fehlerTask(sid);
+    if (useK) return korrTask(sid);
+    const t = base(o);
+    if (!t.why && !/^tf:/.test(t.key)) t.why = WHYS[sid];
+    return t;
+  };
 }
 
 /* ---------- B4: Begründung ---------- */
@@ -759,7 +984,7 @@ const mini = (ans, tip) => '<span class="mini" data-ans="' + ans + '" data-tip="
 
 const STATIONS = {
   a1: {
-    teil: "a", kz: "A1", titel: "Wurzeln multiplizieren und dividieren", bsp: "sqrt{2}·sqrt{8} = 4", gen: genA1,
+    teil: "a", kz: "A1", titel: "Wurzeln multiplizieren und dividieren", bsp: "sqrt{2}·sqrt{8} = 4", gen: wrap("a1", genA1),
     blocks: [
       '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " ist " + M("root{n}{a}") + " die nicht negative Zahl mit " + M("(root{n}{a})^n = a") + ".</p>" + fo("root{n}{a}·root{n}{b} = root{n}{a·b}") + fo("root{n}{a}:root{n}{b} = root{n}{a:b}") + "<p>für " + M("b > 0") + " bei der Division. Der Wurzelexponent ist bei beiden Wurzeln gleich.</p></div>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Gesucht ist die Zahl, die dreimal mit sich multipliziert 125 ergibt:</p>" + fo("root{3}{125} = 5") + "<p>Denn " + M("5^3 = 125") + ".</p>",
@@ -770,7 +995,7 @@ const STATIONS = {
     achtung: "<strong>Achtung:</strong> Die Regel gilt nur bei <b>gleichem Wurzelexponenten</b>. Eine dritte und eine zweite Wurzel, wie " + M("root{3}{a}·sqrt{b}") + ", lassen sich so nicht zu einer Wurzel zusammenfassen."
   },
   a2: {
-    teil: "a", kz: "A2", titel: "Teilweise Wurzelziehen und Faktor unter die Wurzel", bsp: "sqrt{72} = 6sqrt{2}", gen: genA2,
+    teil: "a", kz: "A2", titel: "Teilweise Wurzelziehen und Faktor unter die Wurzel", bsp: "sqrt{72} = 6sqrt{2}", gen: wrap("a2", genA2),
     blocks: [
       '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " gilt:</p>" + fo("sqrt{a^2·b} = a·sqrt{b}") + "<p>und umgekehrt</p>" + fo("a·sqrt{b} = sqrt{a^2·b}") + "</div>",
       lab("Beispiel vom Arbeitsblatt 1: teilweise Wurzelziehen") + "<p>Suchen Sie in 72 einen Faktor, der eine Quadratzahl ist (hier 36):</p>" + fo("sqrt{72} = sqrt{36·2}"),
@@ -781,7 +1006,7 @@ const STATIONS = {
     achtung: "<strong>Achtung:</strong> Nehmen Sie die <b>größte</b> Quadratzahl, die Faktor ist. Sonst bleibt unter der Wurzel noch eine Quadratzahl stehen und Sie müssen weiter vereinfachen. Beim Faktor unter die Wurzel muss der Faktor <b>quadriert</b> werden."
   },
   a3: {
-    teil: "a", kz: "A3", titel: "Wurzeln addieren und subtrahieren", bsp: "8sqrt{5}+7sqrt{5} = 15sqrt{5}", gen: genA3,
+    teil: "a", kz: "A3", titel: "Wurzeln addieren und subtrahieren", bsp: "8sqrt{5}+7sqrt{5} = 15sqrt{5}", gen: wrap("a3", genA3),
     blocks: [
       '<div class="regel"><p>Gleiche Wurzeln fasst man zusammen wie gleiche Variablen:</p>' + fo("r sqrt{b}+s sqrt{b} = (r+s)sqrt{b}") + "<p>Außerdem gilt für alle " + M("x ∈ ℝ") + ":</p>" + fo("sqrt{x^2} = |x|") + "</div>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Gleiche Wurzel " + M("sqrt{5}") + ": Rechnen Sie die Zahlen davor zusammen.</p>" + fo("8sqrt{5}+7sqrt{5} = (8+7)sqrt{5} = 15sqrt{5}"),
@@ -791,7 +1016,7 @@ const STATIONS = {
     achtung: "<strong>Achtung:</strong> " + M("sqrt{a}+sqrt{b} ≠ sqrt{a+b}") + ". Probieren Sie es mit 9 und 16. Zusammenfassen können Sie nur <b>gleiche</b> Wurzeln. Manchmal werden Wurzeln erst durch teilweises Wurzelziehen gleich, z. B. " + M("sqrt{8} = 2sqrt{2}") + "."
   },
   a4: {
-    teil: "a", kz: "A4", titel: "Bonus: Wurzel im Nenner beseitigen", bonus: true, bsp: "frac{1}{sqrt{2}} = frac{sqrt{2}}{2}", gen: genA4,
+    teil: "a", kz: "A4", titel: "Bonus: Wurzel im Nenner beseitigen", bonus: true, bsp: "frac{1}{sqrt{2}} = frac{sqrt{2}}{2}", gen: wrap("a4", genA4),
     blocks: [
       '<div class="regel"><p>Bonus, freiwillig. Eine Wurzel im Nenner beseitigt man durch Erweitern mit dieser Wurzel:</p>' + fo("frac{a}{sqrt{b}} = frac{a·sqrt{b}}{b}") + "</div>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Erweitern Sie mit " + M("sqrt{2}") + ". Im Nenner steht dann " + M("sqrt{2}·sqrt{2} = 2") + ".</p>" + fo("frac{1}{sqrt{2}} = frac{1·sqrt{2}}{sqrt{2}·sqrt{2}} = frac{sqrt{2}}{2}"),
@@ -800,7 +1025,7 @@ const STATIONS = {
     achtung: null
   },
   b1: {
-    teil: "b", kz: "B1", titel: "Hochzahl 1/2, 1/3, …: Wurzel als Potenz", titelH: "Hochzahl " + M("frac{1}{2}") + ", " + M("frac{1}{3}") + ", …: Wurzel als Potenz", bsp: "9^{frac{1}{2}} = 3", gen: genB1,
+    teil: "b", kz: "B1", titel: "Hochzahl 1/2, 1/3, …: Wurzel als Potenz", titelH: "Hochzahl " + M("frac{1}{2}") + ", " + M("frac{1}{3}") + ", …: Wurzel als Potenz", bsp: "9^{frac{1}{2}} = 3", gen: wrap("b1", genB1),
     blocks: [
       lab("Schritt 1") + "<p>Das Potenzgesetz soll auch gelten, wenn der Exponent ein Bruch ist:</p>" + fo("(a^r)^s = a^{r·s}"),
       lab("Schritt 2") + "<p>Probieren Sie es mit " + M("9^{frac{1}{2}}") + " aus. Quadrieren Sie die Potenz:</p>" + '<div class="formel">' + M("(9^{frac{1}{2}})^2 = 9^{frac{1}{2}·2} = 9^1 =") + mini("9", "Rechnen Sie im Exponenten " + M("frac{1}{2}·2") + ".") + "</div>",
@@ -812,7 +1037,7 @@ const STATIONS = {
     achtung: "<strong>Achtung:</strong> Der Exponent " + M("frac{1}{n}") + " ist kein Faktor. " + M("9^{frac{1}{2}}") + " ist nicht " + M("frac{9}{2}") + ", sondern die Zahl, die zum Quadrat 9 ergibt."
   },
   b2: {
-    teil: "b", kz: "B2", titel: "Potenz und Wurzel, ohne Taschenrechner berechnen", bsp: "27^{frac{2}{3}} = 9", gen: genB2,
+    teil: "b", kz: "B2", titel: "Potenz und Wurzel, ohne Taschenrechner berechnen", bsp: "27^{frac{2}{3}} = 9", gen: wrap("b2", genB2),
     blocks: [
       '<div class="regel"><p>Für ' + M("a > 0") + ":</p>" + fo("a^{frac{m}{n}} = root{n}{a^m} = (root{n}{a})^m") + fo("a^{-frac{m}{n}} = frac{1}{a^{frac{m}{n}}}") + "<p><b>Merkhilfe: Der Nenner wird zum Wurzelexponenten, der Zähler zur Hochzahl.</b></p></div>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Erst die Wurzel ziehen, dann potenzieren. Die Zahlen bleiben klein:</p>" + fo("27^{frac{2}{3}} = (root{3}{27})^2 = 3^2 = 9"),
@@ -822,7 +1047,7 @@ const STATIONS = {
     achtung: "<strong>Achtung:</strong> Ein Minus im Exponenten macht das Ergebnis <b>nicht negativ</b>, sondern bildet den <b>Kehrwert</b>."
   },
   b3: {
-    teil: "b", kz: "B3", titel: "Wurzelterme vereinfachen", bsp: "sqrt{a}·root{3}{a} = a^{frac{5}{6}}", gen: genB3,
+    teil: "b", kz: "B3", titel: "Wurzelterme vereinfachen", bsp: "sqrt{a}·root{3}{a} = a^{frac{5}{6}}", gen: wrap("b3", genB3),
     blocks: [
       '<div class="regel"><p>Vorgehen in drei Schritten:</p><ol style="margin:0 0 .4rem;padding-left:1.3rem"><li>Wurzeln als Potenzen schreiben.</li><li>Potenzgesetze anwenden.</li><li>Das Ergebnis wenn nötig wieder als Wurzel schreiben.</li></ol>' +
         '<details class="nachschlagen"><summary>Potenzgesetze zum Nachschlagen</summary><ul><li>' + M("a^r·a^s = a^{r+s}") + "</li><li>" + M("a^r:a^s = a^{r-s}") + "</li><li>" + M("(a^r)^s = a^{r·s}") + "</li><li>" + M("a^r·b^r = (a·b)^r") + "</li><li>" + M("a^r:b^r = (a:b)^r") + "</li></ul></details></div>",
@@ -860,7 +1085,8 @@ function nextTask(id, o) {
 /* ====================== Aufgaben-Ansicht ====================== */
 function taskHTML(t) {
   let h = '<div class="aufgabe"><p class="auftrag">' + txt(t.auftrag) + "</p>";
-  if (t.kind === "input") h += '<div class="zeile"><div class="frage">' + t.frage + '</div><span class="gl">=</span><div class="eingabe">' + t.form + "</div></div>";
+  if (t.kind === "input" && t.stack) h += '<div class="frage">' + t.frage + '</div><div class="zeile"><span class="lbl">' + t.label + '</span><div class="eingabe">' + t.form + "</div></div>";
+  else if (t.kind === "input") h += '<div class="zeile"><div class="frage">' + t.frage + '</div><span class="gl">=</span><div class="eingabe">' + t.form + "</div></div>";
   else if (t.kind === "mc") {
     if (t.frage) h += '<div class="frage" style="margin-bottom:10px">' + t.frage + "</div>";
     h += '<div class="mc" role="radiogroup" aria-label="Antworten">' + t.options.map((o, i) => '<button type="button" class="opt" role="radio" aria-checked="false" data-i="' + i + '"><span class="mk" aria-hidden="true"></span><span>' + txt(o.h) + "</span></button>").join("") + "</div>";
@@ -885,7 +1111,7 @@ function mount(el, t, o) {
     el.querySelectorAll(".opt,.mb").forEach(b => { b.disabled = true; });
     if (t.kind === "mc") el.querySelectorAll(".opt").forEach((b, i) => { if (i === t.correct) b.classList.add("richtig"); else if (b.getAttribute("aria-checked") === "true") b.classList.add("falsch"); });
     if (t.kind === "match") el.querySelectorAll('.col[data-side="l"] .mb').forEach((b, i) => { b.classList.add(pairs[i] === t.answer[i] ? "richtig" : "falsch"); });
-    lo.innerHTML = txt(t.sol); lo.hidden = false; bP.hidden = true; bL.hidden = true;
+    lo.innerHTML = txt(t.sol) + (t.why ? txt(whyP(t.why)) : ""); lo.hidden = false; bP.hidden = true; bL.hidden = true;
     if (!o.noNext) { bN.hidden = false; }
     if (o.onDone) o.onDone(correct, revealed);
   }
