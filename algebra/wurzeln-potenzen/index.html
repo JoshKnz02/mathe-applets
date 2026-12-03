@@ -156,6 +156,10 @@
   .frage .m { font-size: 1.2em; }
   .gl { font-size: 1.2rem; font-family: var(--math); }
   .lbl { font-weight: 650; }
+  .hilfen { margin-top: .5rem; }
+  .hilfe { margin: .5rem 0; padding: .6rem .8rem; border-radius: 10px; background: #fff8e6; border: 1px solid #e7c873; }
+  .hilfe .hl { font-weight: 700; font-size: .85rem; margin-bottom: .2rem; color: #7a5b00; }
+  .hilfe .wz { padding: .3rem 0 .2rem; }
   .loesung .why { margin-top: .6rem; padding-left: .7rem; border-left: 3px solid var(--line, #c9d1dc); }
   .eingabe { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--math); font-size: 1.15rem; }
   .eingabe .base { font-style: italic; }
@@ -167,9 +171,15 @@
   .rsv { width: .9em; flex: none; align-self: stretch; min-height: 1.4em; }
   .rr { display: inline-flex; align-items: center; gap: .15em; border-top: 2px solid currentColor; padding: .2em .25em 0 .1em; }
   .ridx { align-self: flex-start; margin-right: 2px; }
-  .pw { display: inline-flex; align-items: center; }
-  .ex { display: inline-flex; flex-direction: column; align-items: center; margin-left: 6px; transform: translateY(-.2em); }
+  /* Potenz: Basis unten, Hochzahl als hervorgehobenes Feld oben rechts, wie eine Hochzahl geschrieben wird */
+  .pw { position: relative; display: inline-flex; align-items: center; min-height: 2.4rem; padding-right: 9rem; }
+  .pw .base { font-size: 1.3em; }
+  .exw { position: relative; align-self: stretch; width: 3.4rem; }
+  .ex { position: absolute; left: .1rem; bottom: calc(50% - .2rem); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .ex .exf { display: inline-flex; flex-direction: column; align-items: center; padding: 5px 6px; background: #f3eefb; border: 1.5px dashed #6a3fb5; border-radius: 10px; }
   .ex .line { width: 100%; height: 2px; background: currentColor; margin: 3px 0; }
+  .ex .hzl { font: 600 .72rem system-ui, sans-serif; color: #6a3fb5; }
+  .zeile:has(.pw) { padding-top: 4.4rem; row-gap: 4.6rem; }
   .supin { display: inline-flex; margin: 0; }
   .frb { display: inline-flex; flex-direction: column; align-items: center; }
   .frb .line { align-self: stretch; height: 2px; background: currentColor; margin: 5px 0; }
@@ -322,7 +332,9 @@ const M = src => '<span class="m">' + mathHTML(src) + "</span>";
 const nroot = (n, x) => n === 2 ? "sqrt{" + x + "}" : "root{" + n + "}{" + x + "}";
 
 // Rechenweg: Zeilen. "#Text" ist Fließtext, sonst Formelzeile; Ketten mit " = " werden untereinander gesetzt.
+let _wl = null;
 function weg(lines) {
+  _wl = lines;
   let h = '<p class="lh">Rechenweg</p>';
   for (const l of lines) {
     if (l[0] === "#") { h += '<p class="wt">' + l.slice(1) + "</p>"; continue; }
@@ -345,7 +357,7 @@ const F = {
   kmd: () => '<span class="frb"><span class="oben">' + IN("s", "Faktor vor der Wurzel") + rad(IN("s", "Zahl unter der Wurzel")) + '</span><span class="line"></span><span class="unten">' + IN("s", "Nenner") + "</span></span>",
   nroot: L => rad('<span class="base">' + L + "</span>" + '<span class="supin">' + IN("xs", "Hochzahl unter der Wurzel") + "</span>", IN("xs", "Wurzelexponent")),
   recnroot: L => '<span class="frb"><span class="oben">1</span><span class="line"></span><span class="unten">' + F.nroot(L) + "</span></span>",
-  pow: L => '<span class="pw"><span class="base">' + L + '</span><span class="ex">' + IN("xs", "Zähler des Exponenten") + '<span class="line"></span>' + IN("xs", "Nenner des Exponenten") + "</span></span>"
+  pow: L => '<span class="pw"><span class="base">' + L + '</span><span class="exw"><span class="ex"><span class="exf">' + IN("xs", "Zähler der Hochzahl") + '<span class="line"></span>' + IN("xs", "Nenner der Hochzahl") + '</span><span class="hzl">Hochzahl</span></span></span></span>'
 };
 // Kurzform für Mathe im Text
 const kmTip = (a, b) => M(a) + (b ? " " + b : "");
@@ -906,6 +918,7 @@ function fehlerTask(sid) {
   return {
     kind: "mc", key: "fs:" + sid + ":" + s.c, auftrag: TFFS, frage: chainHTML(s.c), options: opts, correct: opts.findIndex(o => o.tip === null),
     generic: "Vergleichen Sie jeden Schritt der Rechnung mit der Regel. Wo weicht sie ab?", sol, sv: null,
+    hints: ["<b>Vorgehen:</b> Prüfen Sie jede Gleichung der Rechnung einzeln. Setzen Sie bei Bedarf einfache Zahlen ein und rechnen Sie beide Seiten aus.", "<b>Regel:</b> " + WHYS[sid]],
     meta: { skip: true, fehler: { ok: wantOk, inc: !!s.inc, l: s.l, r: s.r, okText: wantOk ? opts.find(o => o.tip === null).h : null } }
   };
 }
@@ -936,6 +949,8 @@ function korrTask(sid) {
   else if (A.k === "a4") { const g = gcd(A.a, A.b), K = A.a / g, D = A.b / g; t.form = F.kmd(); t.check = a4Check(A.a, A.b); t.solVals = [String(K), String(A.b), String(D)]; t.sv = () => K * Math.sqrt(A.b) / D; t.meta = { val: s.l }; }
   else if (A.k === "exp") { t.form = F.pow(s.L); t.check = expCheck(A.E, { generic: tip }); t.solVals = [String(A.E.n), String(A.E.d)]; t.sv = x => Math.pow(x, rval(A.E)); t.meta = { fn: s.l }; }
   t.sol = '<p class="lh">Richtig wäre</p>' + chainHTML(s.right) + whyP(ER[id].why);
+  t.hints = ["<b>Regel:</b> " + WHYS[sid], "<b>Hinweis zum Fehler:</b> " + ER[id].tip];
+  const rp = s.right.split(" = "); if (rp.length >= 3) t.hints.push("<b>Richtiger Rechenweg bis kurz vor dem Ergebnis:</b>" + chainHTML(rp.slice(0, -1).join(" = ")));
   return t;
 }
 
@@ -949,6 +964,17 @@ const WHYS = {
   b3: "Die Potenzgesetze gelten auch für Brüche im Exponenten: Beim Multiplizieren addiert man die Hochzahlen, beim Dividieren subtrahiert man sie, beim Potenzieren multipliziert man sie.",
   b2: "Der Nenner der Hochzahl ist der Wurzelexponent, der Zähler die Hochzahl: $a^{frac{m}{n}} = root{n}{a^m}$. Ein Minus im Exponenten bedeutet den Kehrwert."
 };
+const HF = "<b>Hilfe zur Rechnung:</b> ";
+function hintsFromWeg(lines, sid) {
+  const h = [];
+  if (WHYS[sid]) h.push("<b>Regel:</b> " + WHYS[sid]);
+  if (!lines) return h;
+  const tx = lines.filter(l => l[0] === "#").map(l => l.slice(1));
+  if (tx.length) h.push("<b>Vorgehen:</b> " + tx.join(" "));
+  const fl = lines.filter(l => l[0] !== "#");
+  if (fl.length === 1) { const parts = fl[0].split(" = "); if (parts.length >= 3) h.push("<b>Rechenweg bis kurz vor dem Ergebnis:</b>" + chainHTML(parts.slice(0, -1).join(" = "))); }
+  return h;
+}
 function wrap(sid, base) {
   return o => {
     o = o || {};
@@ -956,8 +982,10 @@ function wrap(sid, base) {
     const useF = o.inputOnly ? false : r < .28, useK = o.inputOnly ? r < .2 : (r >= .28 && r < .4);
     if (useF) return fehlerTask(sid);
     if (useK) return korrTask(sid);
+    _wl = null;
     const t = base(o);
     if (!t.why && !/^tf:/.test(t.key)) t.why = WHYS[sid];
+    if (!/^tf:/.test(t.key)) t.hints = t.kind === "input" ? hintsFromWeg(_wl, sid) : hintsFromWeg(null, sid);
     return t;
   };
 }
@@ -1100,10 +1128,23 @@ const BADGES = ["A", "B", "C", "D", "E"];
 function mount(el, t, o) {
   const mode = o.mode || "ueben";
   let attempts = 0, locked = false, selMC = -1, selL = -1, pairs = t.kind === "match" ? t.left.map(() => -1) : null;
-  el.innerHTML = taskHTML(t) + '<div class="aktion"><button type="button" class="btn prim" data-act="pruef">Prüfen</button><button type="button" class="btn" data-act="loesung" hidden>Lösung zeigen</button></div><div class="fb" role="status" aria-live="polite"></div><div class="loesung" hidden></div><div class="aktion"><button type="button" class="btn prim" data-act="next" hidden>' + (o.nextLabel || "Nächste Aufgabe") + "</button></div>";
+  el.innerHTML = taskHTML(t) + '<div class="aktion"><button type="button" class="btn prim" data-act="pruef">Prüfen</button><button type="button" class="btn" data-act="hilfe">Hilfe</button><button type="button" class="btn" data-act="loesung" hidden>Lösung zeigen</button></div><div class="fb" role="status" aria-live="polite"></div><div class="hilfen" aria-live="polite"></div><div class="loesung" hidden></div><div class="aktion"><button type="button" class="btn prim" data-act="next" hidden>' + (o.nextLabel || "Nächste Aufgabe") + "</button></div>";
   const fb = $(el, ".fb"), lo = $(el, ".loesung"), bP = $(el, '[data-act="pruef"]'), bL = $(el, '[data-act="loesung"]'), bN = $(el, '[data-act="next"]');
   const say = (cls, sym, t2) => { fb.innerHTML = '<p class="' + cls + '"><span class="sym" aria-hidden="true">' + sym + "</span>" + txt(t2) + "</p>"; };
   const inputs = () => Array.from(el.querySelectorAll("input.in"));
+  const bH = $(el, '[data-act="hilfe"]'), hb = $(el, ".hilfen"), hl = mode === "ueben" && t.hints && t.hints.length ? t.hints : null;
+  let hn = 0;
+  const hLabel = () => { bH.textContent = "Hilfe " + (hn + 1) + " von " + hl.length; bH.hidden = hn >= hl.length || locked; };
+  if (!hl) bH.remove();
+  else {
+    hLabel();
+    bH.addEventListener("click", () => {
+      if (locked || hn >= hl.length) return;
+      const d = document.createElement("div"); d.className = "hilfe";
+      d.innerHTML = '<p class="hl">Hilfe ' + (hn + 1) + " von " + hl.length + "</p><div>" + txt(hl[hn]) + "</div>";
+      hb.appendChild(d); hn++; hLabel();
+    });
+  }
 
   function finish(correct, revealed) {
     locked = true;
@@ -1111,7 +1152,7 @@ function mount(el, t, o) {
     el.querySelectorAll(".opt,.mb").forEach(b => { b.disabled = true; });
     if (t.kind === "mc") el.querySelectorAll(".opt").forEach((b, i) => { if (i === t.correct) b.classList.add("richtig"); else if (b.getAttribute("aria-checked") === "true") b.classList.add("falsch"); });
     if (t.kind === "match") el.querySelectorAll('.col[data-side="l"] .mb').forEach((b, i) => { b.classList.add(pairs[i] === t.answer[i] ? "richtig" : "falsch"); });
-    lo.innerHTML = txt(t.sol) + (t.why ? txt(whyP(t.why)) : ""); lo.hidden = false; bP.hidden = true; bL.hidden = true;
+    lo.innerHTML = txt(t.sol) + (t.why ? txt(whyP(t.why)) : ""); lo.hidden = false; bP.hidden = true; bL.hidden = true; if (hl) bH.hidden = true;
     if (!o.noNext) { bN.hidden = false; }
     if (o.onDone) o.onDone(correct, revealed);
   }
