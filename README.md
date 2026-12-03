@@ -12,6 +12,12 @@ Die Regeln für die Zusammenarbeit stehen in [CLAUDE.md](CLAUDE.md).
 Zuordnung von Ausdrücken zu Mengenbildern am Würfelbeispiel, danach Herleitung des Additionssatzes; Einsatz in der Stunde zu Verknüpfungen von Ereignissen.
 https://joshknz02.github.io/mathe-applets/stochastik/verknuepfungen/
 
+### Algebra
+
+**Wurzeln und rationale Exponenten (Lernpfad mit acht Stationen)**
+Selbstständiges Üben zur Doppelstunde: Teil A Rechnen mit Wurzeln (A1 bis A3, A4 als Bonus), Teil B Potenzen mit rationalen Exponenten (B1 bis B4 mit Abschluss-Check). Jede Station hat eine Einführung mit den Beispielen vom Arbeitsblatt und zufällig erzeugte Aufgaben mit Tipps zu typischen Fehlern; Stationen sind direkt über `#a1` bis `#b4` ansprechbar.
+https://joshknz02.github.io/mathe-applets/algebra/wurzeln-potenzen/
+
 ### Funktionen
 
 **Transformationen von Funktionsgraphen (Wurzelfunktion)**

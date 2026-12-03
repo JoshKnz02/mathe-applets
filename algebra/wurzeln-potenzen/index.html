@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wurzeln und rationale Exponenten</title>
+<style>
+  :root {
+    --bg: #f3f5f9; --card: #ffffff; --ink: #15202e; --mute: #4a5a6e; --line: #d5dce6;
+    --a: #1a5fb4; --a-soft: #e6effb; --b: #6a3fb5; --b-soft: #efe9fa;
+    --ok: #12713f; --ok-soft: #e5f4ec; --warn: #a24a00; --warn-soft: #fff1e0;
+    --focus: #e69f00;
+    --accent: var(--a); --accent-soft: var(--a-soft);
+    --math: "Latin Modern Math", "STIX Two Math", "Cambria Math", "Noto Sans Math", "Libertinus Math", math, serif;
+  }
+  body[data-teil="b"] { --accent: var(--b); --accent-soft: var(--b-soft); }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 16px 40px; }
+  h1, h2, h3, p { margin-top: 0; }
+  h1 { font-size: 1.45rem; line-height: 1.25; margin-bottom: .5rem; }
+  h2 { font-size: 1.15rem; margin-bottom: .6rem; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .mute { color: var(--mute); }
+
+  /* Formeln */
+  .m { font-family: var(--math); font-size: 1.1em; line-height: 1.25; white-space: nowrap; padding: 0 .08em; }
+  .m .mn, .m .mi, .m .mo, .m .mt { display: inline; }
+  .m .mi { font-style: italic; padding-right: .04em; }
+  .m .mo.bin, .m .mo.dt { margin: 0 .2em; }
+  .m .mo.rel { margin: 0 .3em; }
+  .m .mo.com { margin-right: .3em; }
+  .m .mo.u { margin: 0 .04em 0 .02em; }
+  .m .mo.f { margin-left: 0; }
+  .m .mt { font-family: system-ui, sans-serif; }
+  .m svg path { fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  /* Bruch: Zähler und Nenner gleich hoch, Strich in der Mitte (Achse) */
+  .m .fr { display: inline-grid; grid-template-rows: 1fr auto 1fr; vertical-align: middle; text-align: center; line-height: 1.2; margin: 0 .12em; }
+  .m .fn { align-self: end; padding: 0 .28em .12em; }
+  .m .fd { align-self: start; padding: .12em .28em 0; }
+  .m .fbar { height: max(1.4px, .065em); background: currentColor; }
+  /* Hochzahl */
+  .m .sx { display: inline-block; font-size: .78em; line-height: 1.2; vertical-align: .62em; margin-left: .08em; }
+  .m .sx.tall { vertical-align: 1em; }
+  .m .sx.hi { vertical-align: 1.45em; }
+  .m .sx .fn, .m .sx .fd { padding-left: .14em; padding-right: .14em; }
+  .m .sx .fr { margin: 0 .04em; }
+  .m .sx .mo.u { vertical-align: -.3em; }
+  /* Wurzel: Zeichen und Überstrich als eine Linie, Zeichen wächst mit dem Inhalt */
+  .m .rt { position: relative; display: inline-block; padding-left: .86em; margin: .12em 0 0 .06em; }
+  .m .rt.n { margin-left: .35em; }
+  .m .rsg { position: absolute; left: 0; top: .75px; width: .86em; height: calc(100% - .75px); overflow: visible; }
+  .m .rtc { display: inline-block; border-top: max(1.5px, .07em) solid currentColor; padding: .16em .14em 0 .04em; margin-left: -.5px; }
+  .m .ri { position: absolute; right: calc(100% - .52em); bottom: 50%; font-size: .62em; line-height: 1; font-style: normal; }
+  /* Klammern wachsen mit dem Inhalt */
+  .m .gp { position: relative; display: inline-block; padding: 0 .3em; }
+  .m .pl, .m .pr { position: absolute; top: -.02em; height: calc(100% + .04em); width: .26em; overflow: visible; }
+  .m .pl { left: 0; }
+  .m .pr { right: 0; }
+  .formel { font-size: 1rem; margin: .8rem 0; overflow-x: auto; padding: .55rem 0 .45rem; }
+  .formel .m { font-size: 1.22em; }
+  .wz { overflow-x: auto; padding: .5rem 0 .4rem; }
+  .wz .m { font-size: 1.15em; }
+
+  /* Startseite */
+  .kopf p { color: var(--mute); max-width: 44rem; }
+  .teil { margin-top: 1.6rem; }
+  .teil h2 { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .teil-chip { font-size: .85rem; font-weight: 700; color: #fff; background: var(--a); padding: .1rem .6rem; border-radius: 999px; }
+  .teil.b .teil-chip { background: var(--b); }
+  .kacheln { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 560px) { .kacheln { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .kacheln { grid-template-columns: repeat(4, 1fr); } }
+  .kachel { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "kz tt" "kz ex" "st st"; gap: 2px 14px; align-content: start; min-height: 150px; background: var(--card); border: 2px solid var(--line); border-top: 6px solid var(--a); border-radius: 12px; padding: 12px 14px; color: inherit; text-decoration: none; box-shadow: 0 1px 3px rgba(20, 32, 46, .08); }
+  .teil.b .kachel { border-top-color: var(--b); }
+  .kachel:hover { border-color: var(--a); box-shadow: 0 3px 10px rgba(20, 32, 46, .14); }
+  .teil.b .kachel:hover { border-color: var(--b); }
+  .kz { grid-area: kz; font-size: 2rem; font-weight: 800; color: var(--a); line-height: 1.1; align-self: start; }
+  .teil.b .kz { color: var(--b); }
+  .tt { grid-area: tt; font-weight: 650; line-height: 1.3; }
+  .kachel .bsp { grid-area: ex; color: var(--mute); padding-top: .35em; overflow-x: auto; }
+  .kachel .bsp .m { font-size: 1em; }
+  .st { grid-area: st; align-self: end; margin-top: 8px; font-size: .9rem; font-weight: 650; color: var(--mute); }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; vertical-align: -1px; }
+  .dot.begonnen { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .ok-sym { font-weight: 800; }
+  .st.begonnen { color: var(--warn); }
+  .st.geschafft { color: var(--ok); }
+  .bonus { font-size: .78rem; font-weight: 700; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 0 .4rem; margin-left: .3rem; white-space: nowrap; }
+  .hinweis-unten { margin-top: 2rem; color: var(--mute); font-size: .95rem; }
+
+  /* Station */
+  .stkopf { background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--accent); border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(20, 32, 46, .08); }
+  .zurueck { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+  .zurueck:hover { text-decoration: underline; }
+  .sttitel { display: flex; gap: 12px; align-items: baseline; }
+  .sttitel .chip { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .sttitel h1 { margin: 0; }
+  .sttitel h1 .m { font-size: 1em; }
+  .snav { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .sn-home { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; font-weight: 650; text-decoration: none; }
+  .sn-home:hover { text-decoration: underline; }
+  .sn-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (min-width: 640px) { .sn-chips { grid-template-columns: repeat(8, 1fr); } }
+  .sn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 6px; background: var(--card); color: var(--a); font-weight: 700; text-decoration: none; border: 2px solid var(--line); border-top: 4px solid var(--a); border-radius: 10px; }
+  .sn.b { color: var(--b); border-top-color: var(--b); }
+  .sn .ss { font-size: .9rem; color: var(--mute); }
+  .sn.geschafft .ss { color: var(--ok); }
+  .sn.begonnen .ss { color: var(--warn); }
+  .sn:hover { border-color: var(--a); }
+  .sn.b:hover { border-color: var(--b); }
+  .sn.akt { background: var(--a); border-color: var(--a); color: #fff; }
+  .sn.b.akt { background: var(--b); border-color: var(--b); }
+  .sn.akt .ss { color: #fff; }
+  .prog { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; font-size: .95rem; font-weight: 600; }
+  .punkte { display: inline-flex; gap: 5px; }
+  .punkte i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); display: inline-block; }
+  .punkte i.voll { background: var(--accent); }
+  .tabs { display: flex; gap: 8px; margin: 14px 0; }
+  .tab { flex: 1; min-height: 48px; font: inherit; font-weight: 650; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; cursor: pointer; padding: 6px 10px; touch-action: manipulation; }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .karte { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(20, 32, 46, .08); }
+  .karte p, .regel p, .achtung, .eintrag, .fb p { line-height: 1.9; }
+  .blk { margin-bottom: 20px; }
+  .blk:last-child { margin-bottom: 0; }
+  .regel { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 8px; padding: 10px 14px; }
+  .regel p { margin-bottom: .4rem; }
+  .regel .formel { margin: .6rem 0; }
+  .bsplabel { font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); margin-bottom: .2rem; }
+  .achtung { background: var(--warn-soft); border-left: 6px solid var(--warn); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+  .achtung strong { color: var(--warn); }
+  .eintrag { background: var(--ok-soft); border-left: 6px solid var(--ok); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+  .stepnav { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  details.nachschlagen { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; background: #fafbfd; }
+  details.nachschlagen summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; }
+  details.nachschlagen summary::before { content: "▸"; margin-right: .5rem; color: var(--accent); }
+  details.nachschlagen[open] summary::before { content: "▾"; }
+  details.nachschlagen ul { margin: 0 0 8px; padding-left: 0; list-style: none; }
+  details.nachschlagen li { padding: 2px 0; }
+
+  /* Knöpfe */
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 650; color: var(--accent); background: #fff; border: 2px solid var(--accent); border-radius: 10px; cursor: pointer; text-decoration: none; touch-action: manipulation; }
+  .btn.prim { background: var(--accent); color: #fff; }
+  .btn.link { border-color: transparent; background: transparent; text-decoration: underline; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.sm { min-height: 44px; padding: 4px 12px; }
+
+  /* Aufgaben */
+  .auftrag { font-weight: 650; margin-bottom: .6rem; }
+  .zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 14px; padding: 6px 0; }
+  .frage { overflow-x: auto; max-width: 100%; padding: .55em 0 .45em; }
+  .frage .m { font-size: 1.2em; }
+  .gl { font-size: 1.2rem; font-family: var(--math); }
+  .lbl { font-weight: 650; }
+  .loesung .why { margin-top: .6rem; padding-left: .7rem; border-left: 3px solid var(--line, #c9d1dc); }
+  .eingabe { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--math); font-size: 1.15rem; }
+  .eingabe .base { font-style: italic; }
+  .in { width: 4.2rem; height: 44px; padding: 0 6px; text-align: center; font: 600 1rem system-ui, sans-serif; color: var(--ink); background: #fff; border: 2px solid #7a8aa0; border-radius: 8px; }
+  .in.s { width: 3.4rem; }
+  .in.xs { width: 3rem; height: 40px; }
+  .in:disabled { background: #eef2f7; color: var(--ink); }
+  .rad { display: inline-flex; align-items: stretch; vertical-align: middle; }
+  .rsv { width: .9em; flex: none; align-self: stretch; min-height: 1.4em; }
+  .rr { display: inline-flex; align-items: center; gap: .15em; border-top: 2px solid currentColor; padding: .2em .25em 0 .1em; }
+  .ridx { align-self: flex-start; margin-right: 2px; }
+  .pw { display: inline-flex; align-items: center; }
+  .ex { display: inline-flex; flex-direction: column; align-items: center; margin-left: 6px; transform: translateY(-.2em); }
+  .ex .line { width: 100%; height: 2px; background: currentColor; margin: 3px 0; }
+  .supin { display: inline-flex; margin: 0; }
+  .frb { display: inline-flex; flex-direction: column; align-items: center; }
+  .frb .line { align-self: stretch; height: 2px; background: currentColor; margin: 5px 0; }
+  .frb .oben, .frb .unten { display: inline-flex; align-items: center; gap: 4px; }
+
+  .mc { display: grid; gap: 8px; margin: 4px 0 0; }
+  .opt { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 48px; padding: 8px 12px; font: inherit; color: var(--ink); background: #fff; border: 2px solid #7a8aa0; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
+  .opt .mk { flex: none; width: 24px; height: 24px; border: 2px solid #7a8aa0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: .9rem; }
+  .opt[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+  .opt[aria-checked="true"] .mk { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .opt[aria-checked="true"] .mk::after { content: "✓"; }
+  .opt.richtig { border-color: var(--ok); background: var(--ok-soft); }
+  .opt.falsch { border-color: var(--warn); background: var(--warn-soft); }
+  .opt:disabled { cursor: default; }
+  .opt .m { font-size: 1.1em; }
+  .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .match .col { display: grid; gap: 8px; align-content: start; }
+  .mb { position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 6px 30px 6px 8px; font: inherit; background: #fff; color: var(--ink); border: 2px solid #7a8aa0; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
+  .mb.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--accent-soft); }
+  .mb.paar { border-color: var(--accent); }
+  .mb .bd { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .8rem; font-weight: 800; display: none; align-items: center; justify-content: center; }
+  .mb.paar .bd { display: inline-flex; }
+  .mb:disabled { cursor: default; }
+  .mb .m { font-size: 1.1em; }
+  .mb { min-height: 64px; }
+  .aktion { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .fb { margin-top: 12px; min-height: 1.5em; font-weight: 600; }
+  .fb p { margin: 0; padding: 10px 12px; border-radius: 8px; }
+  .fb .ok { background: var(--ok-soft); color: var(--ok); }
+  .fb .warn { background: var(--warn-soft); color: var(--warn); }
+  .fb .info { background: #eef2f7; color: var(--ink); }
+  .fb .m { font-size: 1.05em; }
+  .fb .sym { font-weight: 800; margin-right: .3rem; }
+  .loesung { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: #fafbfd; }
+  .loesung .lh { font-weight: 700; margin-bottom: .2rem; }
+  .loesung .wt { margin: .3rem 0; }
+  .banner { background: var(--ok-soft); border: 2px solid var(--ok); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .banner strong { color: var(--ok); }
+  .banner p { margin-bottom: .6rem; }
+  .mini { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: 6px; vertical-align: middle; font-family: system-ui, sans-serif; font-size: 1rem; }
+  .mfb { font-weight: 600; }
+  .mfb.ok { color: var(--ok); }
+  .mfb.warn { color: var(--warn); }
+  .fuss { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .auswertung { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+  .auswertung li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+  .auswertung .gut { color: var(--ok); font-weight: 700; }
+  .auswertung .uebung { color: var(--warn); font-weight: 700; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+
+/* ====================== Hilfsfunktionen ====================== */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+const $ = (el, sel) => el.querySelector(sel);
+
+// Rationale Zahlen
+function rat(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return { n: n / g, d: d / g }; }
+const radd = (a, b) => rat(a.n * b.d + b.n * a.d, a.d * b.d);
+const rsub = (a, b) => rat(a.n * b.d - b.n * a.d, a.d * b.d);
+const rmul = (a, b) => rat(a.n * b.n, a.d * b.d);
+const req = (a, b) => a.n * b.d === b.n * a.d;
+const rval = a => a.n / a.d;
+// Mini-Schreibweise für einen Bruch / eine ganze Zahl
+const rs = r => r.d === 1 ? String(r.n) : (r.n < 0 ? "-" : "") + "frac{" + Math.abs(r.n) + "}{" + r.d + "}";
+
+// ganzzahlige k-te Wurzel oder null
+function intRoot(x, k) { const r = Math.round(Math.pow(x, 1 / k)); for (const c of [r - 1, r, r + 1]) if (c >= 0 && Math.pow(c, k) === x) return c; return null; }
+const isSqf = m => { for (let p = 2; p * p <= m; p++) if (m % (p * p) === 0) return false; return true; };
+const nonPow = (x, n) => intRoot(x, n) === null;
+
+// Zahleneingabe: Komma und Punkt, Dezimalzahl oder Bruch a/b
+function parseNum(s) {
+  s = String(s).replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/,/g, ".");
+  let m = s.match(/^([+-]?)(\d+)\/(\d+)$/);
+  if (m) { const n = +m[2], d = +m[3]; if (d === 0) return null; return { r: rat(m[1] === "-" ? -n : n, d), bruch: true, gekuerzt: gcd(n, d) === 1 }; }
+  m = s.match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
+  if (m) { const f = m[3] || ""; let n = +(m[2] + f); const d = Math.pow(10, f.length); if (m[1] === "-") n = -n; return { r: rat(n, d), bruch: false, gekuerzt: true }; }
+  return null;
+}
+function parseInt0(s) { s = String(s).replace(/[−–]/g, "-").trim(); return /^[+-]?\d+$/.test(s) ? parseInt(s, 10) : null; }
+// Dezimalschreibweise von d / 10^s
+function decStr(d, s) { let z = String(d); if (s === 0) return z; while (z.length <= s) z = "0" + z; let t = z.slice(0, z.length - s) + "," + z.slice(z.length - s); t = t.replace(/0+$/, "").replace(/,$/, ""); return t; }
+
+/* ====================== Formelsatz aus Kurzschreibweise (HTML/CSS, ohne MathML) ====================== */
+// Kurzschreibweise: sqrt{x}  root{n}{x}  frac{a}{b}  x^2  x^{frac{1}{2}}  (...)  "Text"
+const RSG = '<svg class="rsg" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0.6 11.8 L2.4 10.8 L5 19 L9.6 0 H10"/></svg>';
+const PSL = '<svg class="pl" viewBox="0 0 6 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M5 0.6 C1.2 5 1.2 15 5 19.4"/></svg>';
+const PSR = '<svg class="pr" viewBox="0 0 6 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M1 0.6 C4.8 5 4.8 15 1 19.4"/></svg>';
+function mathHTML(src) {
+  let i = 0;
+  const esc = c => c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === "&" ? "&amp;" : c;
+  const REL = "=<>≠≥≤∈", BIN = "+−", DOT = "·:";
+  const root = (inner, idx) => '<span class="rt' + (idx ? " n" : "") + '">' + (idx ? '<span class="ri">' + idx + "</span>" : "") + RSG + '<span class="rtc">' + inner + "</span></span>";
+  function seq(end) {
+    const out = [];
+    while (i < src.length && src[i] !== end) {
+      if (src[i] === " ") { i++; continue; }
+      if (src[i] === "^") {
+        i++; const e = atom(); const base = out.pop() || { h: "" };
+        const tall = /class="(fr|rt)/.test(e.h);
+        const hi = base.h.startsWith('<span class="gp"') && /class="(fr|rt|sx tall)/.test(base.h);
+        out.push({ h: base.h + '<span class="sx' + (hi ? " hi" : tall ? " tall" : "") + '">' + e.h + "</span>" });
+        continue;
+      }
+      out.push(atom());
+    }
+    return out.map((it, k) => {
+      if (!it.op) return it.h;
+      const prev = out[k - 1];
+      let cls = "mo";
+      if (it.c === "−" && (!prev || prev.op)) cls += " u";
+      else if (REL.includes(it.c)) cls += " rel"; else if (BIN.includes(it.c)) cls += " bin"; else if (DOT.includes(it.c)) cls += " dt"; else if (it.c === ",") cls += " com";
+      if (!prev && !cls.includes(" u")) cls += " f";
+      return '<span class="' + cls + '">' + esc(it.c) + "</span>";
+    }).join("");
+  }
+  function group() { while (src[i] === " ") i++; i++; const r = seq("}"); i++; return r; }
+  function atom() {
+    while (src[i] === " ") i++;
+    const c = src[i];
+    if (c === "{") return { h: group() };
+    if (c === "(") { i++; const r = seq(")"); i++; return { h: '<span class="gp">' + PSL + '<span class="gc">' + r + "</span>" + PSR + "</span>" }; }
+    if (c === '"') { const j = src.indexOf('"', i + 1); const t = src.slice(i + 1, j); i = j + 1; return { h: '<span class="mt">' + t + "</span>" }; }
+    if (src.startsWith("sqrt{", i)) { i += 4; return { h: root(group(), "") }; }
+    if (src.startsWith("root{", i)) { i += 4; const st = i; const n = group(); const raw = src.slice(st + 1, i - 1); const a2 = group(); return { h: root(a2, raw === "2" ? "" : n) }; }
+    if (src.startsWith("frac{", i)) { i += 4; const n = group(); const d = group(); return { h: '<span class="fr"><span class="fn">' + n + '</span><span class="fbar"></span><span class="fd">' + d + "</span></span>" }; }
+    const num = src.slice(i).match(/^\d+(?:[.,]\d+)?/);
+    if (num) { i += num[0].length; return { h: '<span class="mn">' + num[0] + "</span>" }; }
+    if (/[A-Za-zℝ]/.test(c)) { i++; return { h: '<i class="mi">' + c + "</i>" }; }
+    i++;
+    if (c === "-") return { op: true, c: "−" };
+    if (c === "*") return { op: true, c: "·" };
+    if (c === "|") return { h: '<span class="mn">|</span>' };
+    return { op: true, c: c };
+  }
+  return seq(null);
+}
+const txt = t => String(t).replace(/\$([^$]+)\$/g, (m, a) => M(a));
+const M = src => '<span class="m">' + mathHTML(src) + "</span>";
+const nroot = (n, x) => n === 2 ? "sqrt{" + x + "}" : "root{" + n + "}{" + x + "}";
+
+// Rechenweg: Zeilen. "#Text" ist Fließtext, sonst Formelzeile; Ketten mit " = " werden untereinander gesetzt.
+function weg(lines) {
+  let h = '<p class="lh">Rechenweg</p>';
+  for (const l of lines) {
+    if (l[0] === "#") { h += '<p class="wt">' + l.slice(1) + "</p>"; continue; }
+    const parts = l.split(" = ");
+    h += '<div class="wz">' + M(parts[0]) + "</div>";
+    for (let k = 1; k < parts.length; k++) h += '<div class="wz">' + M("= " + parts[k]) + "</div>";
+  }
+  return h;
+}
+
+/* ====================== Eingabefelder ====================== */
+const IN = (cls, label) => '<input class="in ' + cls + '" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="9" aria-label="' + label + '">';
+const RSV = '<svg class="rsv" viewBox="0 0 12 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0.6 11.8 L2.4 10.8 L5 19 L9.6 0 H10" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const rad = (inner, idx) => '<span class="rad">' + (idx ? '<span class="ridx">' + idx + "</span>" : "") + RSV + '<span class="rr">' + inner + "</span></span>";
+const F = {
+  num: () => IN("", "Ergebnis"),
+  bruch: () => '<span class="frb"><span class="oben">' + IN("s", "Zähler") + '</span><span class="line"></span><span class="unten">' + IN("s", "Nenner") + "</span></span>",
+  km: () => IN("s", "Faktor vor der Wurzel") + rad(IN("s", "Zahl unter der Wurzel")),
+  rad1: () => rad(IN("", "Zahl unter der Wurzel")),
+  kmd: () => '<span class="frb"><span class="oben">' + IN("s", "Faktor vor der Wurzel") + rad(IN("s", "Zahl unter der Wurzel")) + '</span><span class="line"></span><span class="unten">' + IN("s", "Nenner") + "</span></span>",
+  nroot: L => rad('<span class="base">' + L + "</span>" + '<span class="supin">' + IN("xs", "Hochzahl unter der Wurzel") + "</span>", IN("xs", "Wurzelexponent")),
+  recnroot: L => '<span class="frb"><span class="oben">1</span><span class="line"></span><span class="unten">' + F.nroot(L) + "</span></span>",
+  pow: L => '<span class="pw"><span class="base">' + L + '</span><span class="ex">' + IN("xs", "Zähler des Exponenten") + '<span class="line"></span>' + IN("xs", "Nenner des Exponenten") + "</span></span>"
+};
+// Kurzform für Mathe im Text
+const kmTip = (a, b) => M(a) + (b ? " " + b : "");
+
+/* ====================== Prüfhelfer ====================== */
+const BAD_NUM = "Bitte eine Zahl eintragen, z. B. 12 oder 0,5.";
+const BAD_INT = "Bitte in jedes Feld eine ganze Zahl eintragen.";
+
+function numCheck(R, o = {}) {
+  return v => {
+    const p = parseNum(v[0]);
+    if (!p) return { r: "bad", tip: BAD_NUM };
+    if (req(p.r, R)) return p.bruch && !p.gekuerzt ? { r: "nudge", tip: "Richtig, aber bitte kürzen." } : { r: "ok" };
+    for (const t of o.traps || []) if (req(p.r, t.r)) return { r: "wrong", tip: t.tip };
+    return { r: "wrong", tip: o.generic };
+  };
+}
+// Bruch aus Zähler- und Nennerfeld
+function fracCheck(R, o = {}) {
+  return v => {
+    const n = parseNum(v[0]), d = parseNum(v[1]);
+    if (!n || !d || d.r.n === 0) return { r: "bad", tip: "Bitte Zähler und Nenner eintragen." };
+    const q = rat(n.r.n * d.r.d, n.r.d * d.r.n);
+    if (req(q, R)) return (n.r.d === 1 && d.r.d === 1 && gcd(n.r.n, d.r.n) > 1) ? { r: "nudge", tip: "Richtig, aber bitte kürzen." } : { r: "ok" };
+    for (const t of o.traps || []) if (req(q, t.r)) return { r: "wrong", tip: t.tip };
+    return { r: "wrong", tip: o.generic };
+  };
+}
+// Ausdruck k·√m (Feld 1 darf leer sein = 1). Bei A2/A3 nur vollständig vereinfacht.
+function kmCheck(K, Mm, o = {}) {
+  return v => {
+    const k = v[0].trim() === "" ? 1 : parseInt0(v[0]), m = parseInt0(v[1]);
+    if (k === null || m === null || k < 1 || m < 1) return { r: "bad", tip: "Bitte ganze Zahlen eintragen. Das erste Feld darf leer bleiben, wenn der Faktor 1 ist." };
+    if (k * k * m === K * K * Mm) return isSqf(m) ? { r: "ok" } : { r: "nudge", tip: "Richtig umgeformt, aber im Rest steckt noch eine Quadratzahl. Es geht noch weiter." };
+    for (const t of o.traps || []) if (t.f(k, m)) return { r: "wrong", tip: t.tip };
+    return { r: "wrong", tip: o.generic };
+  };
+}
+// Exponent als Bruch aus zwei Feldern (Nenner leer = 1)
+function expCheck(E, o = {}) {
+  return v => {
+    const p = parseInt0(v[0]), q = v[1].trim() === "" ? 1 : parseInt0(v[1]);
+    if (p === null || q === null || q === 0) return { r: "bad", tip: "Bitte ganze Zahlen eintragen. Ein negatives Vorzeichen gehört in das obere Feld. Ist der Exponent eine ganze Zahl, lassen Sie den Nenner leer." };
+    const r = rat(p, q);
+    if (req(r, E)) return (q !== 1 && gcd(p, q) > 1) || q < 0 ? { r: "nudge", tip: "Richtig, aber bitte kürzen." } : { r: "ok" };
+    for (const t of o.traps || []) if (req(r, t.r)) return { r: "wrong", tip: t.tip };
+    return { r: "wrong", tip: o.generic };
+  };
+}
+// Wurzel mit Wurzelexponent n und Hochzahl m (a^(m/n) = n-te Wurzel aus a^m)
+function rootConvCheck(N, Mm, o = {}) {
+  return v => {
+    const n = parseInt0(v[0]), m = parseInt0(v[1]);
+    if (n === null || m === null || n < 2 || m < 1) return { r: "bad", tip: "Bitte in beide Felder ganze Zahlen eintragen (Wurzelexponent mindestens 2)." };
+    if (n === N && m === Mm) return { r: "ok" };
+    if (req(rat(m, n), rat(Mm, N))) return { r: "nudge", tip: "Richtig, aber bitte kürzen." };
+    if (n === Mm && m === N) return { r: "wrong", tip: "Der Nenner gehört an die Wurzel." };
+    return { r: "wrong", tip: o.generic };
+  };
+}
+
+/* ====================== Generatoren ====================== */
+const SQFREE = [2, 3, 5, 6, 7, 10];
+const LETTERS = ["a", "x", "t", "b", "y", "z"];
+const ordWort = { 2: "zweite", 3: "dritte", 4: "vierte", 5: "fünfte" };
+
+function facPairs(P, n) { const out = []; for (let a = 2; a * a < P; a++) if (P % a === 0) { const b = P / a; if (nonPow(a, n) && nonPow(b, n)) out.push([a, b]); } return out; }
+
+/* ---------- A1 ---------- */
+const TF_A1 = [
+  { m: "sqrt{a}·sqrt{b} = sqrt{a·b}", z: " für $a, b ≥ 0$", ok: true, e: "Das ist die Multiplikationsregel für Wurzeln mit gleichem Wurzelexponenten." },
+  { m: "root{3}{a}·sqrt{b} = sqrt{a·b}", ok: false, tip: "Die Regel gilt nur bei gleichem Wurzelexponenten.", e: "Hier stehen eine dritte und eine zweite Wurzel. Die Regel gilt nur bei gleichem Wurzelexponenten." },
+  { m: "sqrt{a}:sqrt{b} = sqrt{a:b}", z: " für $a ≥ 0$ und $b > 0$", ok: true, e: "Das ist die Divisionsregel." },
+  { m: "root{4}{a}·root{4}{b} = root{4}{a·b}", z: " für $a, b ≥ 0$", ok: true, e: "Die Regel gilt für jeden gleichen Wurzelexponenten." },
+  { m: "sqrt{12}:sqrt{3} = 4", ok: false, tip: "Rechnen Sie nach: $sqrt{12}:sqrt{3} = sqrt{12:3}$. Wie viel ist das?", e: "$sqrt{12}:sqrt{3} = sqrt{4} = 2$, nicht 4." },
+  { m: "root{3}{8}·root{3}{27} = 6", ok: true, e: "$root{3}{8}·root{3}{27} = root{3}{216} = 6$. Oder einzeln: $2·3 = 6$." },
+  { m: "sqrt{a·b} = sqrt{a}·sqrt{b}", z: " für alle reellen Zahlen $a$ und $b$", ok: false, tip: "Die Regel hat eine Bedingung für a und b. Welche?", e: "Die Regel gilt nur für $a, b ≥ 0$. Für negative Zahlen ist die Wurzel nicht definiert." },
+  { m: "sqrt{6}·sqrt{6} = 12", ok: false, tip: "Multiplizieren Sie unter der Wurzel und ziehen Sie dann die Wurzel.", e: "$sqrt{6}·sqrt{6} = sqrt{36} = 6$." },
+  { m: "sqrt{18}:sqrt{2} = 3", ok: true, e: "$sqrt{18}:sqrt{2} = sqrt{9} = 3$." },
+  { m: "sqrt{5}·sqrt{20} = 10", ok: true, e: "$sqrt{5}·sqrt{20} = sqrt{100} = 10$." },
+  { m: "root{3}{16}:root{3}{2} = 2", ok: true, e: "$root{3}{16}:root{3}{2} = root{3}{8} = 2$." },
+  { m: "sqrt{3}·sqrt{27} = 9", ok: true, e: "$sqrt{3}·sqrt{27} = sqrt{81} = 9$." }
+];
+function genTF(pool, o) {
+  const s = pick(pool);
+  return {
+    kind: "mc", key: "tf:" + s.m + s.z, auftrag: "Ist die Aussage wahr oder falsch?",
+    frage: M(s.m) + txt(s.z || ""), options: [{ h: "wahr", tip: s.ok ? null : s.tip }, { h: "falsch", tip: s.ok ? "Überprüfen Sie die Aussage mit konkreten Zahlen." : null }],
+    correct: s.ok ? 0 : 1, generic: "Setzen Sie Zahlen ein und rechnen Sie beide Seiten aus.", sol: '<p class="wt"><b>Begründung:</b> ' + txt(s.e) + "</p>", sv: null, meta: { skip: true }
+  };
+}
+function genA1(o = {}) {
+  const kinds = o.inputOnly ? ["mul", "mul", "div", "hoch"] : ["mul", "mul", "div", "div", "hoch", "hoch", "tf"];
+  const k = pick(kinds);
+  if (k === "tf") return genTF(TF_A1, o);
+  let n = 2, a, b, op = "*", r, P;
+  if (k === "hoch") { n = pick([3, 4]); op = pick(["*", ":"]); }
+  else op = k === "div" ? ":" : "*";
+  for (let t = 0; t < 200; t++) {
+    if (op === "*") {
+      if (n === 2 && Math.random() < .25) { r = rnd(2, 7); const m = pick([[2, "0,5", .5], [5, "0,2", .2], [10, "0,1", .1]]); a = r * r * m[0]; b = m[1]; P = r * r; break; }
+      r = n === 2 ? rnd(2, 12) : n === 3 ? rnd(2, 6) : rnd(2, 5); P = Math.pow(r, n);
+      const ps = facPairs(P, n); if (!ps.length) continue;
+      [a, b] = pick(ps); if (Math.random() < .5) [a, b] = [b, a]; break;
+    } else {
+      r = n === 2 ? rnd(2, 9) : n === 3 ? rnd(2, 6) : rnd(2, 5); b = pick(n === 2 ? [2, 3, 5, 6, 7, 10, 11] : [2, 3, 4, 5, 6]);
+      if (!nonPow(b, n)) continue; P = Math.pow(r, n); a = P * b; if (a > 900) continue; break;
+    }
+  }
+  const aN = String(a);
+  const av = typeof a === "string" ? parseFloat(a.replace(",", ".")) : a, bv = typeof b === "string" ? parseFloat(b.replace(",", ".")) : b;
+  const wsym = op === "*" ? "·" : ":";
+  const inner = aN + wsym + b;
+  const frage = nroot(n, aN) + wsym + nroot(n, b);
+  const tipRoot = "Sie haben vergessen, am Ende die " + (n === 2 ? "" : ordWort[n] + " ") + "Wurzel zu ziehen.";
+  return {
+    kind: "input", key: "a1:" + frage, auftrag: "Berechnen Sie.", frage: M(frage), form: F.num(),
+    check: numCheck(rat(r), { traps: [{ r: rat(P), tip: tipRoot }], generic: "Fassen Sie zuerst unter einer Wurzel zusammen (multiplizieren bzw. dividieren) und ziehen Sie dann die Wurzel." }),
+    sol: weg([frage + " = " + nroot(n, inner) + " = " + nroot(n, String(P)) + " = " + r, "#Probe: " + M(r + "^" + n + " = " + P)]),
+    solVals: [String(r)], sv: () => r, meta: { val: Math.pow(op === "*" ? av * bv : av / bv, 1 / n) }
+  };
+}
+
+/* ---------- A2 ---------- */
+function genA2(o = {}) {
+  const k = pick(o.inputOnly ? ["teil", "teil", "rein"] : ["teil", "teil", "rein", "mc"]);
+  if (k === "teil") {
+    const K = rnd(2, 10), Mm = pick(SQFREE), N = K * K * Mm;
+    return {
+      kind: "input", key: "a2t:" + N, auftrag: "Ziehen Sie teilweise die Wurzel. Geben Sie das Ergebnis vollständig vereinfacht an.", frage: M("sqrt{" + N + "}"), form: F.km(),
+      check: kmCheck(K, Mm, { traps: [{ f: (k2, m2) => k2 === K * K && m2 === Mm, tip: "Aus der Wurzel einer Quadratzahl wird die Zahl selbst, nicht ihr Quadrat. Prüfen Sie Ihren Faktor: Quadriert er sich zu einem Teiler der Zahl unter der Wurzel?" }], generic: "Suchen Sie eine Quadratzahl, die Faktor der Zahl unter der Wurzel ist. Zerlegen Sie damit." }),
+      sol: weg([`sqrt{${N}} = sqrt{${K * K}·${Mm}} = sqrt{${K * K}}·sqrt{${Mm}} = ${K}sqrt{${Mm}}`]),
+      solVals: [String(K), String(Mm)], sv: () => K * Math.sqrt(Mm), meta: { val: Math.sqrt(N) }
+    };
+  }
+  if (k === "rein") {
+    const K = rnd(2, 9), Mm = pick(SQFREE), N = K * K * Mm;
+    return {
+      kind: "input", key: "a2r:" + K + "," + Mm, auftrag: "Nehmen Sie den Faktor unter die Wurzel.", frage: M(K + "sqrt{" + Mm + "}"), form: F.rad1(),
+      check: numCheck(rat(N), { traps: [{ r: rat(K * Mm), tip: "Der Faktor muss quadriert werden: " + M(K + " = sqrt{" + K * K + "}") + "." }], generic: "Schreiben Sie den Faktor als Wurzel: " + M("a = sqrt{a^2}") + ". Dann können Sie unter einer Wurzel zusammenfassen." }),
+      sol: weg([`${K}sqrt{${Mm}} = sqrt{${K}^2}·sqrt{${Mm}} = sqrt{${K * K}·${Mm}} = sqrt{${N}}`]),
+      solVals: [String(N)], sv: () => Math.sqrt(N), meta: { val: K * Math.sqrt(Mm) }
+    };
+  }
+  // Multiple Choice: größte Quadratzahl als Faktor
+  const s = pick([4, 6, 8, 9, 10, 12]), Mm = pick([2, 3, 5, 6, 7]), N = s * s * Mm;
+  const t = (() => { for (let p = 2; p <= s; p++) if (s % p === 0) return p; })();
+  const nonSq = []; for (let d = 2; d <= N; d++) if (N % d === 0 && nonPow(d, 2) && d < 40) nonSq.push(d);
+  const d = pick(nonSq);
+  const opts = shuffle([
+    { v: s * s, h: M(String(s * s)), tip: null },
+    { v: t * t, h: M(String(t * t)), tip: "Das geht, aber danach steckt noch eine Quadratzahl im Rest. Gesucht ist der größte Quadratzahl-Faktor." },
+    { v: d, h: M(String(d)), tip: "Der Faktor muss eine Quadratzahl sein, damit man die Wurzel ziehen kann." }
+  ]);
+  return {
+    kind: "mc", key: "a2m:" + N, auftrag: "Welcher Faktor hilft beim teilweisen Wurzelziehen am meisten?", frage: M("sqrt{" + N + "}"), options: opts, correct: opts.findIndex(x => x.tip === null),
+    generic: "Prüfen Sie, welche Zahl eine Quadratzahl ist und ein Teiler von " + N + ".",
+    sol: weg([`sqrt{${N}} = sqrt{${s * s}·${Mm}} = ${s}sqrt{${Mm}}`, "#Mit dem größten Quadratzahl-Faktor sind Sie in einem Schritt fertig."]), meta: { skip: true }
+  };
+}
+
+/* ---------- A3 ---------- */
+const TF_A3 = [
+  { m: "sqrt{9}+sqrt{16} = sqrt{25}", ok: false, tip: "Berechnen Sie beide Seiten einzeln und vergleichen Sie.", e: "$sqrt{9}+sqrt{16} = 3+4 = 7$, aber $sqrt{25} = 5$." },
+  { m: "sqrt{25}-sqrt{9} = sqrt{16}", ok: false, tip: "Berechnen Sie beide Seiten einzeln und vergleichen Sie.", e: "$sqrt{25}-sqrt{9} = 5-3 = 2$, aber $sqrt{16} = 4$." },
+  { m: "3sqrt{2}+5sqrt{2} = 8sqrt{2}", ok: true, e: "Gleiche Wurzeln: $(3+5)sqrt{2} = 8sqrt{2}$." },
+  { m: "sqrt{2}+sqrt{2} = sqrt{4}", ok: false, tip: "$sqrt{2}+sqrt{2}$ sind zwei gleiche Wurzeln. Wie fasst man 1 Stück und 1 Stück zusammen?", e: "$sqrt{2}+sqrt{2} = 2sqrt{2}$. Unter der Wurzel wird nicht addiert." },
+  { m: "sqrt{x^2} = x", z: " für alle $x ∈ ℝ$", ok: false, tip: "Setzen Sie eine negative Zahl ein, z. B. $x = -3$.", e: "$sqrt{x^2} = |x|$. Für $x = -3$ ist $sqrt{9} = 3$, nicht $-3$." },
+  { m: "sqrt{x^2} = |x|", z: " für alle $x ∈ ℝ$", ok: true, e: "Die Wurzel ist nie negativ, daher der Betrag." },
+  { m: "sqrt{a+b} = sqrt{a}+sqrt{b}", ok: false, tip: "Testen Sie mit $a = 9$ und $b = 16$.", e: "$sqrt{25} = 5$, aber $sqrt{9}+sqrt{16} = 7$." },
+  { m: "2sqrt{3}+3sqrt{5} = 5sqrt{8}", ok: false, tip: "Lassen sich Wurzeln mit verschiedenen Zahlen unter der Wurzel zusammenfassen?", e: "Nur gleiche Wurzeln lassen sich zusammenfassen. Hier geht es nicht." },
+  { m: "7sqrt{3}-2sqrt{3} = 5sqrt{3}", ok: true, e: "$(7-2)sqrt{3} = 5sqrt{3}$." },
+  { m: "sqrt{50}-sqrt{2} = 4sqrt{2}", ok: true, e: "$sqrt{50} = 5sqrt{2}$, also $5sqrt{2}-sqrt{2} = 4sqrt{2}$." },
+  { m: "sqrt{(-5)^2} = -5", ok: false, tip: "Eine Wurzel ist nie negativ.", e: "$sqrt{(-5)^2} = sqrt{25} = 5$." },
+  { m: "sqrt{a^2+b^2} = a+b", ok: false, tip: "Testen Sie mit $a = 3$ und $b = 4$.", e: "$sqrt{9+16} = 5$, aber $3+4 = 7$." }
+];
+function genA3(o = {}) {
+  const k = pick(o.inputOnly ? ["gleich", "teil", "teil", "betrag"] : ["gleich", "teil", "teil", "tf", "tf", "betrag"]);
+  if (k === "tf") return genTF(TF_A3, o);
+  if (k === "betrag") {
+    let frage, ans, lines, metaVal;
+    if (Math.random() < .6) { const c = rnd(2, 9); frage = "sqrt{(-" + c + ")^2}"; ans = c; metaVal = Math.sqrt(Math.pow(-c, 2)); lines = [`sqrt{(-${c})^2} = sqrt{${c * c}} = ${c}`]; }
+    else { const x = rnd(1, 6), y = x + rnd(2, 7); frage = `sqrt{(${x}-${y})^2}`; ans = y - x; metaVal = Math.sqrt(Math.pow(x - y, 2)); lines = [`sqrt{(${x}-${y})^2} = sqrt{(-${y - x})^2} = sqrt{${(y - x) * (y - x)}} = ${y - x}`]; }
+    return {
+      kind: "input", key: "a3b:" + frage, auftrag: "Berechnen Sie.", frage: M(frage), form: F.num(),
+      check: numCheck(rat(ans), { traps: [{ r: rat(-ans), tip: "Eine Wurzel ist nie negativ." }], generic: "Berechnen Sie zuerst den Ausdruck in der Klammer und quadrieren Sie. Dann ziehen Sie die Wurzel." }),
+      sol: weg(lines.concat(["#Allgemein: " + M("sqrt{x^2} = |x|")])), solVals: [String(ans)], sv: () => ans, meta: { val: metaVal }
+    };
+  }
+  let K, Mm, R1, R2;
+  if (k === "gleich") {
+    const r = rnd(2, 12), s = rnd(2, 12), b = pick([2, 3, 5, 6, 7, 10, 11]), plus = Math.random() < .6 || r <= s;
+    const ca = plus ? r : Math.max(r, s), cb = plus ? s : Math.min(r, s);
+    if (ca === cb && !plus) return genA3(o);
+    K = plus ? ca + cb : ca - cb; Mm = b;
+    const frage = `${ca}sqrt{${b}} ${plus ? "+" : "-"} ${cb}sqrt{${b}}`;
+    return {
+      kind: "input", key: "a3g:" + frage, auftrag: "Fassen Sie zusammen.", frage: M(frage), form: F.km(),
+      check: kmCheck(K, Mm, { traps: [{ f: (k2, m2) => plus && k2 === K && m2 === 2 * b, tip: "Unter der Wurzel darf man nicht addieren. Teste mit 9 und 16. Die Wurzel bleibt gleich, nur die Zahlen davor werden zusammengefasst." }, { f: (k2, m2) => m2 === b && k2 !== K, tip: "Die Wurzel bleibt gleich. Fassen Sie nur die Zahlen vor der Wurzel zusammen." }], generic: "Gleiche Wurzeln fassen Sie zusammen wie gleiche Variablen: " + M("r sqrt{b}+s sqrt{b} = (r+s)sqrt{b}") + "." }),
+      sol: weg([`${frage} = (${ca} ${plus ? "+" : "-"} ${cb})sqrt{${b}} = ${K}sqrt{${b}}`]),
+      solVals: [String(K), String(b)], sv: () => K * Math.sqrt(b), meta: { val: (plus ? ca + cb : ca - cb) * Math.sqrt(b) }
+    };
+  }
+  // teilweise Wurzel ziehen, dann zusammenfassen
+  for (;;) {
+    const m = pick([2, 3, 5, 6, 7]), p = rnd(1, 6), q = rnd(1, 6), c1 = rnd(1, 3), c2 = rnd(1, 3), plus = Math.random() < .6;
+    if (p === 1 && q === 1) continue;
+    const v1 = c1 * p, v2 = c2 * q;
+    if (!plus && v1 <= v2) continue;
+    if (p * p * m > 250 || q * q * m > 250) continue;
+    if (plus === false && v1 === v2) continue;
+    const t1 = `${c1 === 1 ? "" : c1}sqrt{${p * p * m}}`, t2 = `${c2 === 1 ? "" : c2}sqrt{${q * q * m}}`;
+    const frage = `${t1} ${plus ? "+" : "-"} ${t2}`;
+    K = plus ? v1 + v2 : v1 - v2; Mm = m;
+    R1 = c1 * c1 * p * p * m; R2 = c2 * c2 * q * q * m;
+    const l1 = c1 === 1 ? `${p}sqrt{${m}}` : `${c1}·${p}sqrt{${m}}`, l2 = c2 === 1 ? `${q}sqrt{${m}}` : `${c2}·${q}sqrt{${m}}`;
+    const mid = `${v1}sqrt{${m}} ${plus ? "+" : "-"} ${v2}sqrt{${m}}`;
+    const sol = weg(["#Erst bei jeder Wurzel teilweise die Wurzel ziehen, dann gleiche Wurzeln zusammenfassen.", `${t1} ${plus ? "+" : "-"} ${t2} = ${l1} ${plus ? "+" : "-"} ${l2} = ${mid} = ${K}sqrt{${m}}`]);
+    return {
+      kind: "input", key: "a3t:" + frage, auftrag: "Fassen Sie zusammen. Ziehen Sie dazu zuerst teilweise die Wurzel.", frage: M(frage), form: F.km(),
+      check: kmCheck(K, Mm, { traps: [{ f: (k2, m2) => k2 * k2 * m2 === (plus ? R1 + R2 : R1 - R2), tip: "Unter der Wurzel darf man nicht addieren. Teste mit 9 und 16." }], generic: "Ziehen Sie zuerst bei jedem Summanden teilweise die Wurzel. Dann haben beide die gleiche Wurzel." }),
+      sol, solVals: [String(K), String(m)], sv: () => K * Math.sqrt(m), meta: { val: c1 * Math.sqrt(p * p * m) + (plus ? 1 : -1) * c2 * Math.sqrt(q * q * m) }
+    };
+  }
+}
+
+/* ---------- A4 (Bonus) ---------- */
+function genA4(o = {}) {
+  const b = pick([2, 3, 5, 6, 7, 10]);
+  let a = rnd(1, 9); if (Math.random() < .35) a = b * rnd(1, 3);
+  const g = gcd(a, b), K = a / g, D = b / g;
+  const frage = `frac{${a}}{sqrt{${b}}}`;
+  return {
+    kind: "input", key: "a4:" + a + "," + b, auftrag: "Beseitigen Sie die Wurzel im Nenner. Kürzen Sie, wenn möglich. Ist der Nenner danach 1, lassen Sie das Nennerfeld leer.", frage: M(frage), form: F.kmd(),
+    check: a4Check(a, b),
+    sol: weg([`#Mit ${M("sqrt{" + b + "}")} erweitern:`, `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}} = ${D === 1 ? K + "sqrt{" + b + "}" : (K === 1 ? "" : K) + "frac{sqrt{" + b + "}}{" + D + "}"}`]),
+    solVals: [String(K), String(b), String(D)], sv: () => K * Math.sqrt(b) / D, meta: { val: a / Math.sqrt(b) }
+  };
+}
+
+/* ---------- B1 ---------- */
+function matchTask(pairsIn, key, tipText) {
+  // pairsIn: [{l: html, r: html}], rechte Seite wird gemischt
+  const order = shuffle(pairsIn.map((p, i) => i));
+  return { kind: "match", key: key, auftrag: "Ordnen Sie jeder Potenz die passende Wurzelschreibweise zu. Tippen Sie erst links, dann rechts.", left: pairsIn.map(p => p.l), right: order.map(i => pairsIn[i].r), answer: pairsIn.map((p, i) => order.indexOf(i)), generic: tipText, sol: weg(pairsIn.map(p => "#" + p.l + " gehört zu " + p.r)), meta: { skip: true } };
+}
+function genB1(o = {}) {
+  if (!o.inputOnly && Math.random() < .35) {
+    const qs = shuffle([2, 3, 4, 5, 6]).slice(0, 4), ls = shuffle(LETTERS).slice(0, 4);
+    return matchTask(qs.map((q, i) => ({ l: M(ls[i] + "^{frac{1}{" + q + "}}"), r: M(nroot(q, ls[i])) })), "b1m:" + qs.join("") + ls.join(""), "Der Nenner des Exponenten sagt, welche Wurzel gemeint ist.");
+  }
+  let n, r, base, rStr;
+  if (Math.random() < .25) {
+    const c = pick([[2, [1, 2, 3, 5, 8, 9]], [3, [1, 2, 5]], [4, [1, 2]]]); n = c[0]; const d = pick(c[1]); r = d / 10;
+    const num = Math.pow(d, n); base = decStr(num, n); rStr = decStr(d, 1);
+  } else {
+    const c = pick([[2, rnd(2, 15)], [2, rnd(2, 15)], [3, rnd(2, 6)], [3, rnd(2, 6)], [4, rnd(2, 5)], [5, pick([2, 3, 4])]]); n = c[0]; r = c[1]; base = String(Math.pow(r, n)); rStr = String(r);
+  }
+  const Rr = parseNum(rStr).r, Bb = parseNum(base).r;
+  const frage = base + "^{frac{1}{" + n + "}}";
+  return {
+    kind: "input", key: "b1:" + frage, auftrag: "Berechnen Sie ohne Taschenrechner.", frage: M(frage), form: F.num(),
+    check: numCheck(Rr, { traps: [{ r: rmul(Bb, rat(1, n)), tip: "Der Exponent ist kein Faktor. Welche Zahl ergibt hoch " + n + " genau " + base + "?" }, { r: Bb, tip: "Der Exponent " + M("frac{1}{" + n + "}") + " bedeutet die " + (n === 2 ? "Quadratwurzel" : n + "-te Wurzel") + ". Welche Zahl ergibt hoch " + n + " genau " + base + "?" }], generic: "Hier steht " + M("root{" + n + "}{" + base + "}") + ". Welche Zahl ergibt hoch " + n + " genau " + base + "?" }),
+    sol: weg([`${frage} = ${nroot(n, base)} = ${rStr}`, `#Denn ${M(rStr + "^" + n + " = " + base)}.`]),
+    solVals: [rStr], sv: () => parseFloat(rStr.replace(",", ".")), meta: { val: Math.pow(parseFloat(base.replace(",", ".")), 1 / n) }
+  };
+}
+
+/* ---------- B2 ---------- */
+const B2BASES = [4, 8, 9, 16, 25, 27, 32, 64, 81, 125];
+const B2CALC = (() => {
+  const out = [];
+  for (const b of B2BASES) for (let n = 2; n <= 6; n++) { const r = intRoot(b, n); if (r === null || r < 2) continue; for (let m = 1; m <= 5; m++) { if (gcd(m, n) !== 1) continue; const val = Math.pow(r, m); if (val > 1000) continue; if (m >= 2) out.push({ b, n, m, r, neg: false }); out.push({ b, n, m, r, neg: true }); } }
+  return out;
+})();
+function genB2(o = {}) {
+  const kinds = o.inputOnly ? ["calc", "calc", "calc"] : ["calc", "calc", "calc", "calc", "p2w", "w2p", "rec", "negw", "match", "match"];
+  const k = pick(kinds), L = pick(LETTERS);
+  if (k === "calc") {
+    const c = pick(B2CALC), { b, n, m, r, neg } = c, val = Math.pow(r, m);
+    const E = neg ? rat(1, val) : rat(val), frage = b + "^{" + (neg ? "-" : "") + "frac{" + m + "}{" + n + "}}";
+    const traps = [];
+    if (neg) { traps.push({ r: rat(-1, val), tip: "Minus im Exponenten bedeutet Kehrwert, nicht negativ." }); traps.push({ r: rat(-val), tip: "Minus im Exponenten bedeutet Kehrwert, nicht negativ." }); traps.push({ r: rat(val), tip: "Minus im Exponenten bedeutet Kehrwert. Das müssen Sie am Ende noch berücksichtigen." }); }
+    const sw = intRoot(b, m); if (sw !== null && sw >= 2) { const v2 = Math.pow(sw, n); traps.push({ r: neg ? rat(1, v2) : rat(v2), tip: "Der Nenner gehört an die Wurzel." }); }
+    traps.push({ r: rat(b * m, n), tip: "Der Exponent ist kein Faktor. Er sagt, welche Wurzel und welche Potenz." });
+    const w = neg ? [`${frage} = frac{1}{${b}^{frac{${m}}{${n}}}} = frac{1}{(${nroot(n, b)})^${m}} = frac{1}{${r}^${m}} = frac{1}{${val}}`] : [`${frage} = (${nroot(n, b)})^${m} = ${r}^${m} = ${val}`];
+    w.push("#Merke: Erst die Wurzel ziehen, dann potenzieren. Die Zahlen bleiben klein.");
+    return {
+      kind: "input", key: "b2c:" + frage, auftrag: "Berechnen Sie ohne Taschenrechner." + (neg ? " Tragen Sie das Ergebnis als Bruch ein." : ""), frage: M(frage), form: neg ? F.bruch() : F.num(),
+      check: (neg ? fracCheck : numCheck)(E, { traps, generic: "Der Nenner des Exponenten ist der Wurzelexponent, der Zähler die Hochzahl. Ziehen Sie erst die Wurzel." }),
+      sol: weg(w), solVals: neg ? ["1", String(val)] : [String(val)], sv: () => neg ? 1 / val : val, meta: { val: Math.pow(b, (neg ? -1 : 1) * m / n) }
+    };
+  }
+  if (k === "p2w" || k === "negw") {
+    let n, m; do { n = rnd(2, 7); m = rnd(2, 5); } while (gcd(m, n) !== 1 || m === n);
+    const neg = k === "negw";
+    if (neg) m = Math.min(m, 4);
+    const frage = L + "^{" + (neg ? "-" : "") + "frac{" + m + "}{" + n + "}}";
+    return {
+      kind: "input", key: "b2" + k + ":" + frage, auftrag: neg ? "Schreiben Sie die Potenz als Bruch mit einer Wurzel im Nenner." : "Schreiben Sie die Potenz als Wurzel.", frage: M(frage), form: neg ? F.recnroot(L) : F.nroot(L),
+      check: rootConvCheck(n, m, { generic: "Der Nenner des Exponenten wird zum Wurzelexponenten, der Zähler zur Hochzahl." + (neg ? " Das Minus bedeutet Kehrwert." : "") }),
+      sol: weg(neg ? [`${frage} = frac{1}{${L}^{frac{${m}}{${n}}}} = frac{1}{${nroot(n, L + "^" + m)}}`] : [`${frage} = ${nroot(n, L + "^" + m)}`, "#Der Nenner wird zum Wurzelexponenten, der Zähler zur Hochzahl."]),
+      solVals: [String(n), String(m)], sv: x => Math.pow(x, (neg ? -1 : 1) * m / n), meta: { fn: x => neg ? 1 / Math.pow(Math.pow(x, m), 1 / n) : Math.pow(Math.pow(x, m), 1 / n) }
+    };
+  }
+  if (k === "w2p" || k === "rec") {
+    let n, m; do { n = rnd(2, 6); m = k === "rec" ? rnd(1, 3) : rnd(1, 5); } while (gcd(m, n) !== 1);
+    const rec = k === "rec";
+    const inside = m === 1 ? L : L + "^" + m;
+    const frage = rec ? "frac{1}{" + nroot(n, inside) + "}" : nroot(n, inside);
+    const E = rat(rec ? -m : m, n);
+    return {
+      kind: "input", key: "b2" + k + ":" + frage, auftrag: "Schreiben Sie als Potenz mit Bruch im Exponenten.", frage: M(frage), form: F.pow(L),
+      check: expCheck(E, { traps: [{ r: rat(n, rec ? -m : m), tip: "Der Wurzelexponent gehört in den Nenner des Exponenten." }, ...(rec ? [{ r: rat(m, n), tip: "Minus im Exponenten bedeutet Kehrwert. Hier steht die Wurzel im Nenner." }] : [])], generic: "Der Wurzelexponent wird zum Nenner des Exponenten, die Hochzahl unter der Wurzel zum Zähler." + (rec ? " Ein Bruch mit der Wurzel im Nenner bedeutet ein Minus im Exponenten." : "") }),
+      sol: weg([`${frage} = ${rec ? L + "^{-frac{" + m + "}{" + n + "}}" : L + "^{frac{" + m + "}{" + n + "}}"}`]),
+      solVals: [String(rec ? -m : m), String(n)], sv: x => Math.pow(x, (rec ? -m : m) / n), meta: { fn: x => rec ? 1 / Math.pow(Math.pow(x, m), 1 / n) : Math.pow(Math.pow(x, m), 1 / n) }
+    };
+  }
+  // Zuordnen
+  const pool = shuffle([[2, 5], [3, 4], [-1, 3], [5, 2], [3, 2], [4, 3], [-2, 3], [2, 3], [-1, 2], [3, 5]]).slice(0, 4);
+  const ls = shuffle(LETTERS).slice(0, 4);
+  const pairs = pool.map(([p, q], i) => ({
+    l: M(ls[i] + "^{" + (p < 0 ? "-" : "") + "frac{" + Math.abs(p) + "}{" + q + "}}"),
+    r: M(p < 0 ? "frac{1}{" + nroot(q, Math.abs(p) === 1 ? ls[i] : ls[i] + "^" + Math.abs(p)) + "}" : nroot(q, ls[i] + "^" + p))
+  }));
+  return matchTask(pairs, "b2m:" + pool.join(";") + ls.join(""), "Der Nenner gehört an die Wurzel, der Zähler ist die Hochzahl, ein Minus bedeutet Kehrwert.");
+}
+
+/* ---------- B3 ---------- */
+function genB3(o = {}) {
+  const L = pick(LETTERS);
+  const kinds = ["mulW", "mulW", "divW", "potW", "nest", "bruch", "mixed", "mulP"];
+  const k = pick(kinds);
+  const lcmTip = (e1, e2, plus) => { const l = lcm(e1.d, e2.d); return "Erst gleichnamig machen: " + M("frac{" + e1.n * l / e1.d + "}{" + l + "}" + (plus ? "+" : "-") + "frac{" + e2.n * l / e2.d + "}{" + l + "}") + "."; };
+  const mk = (frage, E, traps, generic, wlines, fn, key, why) => ({
+    kind: "input", key: "b3:" + key, auftrag: "Vereinfachen Sie. Schreiben Sie das Ergebnis als Potenz mit Bruch im Exponenten.", frage: M(frage), form: F.pow(L),
+    check: expCheck(E, { traps, generic }), sol: weg(wlines), solVals: [String(E.n), String(E.d)], sv: x => Math.pow(x, E.n / E.d), meta: { fn }, why
+  });
+  if (k === "mulW") {
+    let n1, n2; do { n1 = rnd(2, 6); n2 = rnd(2, 6); } while (n1 === n2);
+    const e1 = rat(1, n1), e2 = rat(1, n2), E = radd(e1, e2), l = lcm(n1, n2);
+    const frage = nroot(n1, L) + "·" + nroot(n2, L);
+    return mk(frage, E, [{ r: rat(1, n1 * n2), tip: "Gleiche Basis multiplizieren: Exponenten addieren." }, { r: rat(2, n1 + n2), tip: lcmTip(e1, e2, true) }], "Schreiben Sie jede Wurzel als Potenz. Bei gleicher Basis werden beim Multiplizieren die Exponenten addiert.",
+      [`${frage} = ${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{frac{${l / n1}}{${l}}+frac{${l / n2}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, 1 / n1) * Math.pow(x, 1 / n2), frage, "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert: $a^m·a^n = a^{m+n}$. Die Brüche werden dafür gleichnamig gemacht.");
+  }
+  if (k === "divW") {
+    let n1, n2; do { n1 = rnd(2, 6); n2 = rnd(2, 6); } while (n1 === n2 || (n1 > n2 && Math.random() < .6));
+    const e1 = rat(1, n1), e2 = rat(1, n2), E = rsub(e1, e2), l = lcm(n1, n2);
+    const frage = nroot(n1, L) + ":" + nroot(n2, L);
+    return mk(frage, E, [{ r: radd(e1, e2), tip: "Gleiche Basis dividieren: Exponenten subtrahieren." }, { r: rat(0, 1), tip: lcmTip(e1, e2, false) }], "Schreiben Sie jede Wurzel als Potenz. Bei gleicher Basis werden beim Dividieren die Exponenten subtrahiert. Erst gleichnamig machen.",
+      [`${frage} = ${L}^{frac{1}{${n1}}}:${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}-frac{1}{${n2}}} = ${L}^{frac{${l / n1}}{${l}}-frac{${l / n2}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, 1 / n1) / Math.pow(x, 1 / n2), frage, "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert: $a^m:a^n = a^{m-n}$.");
+  }
+  if (k === "potW") {
+    const n = rnd(2, 6), m = rnd(2, 5), kk = rnd(2, 6), E = rat(m * kk, n);
+    const frage = "(" + nroot(n, L + "^" + m) + ")^" + kk;
+    return mk(frage, E, [{ r: radd(rat(m, n), rat(kk, 1)), tip: "Potenz einer Potenz: Exponenten multiplizieren, nicht addieren." }, { r: rat(m * kk, n * kk), tip: "Potenz einer Potenz: Exponenten multiplizieren." }], "Schreiben Sie die Wurzel als Potenz und wenden Sie dann " + M("(a^r)^s = a^{r·s}") + " an.",
+      [`${frage} = (${L}^{frac{${m}}{${n}}})^${kk} = ${L}^{frac{${m}}{${n}}·${kk}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, m / n), kk), frage + "|" + n + m + kk, "Eine Potenz wird potenziert, indem man die Hochzahlen multipliziert: $(a^m)^n = a^{m·n}$.");
+  }
+  if (k === "nest") {
+    const n = rnd(2, 4), m = rnd(2, 4), E = rat(1, n * m);
+    const frage = nroot(n, nroot(m, L));
+    return mk(frage, E, [{ r: radd(rat(1, n), rat(1, m)), tip: "Wurzel aus einer Wurzel: Exponenten multiplizieren, nicht addieren." }], "Schreiben Sie beide Wurzeln als Potenz: Potenz einer Potenz, die Exponenten werden multipliziert.",
+      [`${frage} = (${L}^{frac{1}{${m}}})^{frac{1}{${n}}} = ${L}^{frac{1}{${m}}·frac{1}{${n}}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, 1 / m), 1 / n), frage, "Eine Potenz wird potenziert, indem man die Hochzahlen multipliziert. Die Wurzel aus der Wurzel ist die Hochzahl $frac{1}{m}·frac{1}{n}$.");
+  }
+  if (k === "bruch") {
+    let n1, n2; do { n1 = rnd(2, 6); n2 = rnd(2, 6); } while (n1 === 2 && n2 === 2);
+    const E = rsub(rat(1, 1), radd(rat(1, n1), rat(1, n2))), l = lcm(n1, n2);
+    const frage = "frac{" + L + "}{" + nroot(n1, L) + "·" + nroot(n2, L) + "}";
+    return mk(frage, E, [{ r: radd(rat(1, n1), rat(1, n2)), tip: "Im Zähler steht $" + L + " = " + L + "^1$. Der Exponent 1 muss mit einfließen." }, { r: rsub(radd(rat(1, n1), rat(1, n2)), rat(1, 1)), tip: "Zähler minus Nenner: Rechnen Sie 1 − (Summe der Exponenten im Nenner)." }], "Schreiben Sie alles als Potenz. Im Zähler steht $" + L + "^1$. Im Nenner addieren Sie die Exponenten, dann subtrahieren.",
+      [`${frage} = frac{${L}^1}{${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}}} = ${L}^{1-(frac{1}{${n1}}+frac{1}{${n2}})} = ${L}^{${rs(E)}}`], x => x / (Math.pow(x, 1 / n1) * Math.pow(x, 1 / n2)), frage, "Der Zähler ist $a = a^1$. Beim Dividieren werden die Hochzahlen subtrahiert: Hochzahl des Zählers minus Hochzahl des Nenners.");
+  }
+  if (k === "mixed") {
+    let n, m, kk; do { n = rnd(3, 6); m = rnd(2, 5); kk = rnd(2, 4); } while (rsub(rat(m, n), rat(1, kk)).n <= 0 || rat(m, n).d === 1);
+    const e1 = rat(m, n), e2 = rat(1, kk), E = rsub(e1, e2);
+    const frage = nroot(n, L + "^" + m) + ":" + nroot(kk, L);
+    return mk(frage, E, [{ r: radd(e1, e2), tip: "Gleiche Basis dividieren: Exponenten subtrahieren." }, { r: rat(m - 1, n - kk === 0 ? 1 : n - kk), tip: lcmTip(e1, e2, false) }], "Schreiben Sie beide Wurzeln als Potenz und subtrahieren Sie die Exponenten. Erst gleichnamig machen.",
+      [`${frage} = ${L}^{frac{${m}}{${n}}}:${L}^{frac{1}{${kk}}} = ${L}^{frac{${m}}{${n}}-frac{1}{${kk}}} = ${L}^{${rs(E)}}`], x => Math.pow(Math.pow(x, m), 1 / n) / Math.pow(x, 1 / kk), frage, "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert. Dafür müssen die Brüche gleichnamig sein.");
+  }
+  // Potenzen mit Bruch-Exponenten multiplizieren
+  let p1, q1, p2, q2; do { q1 = rnd(2, 6); q2 = rnd(2, 6); p1 = rnd(1, 5); p2 = rnd(1, 5); } while (rat(p1, q1).d === 1 || rat(p2, q2).d === 1 || (p1 === p2 && q1 === q2));
+  const e1 = rat(p1, q1), e2 = rat(p2, q2), E = radd(e1, e2);
+  const frage = `${L}^{frac{${p1}}{${q1}}}·${L}^{frac{${p2}}{${q2}}}`;
+  const l = lcm(e1.d, e2.d);
+  return mk(frage, E, [{ r: rmul(e1, e2), tip: "Gleiche Basis multiplizieren: Exponenten addieren." }, { r: rat(p1 + p2, q1 + q2), tip: lcmTip(e1, e2, true) }], "Bei gleicher Basis werden beim Multiplizieren die Exponenten addiert. Erst gleichnamig machen.",
+    [`${frage} = ${L}^{frac{${p1}}{${q1}}+frac{${p2}}{${q2}}} = ${L}^{frac{${e1.n * l / e1.d}}{${l}}+frac{${e2.n * l / e2.d}}{${l}}} = ${L}^{${rs(E)}}`], x => Math.pow(x, p1 / q1) * Math.pow(x, p2 / q2), frage, "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert. Die Brüche werden dafür gleichnamig gemacht.");
+}
+
+/* ---------- Fehlersuche, Korrektur, Begründung ---------- */
+// Eine Rechnung ist als Kette "A = B = C" in Kurzschreibweise gegeben. l und r sind der Wert der ersten und der letzten Seite
+// (Zahl oder Funktion von x), damit sich automatisch prüfen lässt, ob die Rechnung stimmt.
+const ST_OK = "Die Rechnung ist richtig.";
+function chainHTML(c) {
+  const parts = c.split(" = ");
+  if (parts.length <= 2) return '<div class="wz">' + M(parts.join(" = ")) + "</div>";
+  return parts.map((p, k) => '<div class="wz">' + M(k ? "= " + p : p) + "</div>").join("");
+}
+const whyP = w => '<p class="wt why"><b>Begründung:</b> ' + w + "</p>";
+const evf = (f, x) => typeof f === "function" ? f(x) : f;
+const isEq = s => [1.7, 2.3].every(x => Math.abs(evf(s.l, x) - evf(s.r, x)) < 1e-9 * (1 + Math.abs(evf(s.l, x))));
+const sq = n => n * n;
+
+const ERR = {
+  a1: {
+    wz: { d: "Unter der Wurzel wurde richtig multipliziert, aber danach die Wurzel nicht gezogen.", why: "Das Ergebnis unter der Wurzel ist noch nicht das Ergebnis der Rechnung. Aus der Zahl unter der Wurzel muss noch die Wurzel gezogen werden.", tip: "Prüfen Sie den letzten Schritt: Aus der Zahl unter der Wurzel muss noch die Wurzel gezogen werden." },
+    add: { d: "Unter der Wurzel wurde addiert statt multipliziert.", why: "Die Regel heißt $sqrt{a}·sqrt{b} = sqrt{a·b}$. Zwischen den Wurzeln steht ein Malpunkt, also wird unter der gemeinsamen Wurzel multipliziert, nicht addiert.", tip: "Zwischen den Wurzeln steht ein Malpunkt. Unter der gemeinsamen Wurzel wird dann multipliziert." },
+    ex: { d: "Die Regel wurde angewendet, obwohl die Wurzelexponenten verschieden sind.", why: "Die Multiplikationsregel gilt nur bei gleichem Wurzelexponenten. Eine Quadratwurzel und eine dritte Wurzel lassen sich nicht unter einer Wurzel zusammenfassen.", tip: "" },
+    sub: { d: "Unter der Wurzel wurde subtrahiert statt dividiert.", why: "Die Regel heißt $sqrt{a}:sqrt{b} = sqrt{a:b}$. Zwischen den Wurzeln steht ein Geteiltzeichen, also wird unter der Wurzel dividiert.", tip: "Zwischen den Wurzeln steht ein Geteiltzeichen. Unter der gemeinsamen Wurzel wird dann dividiert." },
+    split: { d: "Eine Wurzel aus einem Produkt wurde in eine Summe von Wurzeln zerlegt.", why: "Aus einem Produkt unter der Wurzel wird ein Produkt von Wurzeln: $sqrt{a·b} = sqrt{a}·sqrt{b}$. Eine Summe von Wurzeln ist etwas anderes.", tip: "" }
+  },
+  a2: {
+    k2: { d: "Aus der Quadratzahl wurde nicht die Wurzel gezogen, die Quadratzahl selbst steht vor der Wurzel.", why: "Vor die Wurzel kommt die Wurzel aus der Quadratzahl: $sqrt{k²} = k$. Die Quadratzahl selbst, also $k²$, bleibt nicht stehen.", tip: "Vor die Wurzel kommt die Wurzel aus der Quadratzahl, nicht die Quadratzahl selbst." },
+    part: { d: "Die Wurzel wurde nicht vollständig vereinfacht.", why: "Unter der Wurzel steckt noch eine Quadratzahl als Faktor. Man sucht die größte Quadratzahl, die ein Teiler ist, und zieht sie ganz heraus. Erst dann ist die Wurzel vereinfacht.", tip: "Unter der Wurzel steckt noch eine Quadratzahl als Faktor. Ziehen Sie weiter." },
+    ins: { d: "Beim Hineinziehen wurde der Faktor nicht quadriert.", why: "Ein Faktor vor der Wurzel kommt quadriert unter die Wurzel: $k·sqrt{m} = sqrt{k²·m}$. Denn $k = sqrt{k²}$.", tip: "Der Faktor kommt quadriert unter die Wurzel, denn $k = sqrt{k²}$." },
+    sw: { d: "Die Wurzel wurde aus einer Summe summandenweise gezogen.", why: "Aus einer Summe darf man nicht summandenweise die Wurzel ziehen. $sqrt{a+b}$ ist nicht $sqrt{a}+sqrt{b}$. Zuerst muss man die Summe unter der Wurzel ausrechnen.", tip: "Erst die Summe unter der Wurzel ausrechnen, dann die Wurzel ziehen." }
+  },
+  a3: {
+    rsum: { d: "Die Zahlen unter den Wurzeln wurden addiert.", why: "Wurzeln mit verschiedenen Zahlen lassen sich nicht zu einer Wurzel addieren. $sqrt{a}+sqrt{b}$ ist nicht $sqrt{a+b}$. Man darf nur gleiche Wurzeln zusammenfassen, indem man die Faktoren davor addiert.", tip: "Ziehen Sie zuerst jede Wurzel einzeln und addieren Sie dann." },
+    psum: { d: "Die Regel für Produkte wurde auf eine Summe angewendet.", why: "Die Regel $sqrt{a}·sqrt{b} = sqrt{a·b}$ gilt für ein Produkt. Für eine Summe $sqrt{a}+sqrt{b}$ gibt es keine solche Regel.", tip: "" },
+    radd: { d: "Die Faktoren und die Zahlen unter der Wurzel wurden addiert.", why: "Nur die Faktoren vor der Wurzel werden addiert. Die Zahl unter der Wurzel bleibt gleich, so wie bei $3x+2x = 5x$.", tip: "Die Zahl unter der Wurzel bleibt gleich. Nur die Faktoren vor der Wurzel werden addiert." },
+    vers: { d: "Verschiedene Wurzeln wurden zusammengefasst.", why: "Man kann nur gleiche Wurzeln zusammenfassen, so wie bei $3x+2y$, das sich auch nicht zusammenfassen lässt. Hier stehen verschiedene Zahlen unter den Wurzeln.", tip: "" },
+    nort: { d: "Die Wurzel ist im Ergebnis weggefallen.", why: "Die Wurzel bleibt erhalten: $a·sqrt{m}+b·sqrt{m} = (a+b)·sqrt{m}$. Nur der Faktor davor ändert sich.", tip: "Die Wurzel bleibt erhalten. Nur der Faktor davor ändert sich." }
+  },
+  a4: {
+    noz: { d: "Der Bruch wurde nur im Zähler mit der Wurzel erweitert.", why: "Erweitern bedeutet, Zähler und Nenner mit derselben Zahl zu multiplizieren. Wird nur der Zähler multipliziert, ändert sich der Wert des Bruchs.", tip: "Beim Erweitern müssen Zähler und Nenner mit derselben Zahl multipliziert werden." },
+    gestr: { d: "Die Wurzel im Nenner wurde einfach zur Zahl gemacht.", why: "Man kann die Wurzel nicht einfach weglassen. Sie wird durch Erweitern beseitigt, denn $sqrt{b}·sqrt{b} = b$.", tip: "Die Wurzel verschwindet erst durch Erweitern mit der Wurzel, denn $sqrt{b}·sqrt{b} = b$." },
+    ungl: { d: "Zähler und Nenner wurden mit verschiedenen Zahlen erweitert.", why: "Beim Erweitern muss man Zähler und Nenner mit derselben Zahl multiplizieren. Sonst ist der neue Bruch nicht mehr gleich dem alten.", tip: "Zähler und Nenner müssen mit derselben Zahl erweitert werden." }
+  },
+  b1: {
+    mal: { d: "Die Basis wurde mit dem Bruch in der Hochzahl multipliziert.", why: "Eine Hochzahl bedeutet Potenzieren, nicht Multiplizieren. $a^{frac{1}{n}}$ ist die $n$-te Wurzel aus $a$.", tip: "Eine Hochzahl wird nicht mit der Basis multipliziert. Der Nenner der Hochzahl ist der Wurzelexponent." },
+    wex: { d: "Es wurde die falsche Wurzel gezogen. Der Nenner der Hochzahl gibt den Wurzelexponenten an.", why: "Der Nenner der Hochzahl ist der Wurzelexponent. Bei $frac{1}{4}$ ist es die vierte Wurzel, nicht die Quadratwurzel.", tip: "Der Nenner der Hochzahl ist der Wurzelexponent." },
+    inv: { d: "Die Basis wurde mit dem Nenner der Hochzahl potenziert.", why: "Die Hochzahl $frac{1}{n}$ bedeutet nicht „hoch $n$“. Der Nenner wird zum Wurzelexponenten.", tip: "Der Nenner der Hochzahl ist der Wurzelexponent, keine Hochzahl." }
+  },
+  b2: {
+    swap: { d: "Wurzelexponent und Hochzahl wurden vertauscht.", why: "Bei $a^{frac{m}{n}}$ ist $n$ der Wurzelexponent und $m$ die Hochzahl: $a^{frac{m}{n}} = (root{n}{a})^m$. Der Nenner gehört an die Wurzel.", tip: "Der Nenner des Exponenten gehört an die Wurzel, der Zähler ist die Hochzahl." },
+    neg: { d: "Das Minus im Exponenten wurde als negatives Vorzeichen des Ergebnisses gedeutet.", why: "Ein Minus im Exponenten bedeutet den Kehrwert, nicht ein negatives Ergebnis: $a^{-x} = frac{1}{a^x}$. Eine Potenz mit positiver Basis ist immer positiv.", tip: "Ein Minus im Exponenten bedeutet den Kehrwert, nicht ein negatives Ergebnis." },
+    nokehr: { d: "Das Minus im Exponenten wurde ignoriert.", why: "Das Minus im Exponenten bedeutet den Kehrwert. Man rechnet erst mit der positiven Hochzahl und bildet dann den Kehrwert.", tip: "Ein Minus im Exponenten bedeutet den Kehrwert." },
+    mult: { d: "Die Basis wurde mit dem Exponenten multipliziert.", why: "Eine Hochzahl bedeutet Wurzelziehen und Potenzieren, nicht Multiplizieren.", tip: "Eine Hochzahl wird nicht mit der Basis multipliziert. Ziehen Sie die Wurzel und potenzieren Sie dann." }
+  },
+  b3: {
+    mulexp: { d: "Beim Multiplizieren der Potenzen wurden die Exponenten multipliziert statt addiert.", why: "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert: $a^m·a^n = a^{m+n}$.", tip: "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert." },
+    addbr: { d: "Beim Addieren der Exponenten wurden Zähler und Nenner einzeln addiert.", why: "Brüche addiert man, indem man sie gleichnamig macht, zum Beispiel $frac{1}{2}+frac{1}{3} = frac{3}{6}+frac{2}{6} = frac{5}{6}$. Zähler und Nenner dürfen nicht einzeln addiert werden.", tip: "Brüche werden erst gleichnamig gemacht und dann addiert." },
+    potadd: { d: "Beim Potenzieren einer Potenz wurden die Exponenten addiert statt multipliziert.", why: "Eine Potenz wird potenziert, indem man die Hochzahlen multipliziert: $(a^m)^n = a^{m·n}$.", tip: "Beim Potenzieren einer Potenz werden die Hochzahlen multipliziert." },
+    divexp: { d: "Beim Dividieren der Potenzen wurden die Exponenten dividiert statt subtrahiert.", why: "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert: $a^m:a^n = a^{m-n}$.", tip: "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert." }
+  }
+};
+
+const nrt = (n, x) => nroot(n, x);
+const SQP = [[9, 16], [36, 64], [25, 144], [64, 225]];
+const FM = {
+  a1: {
+    ok: [
+      () => { const a = rnd(2, 9); let b = rnd(2, 9); if (b === a) b = a + 1; return { c: `sqrt{${a}}·sqrt{${b}} = sqrt{${a}·${b}}`, l: Math.sqrt(a) * Math.sqrt(b), r: Math.sqrt(a * b), why: "Bei gleichem Wurzelexponenten darf man unter der Wurzel multiplizieren: $sqrt{a}·sqrt{b} = sqrt{a·b}$." }; },
+      () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c; return { c: `sqrt{${a}}·sqrt{${B}} = sqrt{${a}·${B}} = ${a * c}`, l: Math.sqrt(a) * Math.sqrt(B), r: a * c, why: "Erst unter der Wurzel multiplizieren, dann die Wurzel ziehen. $" + a + "·" + B + " = " + sq(a * c) + "$ und $sqrt{" + sq(a * c) + "} = " + a * c + "$." }; },
+      () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c; return { c: `sqrt{${B}}:sqrt{${a}} = sqrt{${B}:${a}} = ${c}`, l: Math.sqrt(B) / Math.sqrt(a), r: c, why: "Bei der Division wird unter der Wurzel dividiert: $sqrt{a}:sqrt{b} = sqrt{a:b}$. Hier ist $" + B + ":" + a + " = " + c * c + "$." }; },
+      () => { const a = rnd(2, 6), b = rnd(2, 6); return { c: `root{3}{${a}}·root{3}{${b}} = root{3}{${a}·${b}}`, l: Math.cbrt(a) * Math.cbrt(b), r: Math.cbrt(a * b), why: "Die Regel gilt für jeden gleichen Wurzelexponenten, auch für dritte Wurzeln." }; }
+    ],
+    bad: {
+      wz: () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c, P = a * B, v = a * c; return { c: `sqrt{${a}}·sqrt{${B}} = sqrt{${P}} = ${P}`, l: Math.sqrt(a) * Math.sqrt(B), r: P, right: `sqrt{${a}}·sqrt{${B}} = sqrt{${P}} = ${v}`, ans: { k: "num", R: rat(v), wr: rat(P) } }; },
+      add: () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c, v = a * c; return { c: `sqrt{${a}}·sqrt{${B}} = sqrt{${a}+${B}}`, l: Math.sqrt(a) * Math.sqrt(B), r: Math.sqrt(a + B), right: `sqrt{${a}}·sqrt{${B}} = sqrt{${a}·${B}} = ${v}`, ans: { k: "num", R: rat(v) } }; },
+      ex: () => { const a = rnd(2, 6), b = rnd(2, 6); return { c: `sqrt{${a}}·root{3}{${b}} = sqrt{${a}·${b}}`, l: Math.sqrt(a) * Math.cbrt(b), r: Math.sqrt(a * b), rightT: "Die Wurzelexponenten sind verschieden. Die beiden Wurzeln lassen sich so nicht unter einer Wurzel zusammenfassen." }; },
+      sub: () => { const a = pick([2, 3, 5, 6, 7]), c = rnd(2, 6), B = a * c * c; return { c: `sqrt{${B}}:sqrt{${a}} = sqrt{${B}-${a}}`, l: Math.sqrt(B) / Math.sqrt(a), r: Math.sqrt(B - a), right: `sqrt{${B}}:sqrt{${a}} = sqrt{${B}:${a}} = ${c}`, ans: { k: "num", R: rat(c) } }; },
+      split: () => { const a = rnd(2, 7); let b = rnd(2, 7); if (b === a) b = a + 1; return { c: `sqrt{${a}·${b}} = sqrt{${a}}+sqrt{${b}}`, l: Math.sqrt(a * b), r: Math.sqrt(a) + Math.sqrt(b), right: `sqrt{${a}·${b}} = sqrt{${a}}·sqrt{${b}}` }; }
+    }
+  },
+  a2: {
+    ok: [
+      () => { const k = rnd(2, 7), m = pick(SQFREE); return { c: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k}sqrt{${m}}`, l: k * Math.sqrt(m), r: k * Math.sqrt(m), why: "$" + k * k + "$ ist eine Quadratzahl und steckt als Faktor in $" + k * k * m + "$. Aus ihr wird die Wurzel gezogen: $sqrt{" + k * k + "} = " + k + "$." }; },
+      () => { const k = rnd(2, 6), m = pick(SQFREE); return { c: `${k}sqrt{${m}} = sqrt{${k * k}·${m}} = sqrt{${k * k * m}}`, l: k * Math.sqrt(m), r: Math.sqrt(k * k * m), why: "Der Faktor kommt quadriert unter die Wurzel: $" + k + " = sqrt{" + k * k + "}$, also $" + k + "·sqrt{" + m + "} = sqrt{" + k * k + "·" + m + "}$." }; }
+    ],
+    bad: {
+      k2: () => { const k = rnd(3, 7), m = pick(SQFREE); return { c: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k * k}sqrt{${m}}`, l: Math.sqrt(k * k * m), r: k * k * Math.sqrt(m), right: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k}sqrt{${m}}`, ans: { k: "km", K: k, M: m } }; },
+      part: () => { const p = rnd(2, 3), q = rnd(2, 3), m = pick([2, 3, 5]); return { c: `sqrt{${sq(p * q) * m}} = sqrt{${p * p}·${q * q * m}} = ${p}sqrt{${q * q * m}}`, l: Math.sqrt(sq(p * q) * m), r: p * Math.sqrt(q * q * m), inc: true, right: `sqrt{${sq(p * q) * m}} = ${p}sqrt{${q * q * m}} = ${p}·${q}sqrt{${m}} = ${p * q}sqrt{${m}}`, ans: { k: "km", K: p * q, M: m } }; },
+      ins: () => { const k = rnd(2, 6), m = pick([2, 3, 5, 6, 7]); return { c: `${k}sqrt{${m}} = sqrt{${k * m}}`, l: k * Math.sqrt(m), r: Math.sqrt(k * m), right: `${k}sqrt{${m}} = sqrt{${k * k}·${m}} = sqrt{${k * k * m}}`, ans: { k: "rad1", v: k * k * m } }; },
+      sw: () => { const [s1, s2] = pick(SQP), a = Math.sqrt(s1), b = Math.sqrt(s2), S = Math.sqrt(s1 + s2); return { c: `sqrt{${s1}+${s2}} = sqrt{${s1}}+sqrt{${s2}} = ${a}+${b} = ${a + b}`, l: S, r: a + b, right: `sqrt{${s1}+${s2}} = sqrt{${s1 + s2}} = ${S}`, ans: { k: "num", R: rat(S), wr: rat(a + b) } }; }
+    }
+  },
+  a3: {
+    ok: [
+      () => { const m = pick([2, 3, 5, 6, 7]), a = rnd(2, 9), b = rnd(2, 9); return { c: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}sqrt{${m}}`, l: (a + b) * Math.sqrt(m), r: (a + b) * Math.sqrt(m), why: "Gleiche Wurzeln werden zusammengefasst wie gleiche Variablen: Die Faktoren davor werden addiert, die Wurzel bleibt." }; },
+      () => { const m = pick([2, 3, 5, 6, 7]), a = rnd(4, 9), b = rnd(2, a - 1); return { c: `${a}sqrt{${m}}-${b}sqrt{${m}} = ${a - b}sqrt{${m}}`, l: (a - b) * Math.sqrt(m), r: (a - b) * Math.sqrt(m), why: "Auch beim Subtrahieren bleibt die Wurzel stehen. Nur die Faktoren davor werden subtrahiert." }; },
+      () => { const m = pick([2, 3, 5, 6, 7]), p = rnd(2, 4), q = rnd(2, 5); return { c: `sqrt{${p * p * m}}+${q}sqrt{${m}} = ${p}sqrt{${m}}+${q}sqrt{${m}} = ${p + q}sqrt{${m}}`, l: (p + q) * Math.sqrt(m), r: (p + q) * Math.sqrt(m), why: "Zuerst wird bei $sqrt{" + p * p * m + "}$ teilweise die Wurzel gezogen. Dann sind beide Wurzeln gleich und lassen sich zusammenfassen." }; }
+    ],
+    bad: {
+      rsum: () => { const [s1, s2] = pick([[4, 9], [9, 16], [4, 25], [16, 25]]); const a = Math.sqrt(s1), b = Math.sqrt(s2); return { c: `sqrt{${s1}}+sqrt{${s2}} = sqrt{${s1}+${s2}} = sqrt{${s1 + s2}}`, l: a + b, r: Math.sqrt(s1 + s2), right: `sqrt{${s1}}+sqrt{${s2}} = ${a}+${b} = ${a + b}`, ans: { k: "num", R: rat(a + b) } }; },
+      psum: () => { const a = pick([2, 3, 5]), b = pick([4, 9]); return { c: `sqrt{${a}}+sqrt{${b}} = sqrt{${a * b}}`, l: Math.sqrt(a) + Math.sqrt(b), r: Math.sqrt(a * b), rightT: "Die Summe lässt sich nicht zu einer Wurzel zusammenfassen. Man kann nur $sqrt{" + b + "} = " + Math.sqrt(b) + "$ ziehen: $sqrt{" + a + "}+" + Math.sqrt(b) + "$. Das Produkt $sqrt{" + a + "}·sqrt{" + b + "}$ wäre dagegen $sqrt{" + a * b + "}$." }; },
+      radd: () => { const m = pick([2, 3, 5, 6, 7]), a = rnd(2, 9), b = rnd(2, 9); return { c: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}sqrt{${m + m}}`, l: (a + b) * Math.sqrt(m), r: (a + b) * Math.sqrt(2 * m), right: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}sqrt{${m}}`, ans: { k: "km", K: a + b, M: m } }; },
+      vers: () => { const p = pick([2, 3, 5]), q = pick([6, 7, 10]), a = rnd(2, 9), b = rnd(2, 9); return { c: `${a}sqrt{${p}}+${b}sqrt{${q}} = ${a + b}sqrt{${p + q}}`, l: a * Math.sqrt(p) + b * Math.sqrt(q), r: (a + b) * Math.sqrt(p + q), rightT: "Die Zahlen unter den Wurzeln sind verschieden. Die Summe lässt sich nicht zusammenfassen und bleibt so stehen." }; },
+      nort: () => { const m = pick([2, 3, 5, 6, 7]), a = rnd(2, 9), b = rnd(2, 9); return { c: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}`, l: (a + b) * Math.sqrt(m), r: a + b, right: `${a}sqrt{${m}}+${b}sqrt{${m}} = ${a + b}sqrt{${m}}`, ans: { k: "km", K: a + b, M: m } }; }
+    }
+  },
+  a4: {
+    ok: [
+      () => { const b = pick([2, 3, 5, 6, 7]), a = rnd(1, 9); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, l: a / Math.sqrt(b), r: a * Math.sqrt(b) / b, why: "Der Bruch wird mit $sqrt{" + b + "}$ erweitert. Im Nenner steht dann $sqrt{" + b + "}·sqrt{" + b + "} = " + b + "$, also keine Wurzel mehr." }; },
+      () => { const b = pick([2, 3, 5, 7]), a = rnd(1, 9); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, l: a / Math.sqrt(b), r: a * Math.sqrt(b) / b, why: "Erweitern mit $sqrt{" + b + "}$ macht den Nenner zur ganzen Zahl: $sqrt{" + b + "}·sqrt{" + b + "} = " + b + "$." }; }
+    ],
+    bad: {
+      noz: () => { const b = pick([2, 3, 5, 6, 7]), a = rnd(1, 9), g = gcd(a, b); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}}`, l: a / Math.sqrt(b), r: a, right: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, ans: { k: "a4", a, b } }; },
+      gestr: () => { const b = pick([2, 3, 5, 6, 7]), a = rnd(1, 9); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}}{${b}}`, l: a / Math.sqrt(b), r: a / b, right: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, ans: { k: "a4", a, b } }; },
+      ungl: () => { const b = pick([2, 3, 5, 6, 7]), a = rnd(1, 9); return { c: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{${b}·sqrt{${b}}}`, l: a / Math.sqrt(b), r: a / b, right: `frac{${a}}{sqrt{${b}}} = frac{${a}·sqrt{${b}}}{sqrt{${b}}·sqrt{${b}}} = frac{${a}sqrt{${b}}}{${b}}`, ans: { k: "a4", a, b } }; }
+    }
+  },
+  b1: {
+    ok: [
+      () => { const n = pick([2, 3, 4]), c = n === 2 ? rnd(2, 12) : n === 3 ? rnd(2, 6) : rnd(2, 4), b = Math.pow(c, n); return { c: `${b}^{frac{1}{${n}}} = ${nrt(n, b)} = ${c}`, l: c, r: c, why: "Die Hochzahl $frac{1}{" + n + "}$ bedeutet die " + n + "-te Wurzel. Die " + n + "-te Wurzel aus " + b + " ist " + c + ", denn $" + c + "^" + n + " = " + b + "$." }; },
+      () => { const n = pick([2, 3, 4, 5]), L = pick(LETTERS); return { c: `${L}^{frac{1}{${n}}} = ${nrt(n, L)}`, l: x => Math.pow(x, 1 / n), r: x => Math.pow(x, 1 / n), why: "Ein Stammbruch $frac{1}{n}$ im Exponenten ist die $n$-te Wurzel: $a^{frac{1}{n}} = root{n}{a}$." }; }
+    ],
+    bad: {
+      mal: () => { const n = pick([2, 3, 4]), c = n === 2 ? rnd(3, 12) : n === 3 ? rnd(2, 5) : rnd(2, 3), b = Math.pow(c, n); return { c: `${b}^{frac{1}{${n}}} = ${b}·frac{1}{${n}} = frac{${b}}{${n}}`, l: c, r: b / n, right: `${b}^{frac{1}{${n}}} = ${nrt(n, b)} = ${c}`, ans: { k: "num", R: rat(c), wr: rat(b, n) } }; },
+      wex: () => { const t = pick([{ b: 16, n: 4, c: 2, w: 4 }, { b: 81, n: 4, c: 3, w: 9 }, { b: 625, n: 4, c: 5, w: 25 }, { b: 64, n: 3, c: 4, w: 8 }]); return { c: `${t.b}^{frac{1}{${t.n}}} = sqrt{${t.b}} = ${t.w}`, l: t.c, r: t.w, right: `${t.b}^{frac{1}{${t.n}}} = ${nrt(t.n, t.b)} = ${t.c}`, ans: { k: "num", R: rat(t.c), wr: rat(t.w) } }; },
+      inv: () => { const n = pick([2, 3]), c = pick([2, 3]), b = Math.pow(c, n); return { c: `${b}^{frac{1}{${n}}} = ${b}^${n} = ${Math.pow(b, n)}`, l: c, r: Math.pow(b, n), right: `${b}^{frac{1}{${n}}} = ${nrt(n, b)} = ${c}`, ans: { k: "num", R: rat(c), wr: rat(Math.pow(b, n)) } }; }
+    }
+  },
+  b2: {
+    ok: [
+      () => { const t = pick([[8, 3, 2], [27, 3, 3], [16, 2, 4], [25, 2, 5], [9, 2, 3]]), m = pick([2, 3]); const [b, n, c] = t; return { c: `${b}^{frac{${m}}{${n}}} = (${nrt(n, b)})^${m} = ${c}^${m} = ${Math.pow(c, m)}`, l: Math.pow(c, m), r: Math.pow(c, m), why: "Der Nenner $" + n + "$ ist der Wurzelexponent, der Zähler $" + m + "$ die Hochzahl: erst die Wurzel ziehen, dann potenzieren." }; },
+      () => { const t = pick([[8, 3, 2], [27, 3, 3], [16, 2, 4], [25, 2, 5], [9, 2, 3]]); const [b, n, c] = t; return { c: `${b}^{-frac{1}{${n}}} = frac{1}{${b}^{frac{1}{${n}}}} = frac{1}{${c}}`, l: 1 / c, r: 1 / c, why: "Ein Minus im Exponenten bedeutet den Kehrwert. Danach rechnet man mit der positiven Hochzahl weiter." }; }
+    ],
+    bad: {
+      swap: () => { const t = pick([[27, 3, 3, 2], [8, 3, 2, 2], [16, 2, 4, 3], [25, 2, 5, 3]]); const [b, n, c, m] = t; return { c: `${b}^{frac{${m}}{${n}}} = (${nrt(m, b)})^${n}`, l: Math.pow(c, m), r: Math.pow(b, n / m), right: `${b}^{frac{${m}}{${n}}} = (${nrt(n, b)})^${m} = ${c}^${m} = ${Math.pow(c, m)}`, ans: { k: "num", R: rat(Math.pow(c, m)) } }; },
+      neg: () => { const t = pick([[8, 3, 2], [27, 3, 3], [16, 2, 4], [25, 2, 5]]), m = pick([1, 2]); const [b, n, c] = t, v = Math.pow(c, m); return { c: `${b}^{-frac{${m}}{${n}}} = -${v}`, l: 1 / v, r: -v, right: `${b}^{-frac{${m}}{${n}}} = frac{1}{(${nrt(n, b)})^${m}} = frac{1}{${v}}`, ans: { k: "frac", R: rat(1, v), wr: rat(-v) } }; },
+      nokehr: () => { const t = pick([[8, 3, 2], [27, 3, 3], [16, 2, 4], [25, 2, 5]]), m = pick([1, 2]); const [b, n, c] = t, v = Math.pow(c, m); return { c: `${b}^{-frac{${m}}{${n}}} = ${v}`, l: 1 / v, r: v, right: `${b}^{-frac{${m}}{${n}}} = frac{1}{(${nrt(n, b)})^${m}} = frac{1}{${v}}`, ans: { k: "frac", R: rat(1, v), wr: rat(v) } }; },
+      mult: () => { const t = pick([[27, 3, 3, 2]]); const [b, n, c, m] = t; return { c: `${b}^{frac{${m}}{${n}}} = ${b}·frac{${m}}{${n}} = ${b * m / n}`, l: Math.pow(c, m), r: b * m / n, right: `${b}^{frac{${m}}{${n}}} = (${nrt(n, b)})^${m} = ${c}^${m} = ${Math.pow(c, m)}`, ans: { k: "num", R: rat(Math.pow(c, m)), wr: rat(b * m / n) } }; }
+    }
+  },
+  b3: {
+    ok: [
+      () => { const L = pick(LETTERS), [n1, n2] = pick(NP), e = radd(rat(1, n1), rat(1, n2)); return { c: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{${rs(e)}}`, l: x => Math.pow(x, 1 / n1 + 1 / n2), r: x => Math.pow(x, rval(e)), why: "Beim Multiplizieren gleicher Basen werden die Hochzahlen addiert. Die Brüche müssen dafür gleichnamig gemacht werden." }; },
+      () => { const L = pick(LETTERS), [n1, n2] = pick(NP), a = Math.min(n1, n2), b = Math.max(n1, n2), e = rsub(rat(1, a), rat(1, b)); return { c: `${L}^{frac{1}{${a}}}:${L}^{frac{1}{${b}}} = ${L}^{frac{1}{${a}}-frac{1}{${b}}} = ${L}^{${rs(e)}}`, l: x => Math.pow(x, 1 / a - 1 / b), r: x => Math.pow(x, rval(e)), why: "Beim Dividieren gleicher Basen werden die Hochzahlen subtrahiert, also wieder gleichnamig machen und dann subtrahieren." }; },
+      () => { const L = pick(LETTERS), [n1, n2] = pick(NP), e = rat(1, n1 * n2); return { c: `(${L}^{frac{1}{${n1}}})^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}·frac{1}{${n2}}} = ${L}^{${rs(e)}}`, l: x => Math.pow(Math.pow(x, 1 / n1), 1 / n2), r: x => Math.pow(x, rval(e)), why: "Eine Potenz wird potenziert, indem man die Hochzahlen multipliziert." }; }
+    ],
+    bad: {
+      mulexp: () => { const L = pick(LETTERS), [n1, n2] = pick(NP), E = radd(rat(1, n1), rat(1, n2)); return { L, c: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}·frac{1}{${n2}}} = ${L}^{frac{1}{${n1 * n2}}}`, l: x => Math.pow(x, 1 / n1 + 1 / n2), r: x => Math.pow(x, 1 / (n1 * n2)), right: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{${rs(E)}}`, ans: { k: "exp", E } }; },
+      addbr: () => { const L = pick(LETTERS), [n1, n2] = pick(NP), E = radd(rat(1, n1), rat(1, n2)); return { L, c: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1+1}{${n1}+${n2}}} = ${L}^{frac{2}{${n1 + n2}}}`, l: x => Math.pow(x, 1 / n1 + 1 / n2), r: x => Math.pow(x, 2 / (n1 + n2)), right: `${L}^{frac{1}{${n1}}}·${L}^{frac{1}{${n2}}} = ${L}^{frac{1}{${n1}}+frac{1}{${n2}}} = ${L}^{${rs(E)}}`, ans: { k: "exp", E } }; },
+      potadd: () => { const L = pick(LETTERS), n1 = pick([2, 3, 4, 5]), k = pick([2, 3]), E = rat(k, n1), W = radd(rat(1, n1), rat(k)); return { L, c: `(${L}^{frac{1}{${n1}}})^${k} = ${L}^{frac{1}{${n1}}+${k}} = ${L}^{${rs(W)}}`, l: x => Math.pow(Math.pow(x, 1 / n1), k), r: x => Math.pow(x, rval(W)), right: `(${L}^{frac{1}{${n1}}})^${k} = ${L}^{frac{1}{${n1}}·${k}} = ${L}^{${rs(E)}}`, ans: { k: "exp", E } }; },
+      divexp: () => { const L = pick(LETTERS), [n1, n2] = pick(NP), a = Math.min(n1, n2), b = Math.max(n1, n2), E = rsub(rat(1, a), rat(1, b)), W = rat(b, a); return { L, c: `${L}^{frac{1}{${a}}}:${L}^{frac{1}{${b}}} = ${L}^{frac{1}{${a}}:frac{1}{${b}}} = ${L}^{${rs(W)}}`, l: x => Math.pow(x, 1 / a - 1 / b), r: x => Math.pow(x, rval(W)), right: `${L}^{frac{1}{${a}}}:${L}^{frac{1}{${b}}} = ${L}^{frac{1}{${a}}-frac{1}{${b}}} = ${L}^{${rs(E)}}`, ans: { k: "exp", E } }; }
+    }
+  }
+};
+const NP = [[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7], [3, 7]];
+
+const TFFS = "Beurteilen Sie die Rechnung. Stimmt sie? Wenn nicht, was ist schiefgegangen?";
+function fehlerTask(sid) {
+  const F2 = FM[sid], ER = ERR[sid], wantOk = Math.random() < .3;
+  let s;
+  for (let i = 0; i < 60; i++) {
+    if (wantOk) { s = pick(F2.ok)(); if (isEq(s)) break; }
+    else { const id = pick(Object.keys(F2.bad)); s = F2.bad[id](); s.e = id; if (s.inc || !isEq(s)) break; }
+  }
+  const ids = Object.keys(ER);
+  const errOpt = id => ({ h: ER[id].d, tip: wantOk ? "Diese Rechnung enthält keinen Fehler. Prüfen Sie jeden Schritt noch einmal." : "Dieser Fehler ist hier nicht passiert. Vergleichen Sie jeden Schritt mit der Regel." });
+  const okOpt = { h: ST_OK, tip: "Prüfen Sie Schritt für Schritt: Stimmt wirklich jede Gleichung? Setzen Sie bei Bedarf Zahlen ein." };
+  let opts;
+  if (wantOk) opts = [{ h: ST_OK, tip: null }, ...shuffle(ids).slice(0, 3).map(errOpt)];
+  else opts = [{ h: ER[s.e].d, tip: null }, okOpt, ...shuffle(ids.filter(i => i !== s.e)).slice(0, 2).map(errOpt)];
+  opts = shuffle(opts);
+  const sol = wantOk ? '<p class="wt">' + ST_OK + "</p>" + whyP(s.why)
+    : '<p class="lh">Richtig wäre</p>' + (s.right ? chainHTML(s.right) : '<p class="wt">' + s.rightT + "</p>") + whyP(ER[s.e].why);
+  return {
+    kind: "mc", key: "fs:" + sid + ":" + s.c, auftrag: TFFS, frage: chainHTML(s.c), options: opts, correct: opts.findIndex(o => o.tip === null),
+    generic: "Vergleichen Sie jeden Schritt der Rechnung mit der Regel. Wo weicht sie ab?", sol, sv: null,
+    meta: { skip: true, fehler: { ok: wantOk, inc: !!s.inc, l: s.l, r: s.r, okText: wantOk ? opts.find(o => o.tip === null).h : null } }
+  };
+}
+
+function a4Check(a, b) {
+  return v => {
+    const k = v[0].trim() === "" ? 1 : parseInt0(v[0]), m = parseInt0(v[1]), d = v[2].trim() === "" ? 1 : parseInt0(v[2]);
+    if (k === null || m === null || d === null || k < 1 || m < 1 || d < 1) return { r: "bad", tip: "Bitte ganze Zahlen eintragen. Faktor und Nenner dürfen leer bleiben, wenn sie 1 sind." };
+    if (k * k * m * b === a * a * d * d) return (!isSqf(m) || gcd(k, d) > 1) ? { r: "nudge", tip: "Richtig, aber bitte vollständig kürzen bzw. vereinfachen." } : { r: "ok" };
+    if (k === a && m === b && d === 1) return { r: "wrong", tip: "Nach dem Erweitern steht im Nenner " + M("sqrt{" + b + "}·sqrt{" + b + "} = " + b) + ". Der Nenner muss mit." };
+    return { r: "wrong", tip: "Erweitern Sie den Bruch mit " + M("sqrt{" + b + "}") + ", damit im Nenner eine ganze Zahl steht." };
+  };
+}
+function korrTask(sid) {
+  const F2 = FM[sid], ER = ERR[sid];
+  let s, id;
+  for (let i = 0; i < 80; i++) {
+    id = pick(Object.keys(F2.bad)); s = F2.bad[id]();
+    if (s.ans && (s.inc || !isEq(s))) break;
+  }
+  const tip = txt(ER[id].tip), A = s.ans;
+  const t = { kind: "input", key: "ko:" + sid + ":" + s.c, auftrag: "In dieser Rechnung steckt ein Fehler. Geben Sie das richtige, vollständig vereinfachte Ergebnis ein.", stack: true, label: "Richtig:", frage: chainHTML(s.c) };
+  const trap = A.wr ? [{ r: A.wr, tip }] : [];
+  if (A.k === "num") { t.form = F.num(); t.check = numCheck(A.R, { traps: trap, generic: tip }); t.solVals = [String(A.R.n)]; t.sv = () => rval(A.R); t.meta = { val: s.l }; }
+  else if (A.k === "frac") { t.form = F.bruch(); t.check = fracCheck(A.R, { traps: trap, generic: tip }); t.solVals = [String(A.R.n), String(A.R.d)]; t.sv = () => rval(A.R); t.meta = { val: s.l }; }
+  else if (A.k === "km") { t.form = F.km(); t.check = kmCheck(A.K, A.M, { generic: tip }); t.solVals = [String(A.K), String(A.M)]; t.sv = () => A.K * Math.sqrt(A.M); t.meta = { val: s.l }; }
+  else if (A.k === "rad1") { t.form = F.rad1(); t.check = numCheck(rat(A.v), { generic: tip }); t.solVals = [String(A.v)]; t.sv = () => Math.sqrt(A.v); t.meta = { val: s.l }; }
+  else if (A.k === "a4") { const g = gcd(A.a, A.b), K = A.a / g, D = A.b / g; t.form = F.kmd(); t.check = a4Check(A.a, A.b); t.solVals = [String(K), String(A.b), String(D)]; t.sv = () => K * Math.sqrt(A.b) / D; t.meta = { val: s.l }; }
+  else if (A.k === "exp") { t.form = F.pow(s.L); t.check = expCheck(A.E, { generic: tip }); t.solVals = [String(A.E.n), String(A.E.d)]; t.sv = x => Math.pow(x, rval(A.E)); t.meta = { fn: s.l }; }
+  t.sol = '<p class="lh">Richtig wäre</p>' + chainHTML(s.right) + whyP(ER[id].why);
+  return t;
+}
+
+// Begründungen für die bisherigen Aufgabentypen (nach Schlüssel oder Station)
+const WHYS = {
+  a1: "Bei gleichem Wurzelexponenten gilt $sqrt{a}·sqrt{b} = sqrt{a·b}$ und $sqrt{a}:sqrt{b} = sqrt{a:b}$. Man rechnet unter der Wurzel und zieht danach die Wurzel.",
+  a2: "Man sucht die größte Quadratzahl, die in der Zahl steckt, und zieht aus ihr die Wurzel vor die Wurzel: $sqrt{k²·m} = k·sqrt{m}$. Umgekehrt kommt ein Faktor quadriert unter die Wurzel.",
+  a3: "Nur gleiche Wurzeln lassen sich zusammenfassen: $a·sqrt{m}+b·sqrt{m} = (a+b)·sqrt{m}$. Die Zahl unter der Wurzel bleibt gleich, nur die Faktoren davor werden verrechnet.",
+  a4: "Beim Erweitern mit $sqrt{b}$ steht im Nenner $sqrt{b}·sqrt{b} = b$, also keine Wurzel mehr. Zähler und Nenner müssen dabei mit derselben Zahl multipliziert werden.",
+  b1: "Die Hochzahl $frac{1}{n}$ bedeutet die $n$-te Wurzel: $a^{frac{1}{n}} = root{n}{a}$.",
+  b3: "Die Potenzgesetze gelten auch für Brüche im Exponenten: Beim Multiplizieren addiert man die Hochzahlen, beim Dividieren subtrahiert man sie, beim Potenzieren multipliziert man sie.",
+  b2: "Der Nenner der Hochzahl ist der Wurzelexponent, der Zähler die Hochzahl: $a^{frac{m}{n}} = root{n}{a^m}$. Ein Minus im Exponenten bedeutet den Kehrwert."
+};
+function wrap(sid, base) {
+  return o => {
+    o = o || {};
+    const r = Math.random();
+    const useF = o.inputOnly ? false : r < .28, useK = o.inputOnly ? r < .2 : (r >= .28 && r < .4);
+    if (useF) return fehlerTask(sid);
+    if (useK) return korrTask(sid);
+    const t = base(o);
+    if (!t.why && !/^tf:/.test(t.key)) t.why = WHYS[sid];
+    return t;
+  };
+}
+
+/* ---------- B4: Begründung ---------- */
+function genB4mc() {
+  const opts = shuffle([
+    { h: "Der Wert hinge von der Schreibweise des Bruchs ab, deshalb legt man $a^{frac{m}{n}}$ nur für $a > 0$ fest.", tip: null },
+    { h: "Tom hat falsch gekürzt.", tip: "Prüfen Sie nach: " + M("frac{2}{6} = frac{1}{3}") + ". Das Kürzen ist in Ordnung. Das Problem liegt woanders." },
+    { h: "Man darf keine negativen Zahlen potenzieren.", tip: "Doch, das geht, z. B. " + M("(-8)^2 = 64") + ". Es geht um Hochzahlen, die Brüche sind." }
+  ]);
+  return {
+    kind: "mc", key: "b4mc", auftrag: "Wo ist das Problem? Wählen Sie die richtige Begründung.", frage: "", options: opts.map(o => ({ h: o.h, tip: o.tip })), correct: opts.findIndex(o => o.tip === null),
+    generic: "Beide rechnen korrekt, aber sie bekommen verschiedene Ergebnisse für denselben Ausdruck.",
+    sol: '<p class="wt">Beide Rechnungen sind in sich richtig, liefern aber −2 und 2. Das Ergebnis hinge davon ab, wie man den Bruch schreibt. Deshalb legt man ' + M("a^{frac{m}{n}}") + " nur für " + M("a > 0") + " fest.</p>", meta: { skip: true }
+  };
+}
+
+/* ====================== Stationen (Inhalt) ====================== */
+const EINTRAG = { a: "Tragen Sie die Regel in Ihre Regelübersicht (Arbeitsblatt S. 1) ein.", b: "Tragen Sie die Regel in Ihre Regelübersicht (Arbeitsblatt S. 2) ein." };
+const lab = t => '<p class="bsplabel">' + t + "</p>";
+const fo = s => '<p class="formel">' + M(s) + "</p>";
+const mini = (ans, tip) => '<span class="mini" data-ans="' + ans + '" data-tip="' + tip.replace(/"/g, "&quot;") + '">' + IN("s", "Ihre Antwort") + '<button type="button" class="btn sm">Prüfen</button><span class="mfb" aria-live="polite"></span></span>';
+
+const STATIONS = {
+  a1: {
+    teil: "a", kz: "A1", titel: "Wurzeln multiplizieren und dividieren", bsp: "sqrt{2}·sqrt{8} = 4", gen: wrap("a1", genA1),
+    blocks: [
+      '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " ist " + M("root{n}{a}") + " die nicht negative Zahl mit " + M("(root{n}{a})^n = a") + ".</p>" + fo("root{n}{a}·root{n}{b} = root{n}{a·b}") + fo("root{n}{a}:root{n}{b} = root{n}{a:b}") + "<p>für " + M("b > 0") + " bei der Division. Der Wurzelexponent ist bei beiden Wurzeln gleich.</p></div>",
+      lab("Beispiel vom Arbeitsblatt 1") + "<p>Gesucht ist die Zahl, die dreimal mit sich multipliziert 125 ergibt:</p>" + fo("root{3}{125} = 5") + "<p>Denn " + M("5^3 = 125") + ".</p>",
+      lab("Beispiel vom Arbeitsblatt 2") + "<p>Gleicher Wurzelexponent: Multiplizieren Sie unter der Wurzel.</p>" + fo("sqrt{2}·sqrt{8} = sqrt{2·8}"),
+      "<p>Rechnen Sie unter der Wurzel aus und ziehen Sie dann die Wurzel:</p>" + fo("sqrt{2}·sqrt{8} = sqrt{16} = 4"),
+      lab("Beispiel vom Arbeitsblatt 3") + "<p>Bei der Division dividieren Sie unter der Wurzel:</p>" + fo("root{3}{16}:root{3}{2} = root{3}{16:2}") + "<p>Dann ziehen Sie die dritte Wurzel:</p>" + fo("root{3}{16}:root{3}{2} = root{3}{8} = 2")
+    ],
+    achtung: "<strong>Achtung:</strong> Die Regel gilt nur bei <b>gleichem Wurzelexponenten</b>. Eine dritte und eine zweite Wurzel, wie " + M("root{3}{a}·sqrt{b}") + ", lassen sich so nicht zu einer Wurzel zusammenfassen."
+  },
+  a2: {
+    teil: "a", kz: "A2", titel: "Teilweise Wurzelziehen und Faktor unter die Wurzel", bsp: "sqrt{72} = 6sqrt{2}", gen: wrap("a2", genA2),
+    blocks: [
+      '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " gilt:</p>" + fo("sqrt{a^2·b} = a·sqrt{b}") + "<p>und umgekehrt</p>" + fo("a·sqrt{b} = sqrt{a^2·b}") + "</div>",
+      lab("Beispiel vom Arbeitsblatt 1: teilweise Wurzelziehen") + "<p>Suchen Sie in 72 einen Faktor, der eine Quadratzahl ist (hier 36):</p>" + fo("sqrt{72} = sqrt{36·2}"),
+      "<p>Ziehen Sie die Wurzel aus dem Quadratzahl-Faktor:</p>" + fo("sqrt{72} = sqrt{36·2} = 6sqrt{2}"),
+      lab("Beispiel vom Arbeitsblatt 2: Faktor unter die Wurzel") + "<p>Der Faktor wird quadriert und kommt unter die Wurzel:</p>" + fo("3sqrt{2} = sqrt{3^2·2}"),
+      "<p>Rechnen Sie unter der Wurzel aus:</p>" + fo("3sqrt{2} = sqrt{9·2} = sqrt{18}")
+    ],
+    achtung: "<strong>Achtung:</strong> Nehmen Sie die <b>größte</b> Quadratzahl, die Faktor ist. Sonst bleibt unter der Wurzel noch eine Quadratzahl stehen und Sie müssen weiter vereinfachen. Beim Faktor unter die Wurzel muss der Faktor <b>quadriert</b> werden."
+  },
+  a3: {
+    teil: "a", kz: "A3", titel: "Wurzeln addieren und subtrahieren", bsp: "8sqrt{5}+7sqrt{5} = 15sqrt{5}", gen: wrap("a3", genA3),
+    blocks: [
+      '<div class="regel"><p>Gleiche Wurzeln fasst man zusammen wie gleiche Variablen:</p>' + fo("r sqrt{b}+s sqrt{b} = (r+s)sqrt{b}") + "<p>Außerdem gilt für alle " + M("x ∈ ℝ") + ":</p>" + fo("sqrt{x^2} = |x|") + "</div>",
+      lab("Beispiel vom Arbeitsblatt 1") + "<p>Gleiche Wurzel " + M("sqrt{5}") + ": Rechnen Sie die Zahlen davor zusammen.</p>" + fo("8sqrt{5}+7sqrt{5} = (8+7)sqrt{5} = 15sqrt{5}"),
+      lab("Beispiel vom Arbeitsblatt 2") + "<p>Unter der Wurzel darf man nicht addieren:</p>" + fo("sqrt{9}+sqrt{16} = 3+4 = 7") + "<p>aber</p>" + fo("sqrt{25} = 5"),
+      lab("Beispiel vom Arbeitsblatt 3") + "<p>Die Wurzel ist nie negativ. Erst quadrieren, dann die Wurzel ziehen:</p>" + fo("sqrt{(-3)^2} = sqrt{9} = 3")
+    ],
+    achtung: "<strong>Achtung:</strong> " + M("sqrt{a}+sqrt{b} ≠ sqrt{a+b}") + ". Probieren Sie es mit 9 und 16. Zusammenfassen können Sie nur <b>gleiche</b> Wurzeln. Manchmal werden Wurzeln erst durch teilweises Wurzelziehen gleich, z. B. " + M("sqrt{8} = 2sqrt{2}") + "."
+  },
+  a4: {
+    teil: "a", kz: "A4", titel: "Bonus: Wurzel im Nenner beseitigen", bonus: true, bsp: "frac{1}{sqrt{2}} = frac{sqrt{2}}{2}", gen: wrap("a4", genA4),
+    blocks: [
+      '<div class="regel"><p>Bonus, freiwillig. Eine Wurzel im Nenner beseitigt man durch Erweitern mit dieser Wurzel:</p>' + fo("frac{a}{sqrt{b}} = frac{a·sqrt{b}}{b}") + "</div>",
+      lab("Beispiel vom Arbeitsblatt 1") + "<p>Erweitern Sie mit " + M("sqrt{2}") + ". Im Nenner steht dann " + M("sqrt{2}·sqrt{2} = 2") + ".</p>" + fo("frac{1}{sqrt{2}} = frac{1·sqrt{2}}{sqrt{2}·sqrt{2}} = frac{sqrt{2}}{2}"),
+      lab("Beispiel von Arbeitsblatt S. 4") + "<p>Nach dem Erweitern kürzen Sie, wenn möglich:</p>" + fo("frac{6}{sqrt{3}} = frac{6sqrt{3}}{3} = 2sqrt{3}")
+    ],
+    achtung: null
+  },
+  b1: {
+    teil: "b", kz: "B1", titel: "Hochzahl 1/2, 1/3, …: Wurzel als Potenz", titelH: "Hochzahl " + M("frac{1}{2}") + ", " + M("frac{1}{3}") + ", …: Wurzel als Potenz", bsp: "9^{frac{1}{2}} = 3", gen: wrap("b1", genB1),
+    blocks: [
+      lab("Schritt 1") + "<p>Das Potenzgesetz soll auch gelten, wenn der Exponent ein Bruch ist:</p>" + fo("(a^r)^s = a^{r·s}"),
+      lab("Schritt 2") + "<p>Probieren Sie es mit " + M("9^{frac{1}{2}}") + " aus. Quadrieren Sie die Potenz:</p>" + '<div class="formel">' + M("(9^{frac{1}{2}})^2 = 9^{frac{1}{2}·2} = 9^1 =") + mini("9", "Rechnen Sie im Exponenten " + M("frac{1}{2}·2") + ".") + "</div>",
+      lab("Schritt 3") + "<p>Das Quadrat von " + M("9^{frac{1}{2}}") + " ist also 9. Also ist " + M("9^{frac{1}{2}}") + " die positive Zahl, deren Quadrat 9 ist:</p>" + fo("9^{frac{1}{2}} = 3 = sqrt{9}"),
+      lab("Schritt 4") + "<p>Ebenso: " + M("(8^{frac{1}{3}})^3 = 8^{frac{1}{3}·3} = 8^1 = 8") + ". Also ist " + M("8^{frac{1}{3}}") + " die Zahl, deren dritte Potenz 8 ist:</p>" + fo("8^{frac{1}{3}} = root{3}{8} = 2"),
+      '<div class="regel">' + lab("Schritt 5: Regel") + fo("a^{frac{1}{n}} = root{n}{a}") + "<p>für " + M("a > 0") + ".</p></div>",
+      lab("Beispiel vom Arbeitsblatt") + fo("1024^{frac{1}{5}} = root{5}{1024} = 4") + "<p>Denn " + M("4^5 = 1024") + ".</p>"
+    ],
+    achtung: "<strong>Achtung:</strong> Der Exponent " + M("frac{1}{n}") + " ist kein Faktor. " + M("9^{frac{1}{2}}") + " ist nicht " + M("frac{9}{2}") + ", sondern die Zahl, die zum Quadrat 9 ergibt."
+  },
+  b2: {
+    teil: "b", kz: "B2", titel: "Potenz und Wurzel, ohne Taschenrechner berechnen", bsp: "27^{frac{2}{3}} = 9", gen: wrap("b2", genB2),
+    blocks: [
+      '<div class="regel"><p>Für ' + M("a > 0") + ":</p>" + fo("a^{frac{m}{n}} = root{n}{a^m} = (root{n}{a})^m") + fo("a^{-frac{m}{n}} = frac{1}{a^{frac{m}{n}}}") + "<p><b>Merkhilfe: Der Nenner wird zum Wurzelexponenten, der Zähler zur Hochzahl.</b></p></div>",
+      lab("Beispiel vom Arbeitsblatt 1") + "<p>Erst die Wurzel ziehen, dann potenzieren. Die Zahlen bleiben klein:</p>" + fo("27^{frac{2}{3}} = (root{3}{27})^2 = 3^2 = 9"),
+      lab("Beispiel vom Arbeitsblatt 2") + "<p>Das Minus im Exponenten bedeutet Kehrwert:</p>" + fo("16^{-frac{3}{4}} = frac{1}{16^{frac{3}{4}}} = frac{1}{(root{4}{16})^3}") + fo("frac{1}{(root{4}{16})^3} = frac{1}{2^3} = frac{1}{8}"),
+      lab("Beispiel vom Arbeitsblatt 3") + "<p>Bei einer Variablen als Basis bleibt es bei der Umschreibung:</p>" + fo("x^{frac{3}{4}} = root{4}{x^3}")
+    ],
+    achtung: "<strong>Achtung:</strong> Ein Minus im Exponenten macht das Ergebnis <b>nicht negativ</b>, sondern bildet den <b>Kehrwert</b>."
+  },
+  b3: {
+    teil: "b", kz: "B3", titel: "Wurzelterme vereinfachen", bsp: "sqrt{a}·root{3}{a} = a^{frac{5}{6}}", gen: wrap("b3", genB3),
+    blocks: [
+      '<div class="regel"><p>Vorgehen in drei Schritten:</p><ol style="margin:0 0 .4rem;padding-left:1.3rem"><li>Wurzeln als Potenzen schreiben.</li><li>Potenzgesetze anwenden.</li><li>Das Ergebnis wenn nötig wieder als Wurzel schreiben.</li></ol>' +
+        '<details class="nachschlagen"><summary>Potenzgesetze zum Nachschlagen</summary><ul><li>' + M("a^r·a^s = a^{r+s}") + "</li><li>" + M("a^r:a^s = a^{r-s}") + "</li><li>" + M("(a^r)^s = a^{r·s}") + "</li><li>" + M("a^r·b^r = (a·b)^r") + "</li><li>" + M("a^r:b^r = (a:b)^r") + "</li></ul></details></div>",
+      lab("Beispiel vom Arbeitsblatt, Schritt 1") + "<p>Wurzeln als Potenzen schreiben:</p>" + fo("sqrt{a}·root{3}{a} = a^{frac{1}{2}}·a^{frac{1}{3}}"),
+      lab("Schritt 2") + "<p>Gleiche Basis beim Multiplizieren: Exponenten addieren. Machen Sie die Brüche gleichnamig.</p>" + fo("a^{frac{1}{2}}·a^{frac{1}{3}} = a^{frac{1}{2}+frac{1}{3}} = a^{frac{5}{6}}"),
+      lab("Schritt 3") + "<p>Wenn nötig, wieder als Wurzel schreiben:</p>" + fo("a^{frac{5}{6}} = root{6}{a^5}")
+    ],
+    achtung: "<strong>Achtung:</strong> Brüche im Exponenten erst <b>gleichnamig</b> machen, dann addieren: " + M("frac{1}{2}+frac{1}{3} = frac{3}{6}+frac{2}{6} = frac{5}{6}") + ", nicht " + M("frac{2}{5}") + "."
+  },
+  b4: {
+    teil: "b", kz: "B4", titel: "Warum a > 0? und Abschluss-Check", bsp: '(-8)^{frac{1}{3}} = "?"', gen: null, need: 8,
+    blocks: [
+      '<div class="regel"><p>Lena und Tom berechnen denselben Ausdruck.</p><p><b>Lena:</b></p><div class="wz">' + M("(-8)^{frac{1}{3}} = root{3}{-8} = -2") + '</div><p style="margin-top:.6rem"><b>Tom:</b></p><div class="wz">' + M("(-8)^{frac{1}{3}} = (-8)^{frac{2}{6}}") + '</div><div class="wz">' + M("= root{6}{(-8)^2} = root{6}{64} = 2") + "</div><p>Beide Rechnungen sind in sich richtig. <b>Wo ist das Problem?</b></p></div>",
+      '<div class="b4mc"></div>'
+    ],
+    eintragText: "Tragen Sie in Ihre Regelübersicht (Arbeitsblatt S. 2) ein, dass " + M("a^{frac{m}{n}}") + " nur für " + M("a > 0") + " festgelegt wird.",
+    achtung: null
+  }
+};
+const ORDER = ["a1", "a2", "a3", "a4", "b1", "b2", "b3", "b4"];
+const CHECK_PLAN = ["a1", "a2", "a3", "b1", "b2", "b2", "b3", "b3"];
+
+/* ====================== Zustand (nur im Speicher) ====================== */
+const S = {};
+ORDER.forEach(id => { S[id] = { visited: false, step: 1, points: 0, done: false, task: null, recent: [], tab: "intro", chk: null }; });
+
+function nextTask(id, o) {
+  const st = S[id];
+  for (let i = 0; i < 60; i++) {
+    const t = STATIONS[id].gen(o || {});
+    if (!st.recent.includes(t.key) || i === 59) { st.recent.push(t.key); if (st.recent.length > 7) st.recent.shift(); return t; }
+  }
+}
+
+/* ====================== Aufgaben-Ansicht ====================== */
+function taskHTML(t) {
+  let h = '<div class="aufgabe"><p class="auftrag">' + txt(t.auftrag) + "</p>";
+  if (t.kind === "input" && t.stack) h += '<div class="frage">' + t.frage + '</div><div class="zeile"><span class="lbl">' + t.label + '</span><div class="eingabe">' + t.form + "</div></div>";
+  else if (t.kind === "input") h += '<div class="zeile"><div class="frage">' + t.frage + '</div><span class="gl">=</span><div class="eingabe">' + t.form + "</div></div>";
+  else if (t.kind === "mc") {
+    if (t.frage) h += '<div class="frage" style="margin-bottom:10px">' + t.frage + "</div>";
+    h += '<div class="mc" role="radiogroup" aria-label="Antworten">' + t.options.map((o, i) => '<button type="button" class="opt" role="radio" aria-checked="false" data-i="' + i + '"><span class="mk" aria-hidden="true"></span><span>' + txt(o.h) + "</span></button>").join("") + "</div>";
+  } else if (t.kind === "match") {
+    h += '<div class="match"><div class="col" data-side="l">' + t.left.map((x, i) => '<button type="button" class="mb" data-i="' + i + '">' + x + '<span class="bd"></span></button>').join("") + '</div><div class="col" data-side="r">' + t.right.map((x, i) => '<button type="button" class="mb" data-i="' + i + '">' + x + '<span class="bd"></span></button>').join("") + "</div></div>";
+  }
+  return h + "</div>";
+}
+const BADGES = ["A", "B", "C", "D", "E"];
+
+function mount(el, t, o) {
+  const mode = o.mode || "ueben";
+  let attempts = 0, locked = false, selMC = -1, selL = -1, pairs = t.kind === "match" ? t.left.map(() => -1) : null;
+  el.innerHTML = taskHTML(t) + '<div class="aktion"><button type="button" class="btn prim" data-act="pruef">Prüfen</button><button type="button" class="btn" data-act="loesung" hidden>Lösung zeigen</button></div><div class="fb" role="status" aria-live="polite"></div><div class="loesung" hidden></div><div class="aktion"><button type="button" class="btn prim" data-act="next" hidden>' + (o.nextLabel || "Nächste Aufgabe") + "</button></div>";
+  const fb = $(el, ".fb"), lo = $(el, ".loesung"), bP = $(el, '[data-act="pruef"]'), bL = $(el, '[data-act="loesung"]'), bN = $(el, '[data-act="next"]');
+  const say = (cls, sym, t2) => { fb.innerHTML = '<p class="' + cls + '"><span class="sym" aria-hidden="true">' + sym + "</span>" + txt(t2) + "</p>"; };
+  const inputs = () => Array.from(el.querySelectorAll("input.in"));
+
+  function finish(correct, revealed) {
+    locked = true;
+    inputs().forEach(i => { i.disabled = true; });
+    el.querySelectorAll(".opt,.mb").forEach(b => { b.disabled = true; });
+    if (t.kind === "mc") el.querySelectorAll(".opt").forEach((b, i) => { if (i === t.correct) b.classList.add("richtig"); else if (b.getAttribute("aria-checked") === "true") b.classList.add("falsch"); });
+    if (t.kind === "match") el.querySelectorAll('.col[data-side="l"] .mb').forEach((b, i) => { b.classList.add(pairs[i] === t.answer[i] ? "richtig" : "falsch"); });
+    lo.innerHTML = txt(t.sol) + (t.why ? txt(whyP(t.why)) : ""); lo.hidden = false; bP.hidden = true; bL.hidden = true;
+    if (!o.noNext) { bN.hidden = false; }
+    if (o.onDone) o.onDone(correct, revealed);
+  }
+  function evaluate() {
+    if (locked) return;
+    let res;
+    if (t.kind === "input") { const v = inputs().map(i => i.value); res = v.every(x => x.trim() === "") ? { r: "bad", tip: "Bitte tragen Sie zuerst Ihre Antwort ein." } : t.check(v); }
+    else if (t.kind === "mc") { if (selMC < 0) res = { r: "bad", tip: "Bitte wählen Sie eine Antwort." }; else res = selMC === t.correct ? { r: "ok" } : { r: "wrong", tip: t.options[selMC].tip || t.generic }; }
+    else { if (pairs.some(p => p < 0)) res = { r: "bad", tip: "Ordnen Sie zuerst alle Potenzen zu." }; else { const n = pairs.filter((p, i) => p === t.answer[i]).length; res = n === pairs.length ? { r: "ok" } : { r: "wrong", tip: n + " von " + pairs.length + " Paaren stimmen. " + t.generic }; } }
+    if (res.r === "bad") { say("info", "!", res.tip); return; }
+    if (res.r === "nudge") { say("info", "!", res.tip); return; }
+    if (res.r === "ok") { say("ok", "✓", "Richtig." + (attempts > 0 ? " Im zweiten Versuch geschafft." : "")); finish(true, false); return; }
+    attempts++;
+    if (mode === "check") { say("warn", "✗", "Leider nicht richtig. Der Rechenweg steht unten."); finish(false, true); return; }
+    if (attempts === 1) { say("warn", "✗", "Noch nicht richtig. " + (res.tip || "") + " Versuchen Sie es noch einmal."); }
+    else { say("warn", "✗", "Noch nicht richtig. " + (res.tip || "")); bL.hidden = false; }
+  }
+  bP.addEventListener("click", evaluate);
+  bL.addEventListener("click", () => { say("info", "!", "Die Lösung wird gezeigt. Diese Aufgabe zählt nicht als Punkt."); finish(false, true); });
+  bN.addEventListener("click", () => { if (o.onNext) o.onNext(); });
+  el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input.in") && !locked) { e.preventDefault(); evaluate(); } });
+  el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => { if (locked) return; selMC = +b.dataset.i; el.querySelectorAll(".opt").forEach(x => x.setAttribute("aria-checked", String(x === b))); }));
+  if (t.kind === "match") {
+    const L = Array.from(el.querySelectorAll('.col[data-side="l"] .mb')), R = Array.from(el.querySelectorAll('.col[data-side="r"] .mb'));
+    const paint = () => {
+      L.forEach((b, i) => { b.classList.toggle("sel", selL === i); b.classList.toggle("paar", pairs[i] >= 0); $(b, ".bd").textContent = pairs[i] >= 0 ? BADGES[i] : ""; });
+      R.forEach((b, j) => { const i = pairs.indexOf(j); b.classList.toggle("paar", i >= 0); $(b, ".bd").textContent = i >= 0 ? BADGES[i] : ""; });
+    };
+    L.forEach((b, i) => b.addEventListener("click", () => { if (locked) return; if (selL === i) { selL = -1; } else if (pairs[i] >= 0 && selL < 0) { pairs[i] = -1; selL = i; } else selL = i; paint(); }));
+    R.forEach((b, j) => b.addEventListener("click", () => { if (locked || selL < 0) return; const o2 = pairs.indexOf(j); if (o2 >= 0) pairs[o2] = -1; pairs[selL] = j; selL = -1; paint(); }));
+  }
+  return { focus: () => { const f = inputs()[0] || el.querySelector(".opt,.mb"); if (f) f.focus(); } };
+}
+
+/* ====================== Ansichten ====================== */
+const app = document.getElementById("app");
+const statusOf = id => S[id].done ? ["geschafft", "geschafft"] : S[id].visited ? ["begonnen", "begonnen"] : ["offen", "offen"];
+const statusSym = c => c === "geschafft" ? '<span class="ok-sym" aria-hidden="true">✓</span>' : '<span class="dot ' + c + '" aria-hidden="true"></span>';
+
+function showHome() {
+  document.body.removeAttribute("data-teil");
+  document.title = "Wurzeln und rationale Exponenten";
+  const tile = id => { const s = STATIONS[id], st = statusOf(id); return '<a class="kachel" href="#' + id + '"><span class="kz">' + s.kz + '</span><span class="tt">' + (s.titelH || s.titel) + '</span><span class="bsp">' + M(s.bsp) + '</span><span class="st ' + st[0] + '">' + statusSym(st[0]) + " " + st[1] + "</span></a>"; };
+  app.innerHTML = '<header class="kopf"><h1>Wurzeln und rationale Exponenten</h1><p>Wählen Sie eine Station. Jede Station beginnt mit einer kurzen Einführung. Notieren Sie Ihre Rechenwege im Heft.</p></header>' +
+    '<section class="teil a"><h2><span class="teil-chip">Teil A</span> Rechnen mit Wurzeln</h2><div class="kacheln">' + ["a1", "a2", "a3", "a4"].map(tile).join("") + "</div></section>" +
+    '<section class="teil b"><h2><span class="teil-chip">Teil B</span> Potenzen mit rationalen Exponenten</h2><div class="kacheln">' + ["b1", "b2", "b3", "b4"].map(tile).join("") + "</div></section>" +
+    '<p class="hinweis-unten">Ohne Internet? Arbeitsblatt S. 4: Üben ohne Gerät.</p>';
+  const h = app.querySelector("h1"); h.tabIndex = -1;
+}
+
+function dots(n, total) { let h = ""; for (let i = 0; i < total; i++) h += '<i class="' + (i < n ? "voll" : "") + '"></i>'; return h; }
+
+function showStation(id) {
+  const s = STATIONS[id], st = S[id];
+  st.visited = true;
+  document.body.setAttribute("data-teil", s.teil);
+  document.title = s.kz + " " + s.titel;
+  const idx = ORDER.indexOf(id), prev = ORDER[idx - 1], next = ORDER[idx + 1];
+  const need = s.need || 5;
+  app.innerHTML =
+    '<nav class="snav" id="snav" aria-label="Stationen und Übersicht"></nav>' +
+    '<header class="stkopf"><div class="sttitel"><span class="chip">' + s.kz + '</span><h1 id="h1" tabindex="-1">' + (s.titelH || s.titel) + "</h1></div>" +
+    (s.bonus ? '<p style="margin:.2rem 0 0"><span class="bonus">Bonus, freiwillig</span></p>' : "") +
+    '<div class="prog"><span id="progtxt"></span><span class="punkte" id="dots" aria-hidden="true"></span></div></header>' +
+    '<div class="tabs" role="tablist"><button class="tab" role="tab" id="tab-intro" aria-selected="true" aria-controls="p-intro">① Einführung</button><button class="tab" role="tab" id="tab-ueben" aria-selected="false" aria-controls="p-ueben">② ' + (id === "b4" ? "Abschluss-Check" : "Üben") + "</button></div>" +
+    '<section id="p-intro" role="tabpanel" aria-labelledby="tab-intro"></section><section id="p-ueben" role="tabpanel" aria-labelledby="tab-ueben" hidden></section>' +
+    '<nav class="fuss" aria-label="Stationen">' + (prev ? '<a class="btn" href="#' + prev + '">← vorherige Station</a>' : "<span></span>") + (next ? '<a class="btn" href="#' + next + '">nächste Station →</a>' : "<span></span>") + "</nav>";
+
+  const pIntro = document.getElementById("p-intro"), pUeben = document.getElementById("p-ueben");
+  const tabI = document.getElementById("tab-intro"), tabU = document.getElementById("tab-ueben");
+  function navR() {
+    document.getElementById("snav").innerHTML = '<a class="sn-home" href="#">← Übersicht</a><div class="sn-chips">' + ORDER.map(i => { const q = statusOf(i); return '<a class="sn ' + STATIONS[i].teil + (i === id ? " akt" : "") + " " + q[0] + '" href="#' + i + '"' + (i === id ? ' aria-current="page"' : "") + ' aria-label="' + STATIONS[i].kz + ", " + q[0] + '"><span class="sk">' + STATIONS[i].kz + '</span><span class="ss" aria-hidden="true">' + statusSym(q[0]) + "</span></a>"; }).join("") + "</div>";
+  }
+  function prog() {
+    navR();
+    const pts = Math.min(need, id === "b4" ? (st.chk ? st.chk.res.filter(r => r.ok).length : 0) : st.points);
+    document.getElementById("progtxt").textContent = id === "b4" ? (st.chk ? "Abschluss-Check: " + pts + " von " + need + " richtig" : "Abschluss-Check: noch nicht gestartet") : pts + " von " + need + " Punkten";
+    document.getElementById("dots").innerHTML = dots(pts, need);
+  }
+  function setTab(t) {
+    st.tab = t;
+    tabI.setAttribute("aria-selected", String(t === "intro")); tabU.setAttribute("aria-selected", String(t === "ueben"));
+    pIntro.hidden = t !== "intro"; pUeben.hidden = t !== "ueben";
+    if (t === "ueben" && !pUeben.dataset.built) { pUeben.dataset.built = "1"; buildUeben(); }
+  }
+  tabI.addEventListener("click", () => setTab("intro")); tabU.addEventListener("click", () => setTab("ueben"));
+
+  /* Einführung */
+  function buildIntro() {
+    const total = s.blocks.length;
+    pIntro.innerHTML = '<div class="karte">' + s.blocks.map((b, i) => '<div class="blk" data-i="' + i + '" tabindex="-1" ' + (i < st.step ? "" : "hidden") + ">" + b + "</div>").join("") +
+      '<div class="stepnav" id="stepnav"><button type="button" class="btn prim" id="nxt"></button><button type="button" class="btn link" id="alle">Alles anzeigen</button></div>' +
+      '<div id="endbox" hidden>' + (s.achtung ? '<div class="achtung">' + s.achtung + "</div>" : "") + '<div class="eintrag"><strong>Regelübersicht:</strong> ' + (s.eintragText || EINTRAG[s.teil]) + '</div><div class="stepnav"><button type="button" class="btn prim" id="zuUeben">Weiter zu ② ' + (id === "b4" ? "Abschluss-Check" : "Üben") + "</button></div></div></div>";
+    const nxt = document.getElementById("nxt");
+    function refresh() {
+      pIntro.querySelectorAll(".blk").forEach((b, i) => { b.hidden = i >= st.step; });
+      const fertig = st.step >= total;
+      document.getElementById("stepnav").hidden = fertig; document.getElementById("endbox").hidden = !fertig;
+      nxt.textContent = "Nächster Schritt (" + st.step + " von " + total + ")";
+    }
+    nxt.addEventListener("click", () => { st.step = Math.min(total, st.step + 1); refresh(); const b = pIntro.querySelector('.blk[data-i="' + (st.step - 1) + '"]'); if (b) { b.scrollIntoView({ block: "nearest" }); } });
+    document.getElementById("alle").addEventListener("click", () => { st.step = total; refresh(); });
+    document.getElementById("zuUeben").addEventListener("click", () => { setTab("ueben"); window.scrollTo(0, 0); });
+    refresh();
+    // Mini-Prüfung (B1)
+    pIntro.querySelectorAll(".mini").forEach(m => {
+      const inp = $(m, "input"), btn = $(m, "button"), f = $(m, ".mfb");
+      const go = () => { const p = parseNum(inp.value); if (!p) { f.className = "mfb warn"; f.textContent = "Bitte eine Zahl eintragen."; return; } if (req(p.r, parseNum(m.dataset.ans).r)) { f.className = "mfb ok"; f.textContent = "✓ Richtig."; } else { f.className = "mfb warn"; f.innerHTML = "✗ Noch nicht. " + m.dataset.tip; } };
+      btn.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    });
+    // B4: Begründung per Multiple Choice
+    const host = pIntro.querySelector(".b4mc");
+    if (host) mount(host, genB4mc(), { noNext: true });
+  }
+
+  /* Üben */
+  function buildUeben() {
+    if (id === "b4") { buildCheck(); return; }
+    pUeben.innerHTML = '<div id="banner"></div><div class="karte" id="taskhost"></div>';
+    const host = document.getElementById("taskhost");
+    function banner() {
+      const b = document.getElementById("banner");
+      if (!st.done) { b.innerHTML = ""; return; }
+      const nx = next;
+      b.innerHTML = '<div class="banner"><p><strong>✓ Station geschafft.</strong> Sie haben 5 Aufgaben richtig gelöst.</p><div class="aktion" style="margin-top:0"><a class="btn prim" href="#">Zur Übersicht</a>' + (nx ? '<a class="btn" href="#' + nx + '">Weiter zu ' + STATIONS[nx].kz + ' →</a>' : "") + '</div><p class="mute" style="margin:.6rem 0 0">Sie können hier auch weiterüben.</p></div>';
+    }
+    function show(focus) {
+      if (!st.task) st.task = nextTask(id);
+      const view = mount(host, st.task, {
+        onDone: correct => { st.task = null; if (correct) { st.points++; if (st.points >= 5 && !st.done) { st.done = true; banner(); } prog(); } },
+        onNext: () => { st.task = null; show(true); }
+      });
+      if (focus) view.focus();
+    }
+    banner(); show(false);
+  }
+  /* Abschluss-Check (B4) */
+  function buildCheck() {
+    function neu() {
+      const tasks = []; const used = [];
+      CHECK_PLAN.forEach(sid => { let t, n = 0; do { t = STATIONS[sid].gen({ inputOnly: true }); n++; } while (used.includes(t.key) && n < 40); used.push(t.key); tasks.push({ sid, t }); });
+      st.chk = { tasks, res: [], i: 0 };
+    }
+    function render(focus) {
+      const c = st.chk; prog();
+      if (c.i >= c.tasks.length) { auswertung(); return; }
+      const cur = c.tasks[c.i];
+      pUeben.innerHTML = '<div class="karte"><p class="mute" style="margin-bottom:.4rem">Aufgabe ' + (c.i + 1) + " von " + c.tasks.length + ". Pro Aufgabe gibt es einen Versuch.</p><div id=\"taskhost\"></div></div>";
+      const view = mount(document.getElementById("taskhost"), cur.t, {
+        mode: "check", nextLabel: c.i === c.tasks.length - 1 ? "Zur Auswertung" : "Nächste Aufgabe",
+        onDone: ok => { c.res.push({ sid: cur.sid, ok }); prog(); },
+        onNext: () => { c.i++; if (c.i >= c.tasks.length) st.done = true; render(true); }
+      });
+      if (focus) view.focus();
+    }
+    function auswertung() {
+      const c = st.chk, per = {};
+      c.res.forEach(r => { per[r.sid] = per[r.sid] || { ok: 0, n: 0 }; per[r.sid].n++; if (r.ok) per[r.sid].ok++; });
+      const total = c.res.filter(r => r.ok).length;
+      st.done = true; prog();
+      pUeben.innerHTML = '<div class="karte"><h2>Auswertung</h2><p><b>' + total + " von " + c.res.length + " Aufgaben richtig.</b></p><ul class=\"auswertung\">" +
+        Object.keys(per).map(sid => { const p = per[sid], gut = p.ok === p.n, nm = STATIONS[sid].kz; return "<li>" + (gut ? '<span class="gut">✓ ' + nm + " sicher</span>" : '<span class="uebung">✗ ' + nm + " noch üben" + (p.n > 1 ? " (" + p.ok + " von " + p.n + " richtig)" : "") + '</span> <a href="#' + sid + '">→ zur Station ' + nm + "</a>") + "</li>"; }).join("") +
+        '</ul><div class="aktion"><button type="button" class="btn prim" id="nochmal">Check mit neuen Aufgaben wiederholen</button><a class="btn" href="#">Zur Übersicht</a></div></div>';
+      document.getElementById("nochmal").addEventListener("click", () => { st.done = false; neu(); render(true); });
+    }
+    if (!st.chk) neu();
+    render(false);
+  }
+
+  buildIntro(); prog();
+  if (st.tab === "ueben") setTab("ueben");
+  const h = document.getElementById("h1"); window.scrollTo(0, 0); h.focus({ preventScroll: true });
+}
+
+function route() {
+  const h = location.hash.replace("#", "");
+  if (ORDER.includes(h)) showStation(h); else { showHome(); window.scrollTo(0, 0); }
+}
+window.addEventListener("hashchange", route);
+window.LP = { STATIONS, ORDER, S, parseNum, parseInt0, rat, req, rval, nextTask, CHECK_PLAN, genB4mc, numCheck, kmCheck, expCheck, rootConvCheck, fracCheck };
+route();
+</script>
+</body>
+</html>
