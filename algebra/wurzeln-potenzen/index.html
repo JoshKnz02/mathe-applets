@@ -63,6 +63,7 @@
   .m .pr { right: 0; }
   .formel { font-size: 1rem; margin: .8rem 0; overflow-x: auto; padding: .55rem 0 .45rem; }
   .formel .m { font-size: 1.22em; }
+  @media (max-width: 420px) { .formel .m { font-size: 1.05em; } }
   .wz { overflow-x: auto; padding: .5rem 0 .4rem; }
   .wz .m { font-size: 1.15em; }
 
@@ -994,8 +995,7 @@ function genB4mc() {
 /* ====================== Stationen (Inhalt) ====================== */
 const EINTRAG = { a: "Tragen Sie die Regel in Ihre Regelübersicht (Arbeitsblatt S. 1) ein.", b: "Tragen Sie die Regel in Ihre Regelübersicht (Arbeitsblatt S. 2) ein." };
 const lab = t => '<p class="bsplabel">' + t + "</p>";
-// Lange Rechenketten werden untereinander gesetzt, damit sie auf schmalen Bildschirmen nicht seitlich laufen
-const fo = s => { const pt = s.split(" = "); if (pt.length < 3 || s.length <= 24) return '<p class="formel">' + M(s) + "</p>"; return '<p class="formel">' + pt.map((q, k) => M(k ? "= " + q : q)).join("<br>") + "</p>"; };
+const fo = s => '<p class="formel">' + M(s) + "</p>";
 const mini = (ans, tip, suf) => '<span class="mini" data-ans="' + ans + '" data-tip="' + tip.replace(/"/g, "&quot;") + '">' + IN("s", "Ihre Antwort") + (suf || "") + '<button type="button" class="btn sm">Prüfen</button><span class="mfb" aria-live="polite"></span></span>';
 
 const STATIONS = {
@@ -1025,7 +1025,7 @@ const STATIONS = {
       lab("Beispiel vom Arbeitsblatt 1: teilweise Wurzelziehen") + "<p>Suchen Sie in 72 einen Faktor, der eine Quadratzahl ist. Hier passt 36, denn " + M("72 = 36·2") + ":</p>" + fo("sqrt{72} = sqrt{36·2}"),
       "<p>Mit der Regel aus A1 zerlegen Sie die Wurzel aus dem Produkt in ein Produkt von Wurzeln. Dann ziehen Sie die Wurzel aus der Quadratzahl:</p>" + fo("sqrt{72} = sqrt{36·2} = sqrt{36}·sqrt{2} = 6sqrt{2}") + "<p>Probieren Sie es:</p>" + '<div class="formel">' + M("sqrt{50} = sqrt{25·2} =") + mini("5", "Die Wurzel aus 25 ergibt die Zahl vor der Wurzel.", M("·sqrt{2}")) + "</div>",
       '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " gilt:</p>" + fo("sqrt{a^2·b} = a·sqrt{b}") + "<p>Die Quadratzahl " + M("a^2") + " wird zu " + M("a") + " und kommt vor die Wurzel. Die Zahl " + M("b") + " bleibt unter der Wurzel.</p></div>",
-      lab("Was passiert, wenn man nicht die größte Quadratzahl nimmt?") + "<p>Betrachten Sie " + M("sqrt{48}") + ". Sie können zuerst mit der Quadratzahl 4 zerlegen, denn " + M("48 = 4·12") + ":</p>" + fo("sqrt{48} = sqrt{4·12} = sqrt{4}·sqrt{12} = 2sqrt{12}") + "<p>Das ist noch nicht fertig, denn unter der Wurzel steckt wieder eine Quadratzahl: " + M("12 = 4·3") + ". Ziehen Sie noch einmal teilweise die Wurzel:</p>" + fo("2sqrt{12} = 2·sqrt{4·3} = 2·sqrt{4}·sqrt{3}") + fo("= 2·2·sqrt{3} = 4sqrt{3}") + "<p>Wenn Sie gleich mit der größten Quadratzahl 16 zerlegen, sind Sie in einem Schritt fertig:</p>" + fo("sqrt{48} = sqrt{16·3} = 4sqrt{3}") + "<p>Das Ergebnis ist gleich, aber der Weg ist kürzer. Prüfen Sie am Ende immer, ob unter der Wurzel noch eine Quadratzahl als Faktor steckt.</p>"
+      lab("Was passiert, wenn man nicht die größte Quadratzahl nimmt?") + "<p>Betrachten Sie " + M("sqrt{48}") + ". Sie können zuerst mit der Quadratzahl 4 zerlegen, denn " + M("48 = 4·12") + ":</p>" + fo("sqrt{48} = sqrt{4·12} = sqrt{4}·sqrt{12} = 2sqrt{12}") + "<p>Das ist noch nicht fertig, denn unter der Wurzel steckt wieder eine Quadratzahl: " + M("12 = 4·3") + ". Ziehen Sie noch einmal teilweise die Wurzel:</p>" + fo("2sqrt{12} = 2·sqrt{4·3} = 2·2·sqrt{3} = 4sqrt{3}") + "<p>Wenn Sie gleich mit der größten Quadratzahl 16 zerlegen, sind Sie in einem Schritt fertig:</p>" + fo("sqrt{48} = sqrt{16·3} = 4sqrt{3}") + "<p>Das Ergebnis ist gleich, aber der Weg ist kürzer. Prüfen Sie am Ende immer, ob unter der Wurzel noch eine Quadratzahl als Faktor steckt.</p>"
     ],
     achtung: "<strong>Achtung:</strong> Nehmen Sie die <b>größte</b> Quadratzahl, die Faktor ist. Sonst bleibt unter der Wurzel noch eine Quadratzahl stehen und Sie müssen weiter vereinfachen."
   },
