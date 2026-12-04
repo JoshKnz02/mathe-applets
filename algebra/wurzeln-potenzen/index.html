@@ -1015,9 +1015,10 @@ const STATIONS = {
     blocks: [
       '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " ist " + M("root{n}{a}") + " die nicht negative Zahl mit " + M("(root{n}{a})^n = a") + ".</p>" + fo("root{n}{a}·root{n}{b} = root{n}{a·b}") + fo("root{n}{a}:root{n}{b} = root{n}{a:b}") + "<p>für " + M("b > 0") + " bei der Division. Der Wurzelexponent ist bei beiden Wurzeln gleich.</p></div>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Gesucht ist die Zahl, die dreimal mit sich multipliziert 125 ergibt:</p>" + fo("root{3}{125} = 5") + "<p>Denn " + M("5^3 = 125") + ".</p>",
-      lab("Beispiel vom Arbeitsblatt 2") + "<p>Gleicher Wurzelexponent: Multiplizieren Sie unter der Wurzel.</p>" + fo("sqrt{2}·sqrt{8} = sqrt{2·8}"),
-      "<p>Rechnen Sie unter der Wurzel aus und ziehen Sie dann die Wurzel:</p>" + fo("sqrt{2}·sqrt{8} = sqrt{16} = 4"),
-      lab("Beispiel vom Arbeitsblatt 3") + "<p>Bei der Division dividieren Sie unter der Wurzel:</p>" + fo("root{3}{16}:root{3}{2} = root{3}{16:2}") + "<p>Dann ziehen Sie die dritte Wurzel:</p>" + fo("root{3}{16}:root{3}{2} = root{3}{8} = 2")
+      lab("Beispiel vom Arbeitsblatt 2") + "<p>Gleicher Wurzelexponent. Weg 1: Ziehen Sie jede Wurzel einzeln und multiplizieren Sie dann.</p>" + fo("sqrt{4}·sqrt{9} = 2·3 = 6"),
+      "<p>Weg 2: Multiplizieren Sie unter der Wurzel und ziehen Sie dann die Wurzel:</p>" + fo("sqrt{4}·sqrt{9} = sqrt{4·9} = sqrt{36} = 6") + "<p>Beide Wege führen zum gleichen Ergebnis. Es gilt also in beide Richtungen:</p>" + fo("sqrt{4}·sqrt{9} = sqrt{4·9}"),
+      lab("Beispiel vom Arbeitsblatt 3") + "<p>Bei der Division gilt dasselbe. Weg 1: Ziehen Sie jede Wurzel einzeln und dividieren Sie dann.</p>" + fo("root{3}{216}:root{3}{8} = 6:2 = 3"),
+      "<p>Weg 2: Dividieren Sie unter der Wurzel und ziehen Sie dann die dritte Wurzel:</p>" + fo("root{3}{216}:root{3}{8} = root{3}{216:8} = root{3}{27} = 3") + "<p>Beide Wege führen zum gleichen Ergebnis. Es gilt also in beide Richtungen:</p>" + fo("root{3}{216}:root{3}{8} = root{3}{216:8}")
     ],
     achtung: "<strong>Achtung:</strong> Die Regel gilt nur bei <b>gleichem Wurzelexponenten</b>. Eine dritte und eine zweite Wurzel, wie " + M("root{3}{a}·sqrt{b}") + ", lassen sich so nicht zu einer Wurzel zusammenfassen."
   },
