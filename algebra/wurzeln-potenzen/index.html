@@ -63,6 +63,7 @@
   .m .pr { right: 0; }
   .formel { font-size: 1rem; margin: .8rem 0; overflow-x: auto; padding: .55rem 0 .45rem; }
   .formel .m { font-size: 1.22em; }
+  @media (max-width: 420px) { .formel .m { font-size: 1.05em; } }
   .wz { overflow-x: auto; padding: .5rem 0 .4rem; }
   .wz .m { font-size: 1.15em; }
 
@@ -482,7 +483,7 @@ function genA1(o = {}) {
 
 /* ---------- A2 ---------- */
 function genA2(o = {}) {
-  const k = pick(o.inputOnly ? ["teil", "teil", "rein"] : ["teil", "teil", "rein", "mc"]);
+  const k = pick(o.inputOnly ? ["teil"] : ["teil", "teil", "mc"]);
   if (k === "teil") {
     const K = rnd(2, 10), Mm = pick(SQFREE), N = K * K * Mm;
     return {
@@ -490,15 +491,6 @@ function genA2(o = {}) {
       check: kmCheck(K, Mm, { traps: [{ f: (k2, m2) => k2 === K * K && m2 === Mm, tip: "Aus der Wurzel einer Quadratzahl wird die Zahl selbst, nicht ihr Quadrat. Prüfen Sie Ihren Faktor: Quadriert er sich zu einem Teiler der Zahl unter der Wurzel?" }], generic: "Suchen Sie eine Quadratzahl, die Faktor der Zahl unter der Wurzel ist. Zerlegen Sie damit." }),
       sol: weg([`sqrt{${N}} = sqrt{${K * K}·${Mm}} = sqrt{${K * K}}·sqrt{${Mm}} = ${K}sqrt{${Mm}}`]),
       solVals: [String(K), String(Mm)], sv: () => K * Math.sqrt(Mm), meta: { val: Math.sqrt(N) }
-    };
-  }
-  if (k === "rein") {
-    const K = rnd(2, 9), Mm = pick(SQFREE), N = K * K * Mm;
-    return {
-      kind: "input", key: "a2r:" + K + "," + Mm, auftrag: "Nehmen Sie den Faktor unter die Wurzel.", frage: M(K + "sqrt{" + Mm + "}"), form: F.rad1(),
-      check: numCheck(rat(N), { traps: [{ r: rat(K * Mm), tip: "Der Faktor muss quadriert werden: " + M(K + " = sqrt{" + K * K + "}") + "." }], generic: "Schreiben Sie den Faktor als Wurzel: " + M("a = sqrt{a^2}") + ". Dann können Sie unter einer Wurzel zusammenfassen." }),
-      sol: weg([`${K}sqrt{${Mm}} = sqrt{${K}^2}·sqrt{${Mm}} = sqrt{${K * K}·${Mm}} = sqrt{${N}}`]),
-      solVals: [String(N)], sv: () => Math.sqrt(N), meta: { val: K * Math.sqrt(Mm) }
     };
   }
   // Multiple Choice: größte Quadratzahl als Faktor
@@ -769,7 +761,6 @@ const ERR = {
   a2: {
     k2: { d: "Aus der Quadratzahl wurde nicht die Wurzel gezogen, die Quadratzahl selbst steht vor der Wurzel.", why: "Vor die Wurzel kommt die Wurzel aus der Quadratzahl: $sqrt{k²} = k$. Die Quadratzahl selbst, also $k²$, bleibt nicht stehen.", tip: "Vor die Wurzel kommt die Wurzel aus der Quadratzahl, nicht die Quadratzahl selbst." },
     part: { d: "Die Wurzel wurde nicht vollständig vereinfacht.", why: "Unter der Wurzel steckt noch eine Quadratzahl als Faktor. Man sucht die größte Quadratzahl, die ein Teiler ist, und zieht sie ganz heraus. Erst dann ist die Wurzel vereinfacht.", tip: "Unter der Wurzel steckt noch eine Quadratzahl als Faktor. Ziehen Sie weiter." },
-    ins: { d: "Beim Hineinziehen wurde der Faktor nicht quadriert.", why: "Ein Faktor vor der Wurzel kommt quadriert unter die Wurzel: $k·sqrt{m} = sqrt{k²·m}$. Denn $k = sqrt{k²}$.", tip: "Der Faktor kommt quadriert unter die Wurzel, denn $k = sqrt{k²}$." },
     sw: { d: "Die Wurzel wurde aus einer Summe summandenweise gezogen.", why: "Aus einer Summe darf man nicht summandenweise die Wurzel ziehen. $sqrt{a+b}$ ist nicht $sqrt{a}+sqrt{b}$. Zuerst muss man die Summe unter der Wurzel ausrechnen.", tip: "Erst die Summe unter der Wurzel ausrechnen, dann die Wurzel ziehen." }
   },
   a3: {
@@ -824,12 +815,10 @@ const FM = {
   a2: {
     ok: [
       () => { const k = rnd(2, 7), m = pick(SQFREE); return { c: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k}sqrt{${m}}`, l: k * Math.sqrt(m), r: k * Math.sqrt(m), why: "$" + k * k + "$ ist eine Quadratzahl und steckt als Faktor in $" + k * k * m + "$. Aus ihr wird die Wurzel gezogen: $sqrt{" + k * k + "} = " + k + "$." }; },
-      () => { const k = rnd(2, 6), m = pick(SQFREE); return { c: `${k}sqrt{${m}} = sqrt{${k * k}·${m}} = sqrt{${k * k * m}}`, l: k * Math.sqrt(m), r: Math.sqrt(k * k * m), why: "Der Faktor kommt quadriert unter die Wurzel: $" + k + " = sqrt{" + k * k + "}$, also $" + k + "·sqrt{" + m + "} = sqrt{" + k * k + "·" + m + "}$." }; }
     ],
     bad: {
       k2: () => { const k = rnd(3, 7), m = pick(SQFREE); return { c: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k * k}sqrt{${m}}`, l: Math.sqrt(k * k * m), r: k * k * Math.sqrt(m), right: `sqrt{${k * k * m}} = sqrt{${k * k}·${m}} = ${k}sqrt{${m}}`, ans: { k: "km", K: k, M: m } }; },
       part: () => { const p = rnd(2, 3), q = rnd(2, 3), m = pick([2, 3, 5]); return { c: `sqrt{${sq(p * q) * m}} = sqrt{${p * p}·${q * q * m}} = ${p}sqrt{${q * q * m}}`, l: Math.sqrt(sq(p * q) * m), r: p * Math.sqrt(q * q * m), inc: true, right: `sqrt{${sq(p * q) * m}} = ${p}sqrt{${q * q * m}} = ${p}·${q}sqrt{${m}} = ${p * q}sqrt{${m}}`, ans: { k: "km", K: p * q, M: m } }; },
-      ins: () => { const k = rnd(2, 6), m = pick([2, 3, 5, 6, 7]); return { c: `${k}sqrt{${m}} = sqrt{${k * m}}`, l: k * Math.sqrt(m), r: Math.sqrt(k * m), right: `${k}sqrt{${m}} = sqrt{${k * k}·${m}} = sqrt{${k * k * m}}`, ans: { k: "rad1", v: k * k * m } }; },
       sw: () => { const [s1, s2] = pick(SQP), a = Math.sqrt(s1), b = Math.sqrt(s2), S = Math.sqrt(s1 + s2); return { c: `sqrt{${s1}+${s2}} = sqrt{${s1}}+sqrt{${s2}} = ${a}+${b} = ${a + b}`, l: S, r: a + b, right: `sqrt{${s1}+${s2}} = sqrt{${s1 + s2}} = ${S}`, ans: { k: "num", R: rat(S), wr: rat(a + b) } }; }
     }
   },
@@ -956,7 +945,7 @@ function korrTask(sid) {
 // Begründungen für die bisherigen Aufgabentypen (nach Schlüssel oder Station)
 const WHYS = {
   a1: "Bei gleichem Wurzelexponenten gilt $sqrt{a}·sqrt{b} = sqrt{a·b}$ und $sqrt{a}:sqrt{b} = sqrt{a:b}$. Man rechnet unter der Wurzel und zieht danach die Wurzel.",
-  a2: "Man sucht die größte Quadratzahl, die in der Zahl steckt, und zieht aus ihr die Wurzel vor die Wurzel: $sqrt{k²·m} = k·sqrt{m}$. Umgekehrt kommt ein Faktor quadriert unter die Wurzel.",
+  a2: "Man sucht die größte Quadratzahl, die in der Zahl steckt, und zieht aus ihr die Wurzel vor die Wurzel: $sqrt{k²·m} = k·sqrt{m}$.",
   a3: "Nur gleiche Wurzeln lassen sich zusammenfassen: $a·sqrt{m}+b·sqrt{m} = (a+b)·sqrt{m}$. Die Zahl unter der Wurzel bleibt gleich, nur die Faktoren davor werden verrechnet.",
   a4: "Beim Erweitern mit $sqrt{b}$ steht im Nenner $sqrt{b}·sqrt{b} = b$, also keine Wurzel mehr. Zähler und Nenner müssen dabei mit derselben Zahl multipliziert werden.",
   b1: "Die Hochzahl $frac{1}{n}$ bedeutet die $n$-te Wurzel: $a^{frac{1}{n}} = root{n}{a}$.",
@@ -1007,59 +996,73 @@ function genB4mc() {
 const EINTRAG = { a: "Tragen Sie die Regel in Ihre Regelübersicht (Arbeitsblatt S. 1) ein.", b: "Tragen Sie die Regel in Ihre Regelübersicht (Arbeitsblatt S. 2) ein." };
 const lab = t => '<p class="bsplabel">' + t + "</p>";
 const fo = s => '<p class="formel">' + M(s) + "</p>";
-const mini = (ans, tip) => '<span class="mini" data-ans="' + ans + '" data-tip="' + tip.replace(/"/g, "&quot;") + '">' + IN("s", "Ihre Antwort") + '<button type="button" class="btn sm">Prüfen</button><span class="mfb" aria-live="polite"></span></span>';
+const mini = (ans, tip, suf) => '<span class="mini" data-ans="' + ans + '" data-tip="' + tip.replace(/"/g, "&quot;") + '">' + IN("s", "Ihre Antwort") + (suf || "") + '<button type="button" class="btn sm">Prüfen</button><span class="mfb" aria-live="polite"></span></span>';
 
 const STATIONS = {
   a1: {
     teil: "a", kz: "A1", titel: "Wurzeln multiplizieren und dividieren", bsp: "sqrt{2}·sqrt{8} = 4", gen: wrap("a1", genA1),
     blocks: [
-      '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " ist " + M("root{n}{a}") + " die nicht negative Zahl mit " + M("(root{n}{a})^n = a") + ".</p>" + fo("root{n}{a}·root{n}{b} = root{n}{a·b}") + fo("root{n}{a}:root{n}{b} = root{n}{a:b}") + "<p>für " + M("b > 0") + " bei der Division. Der Wurzelexponent ist bei beiden Wurzeln gleich.</p></div>",
+      lab("Was bedeutet das Wurzelzeichen?") + "<p>Die Quadratwurzel kennen Sie schon: " + M("sqrt{9} = 3") + ", denn " + M("3·3 = 9") + ". Man sucht eine Zahl, die mit sich selbst multipliziert die Zahl unter der Wurzel ergibt.</p><p>Probieren Sie es aus:</p>" + '<div class="formel">' + M("sqrt{49} =") + mini("7", "Welche Zahl mit sich selbst multipliziert ergibt 49?") + "</div>",
+      lab("Die n-te Wurzel") + "<p>Die kleine Zahl " + M("n") + " über dem Wurzelzeichen gibt an, wie oft die gesuchte Zahl mit sich selbst multipliziert wird. Bei " + M("root{5}{32}") + " suchen Sie eine Zahl, die fünfmal mit sich selbst multipliziert 32 ergibt:</p>" + fo("2·2·2·2·2 = 32") + "<p>Also ist " + M("root{5}{32} = 2") + ". Bei der Quadratwurzel schreibt man die 2 nicht dazu.</p>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Gesucht ist die Zahl, die dreimal mit sich multipliziert 125 ergibt:</p>" + fo("root{3}{125} = 5") + "<p>Denn " + M("5^3 = 125") + ".</p>",
-      lab("Beispiel vom Arbeitsblatt 2") + "<p>Gleicher Wurzelexponent. Weg 1: Ziehen Sie jede Wurzel einzeln und multiplizieren Sie dann.</p>" + fo("sqrt{4}·sqrt{9} = 2·3 = 6"),
+      lab("Welche Zahlen dürfen unter der Wurzel stehen?") + "<p>Unter der Wurzel steht eine Zahl " + M("a ≥ 0") + ", also null oder eine positive Zahl. Auch das Ergebnis der Wurzel ist nie negativ. Zwar gilt " + M("(-3)^2 = 9") + ", aber " + M("sqrt{9}") + " ist nur " + M("3") + " und nicht " + M("-3") + ".</p>",
+      lab("Wurzelziehen und Potenzieren heben sich auf") + "<p>Wurzelziehen und Potenzieren sind Umkehroperationen, so wie Addieren und Subtrahieren. Zieht man die " + M("n") + "-te Wurzel und potenziert das Ergebnis mit " + M("n") + ", erhält man wieder die Zahl unter der Wurzel:</p>" + fo("(root{3}{125})^3 = 5^3 = 125"),
+      '<div class="regel"><p>Zusammengefasst: Für ' + M("a ≥ 0") + " ist " + M("root{n}{a}") + " die nicht negative Zahl mit</p>" + fo("(root{n}{a})^n = a") + "</div>",
+      lab("Wurzeln multiplizieren: Beispiel vom Arbeitsblatt 2") + "<p>Gleicher Wurzelexponent. Weg 1: Ziehen Sie jede Wurzel einzeln und multiplizieren Sie dann.</p>" + fo("sqrt{4}·sqrt{9} = 2·3 = 6"),
       "<p>Weg 2: Multiplizieren Sie unter der Wurzel und ziehen Sie dann die Wurzel:</p>" + fo("sqrt{4}·sqrt{9} = sqrt{4·9} = sqrt{36} = 6") + "<p>Beide Wege führen zum gleichen Ergebnis. Es gilt also in beide Richtungen:</p>" + fo("sqrt{4}·sqrt{9} = sqrt{4·9}"),
-      lab("Beispiel vom Arbeitsblatt 3") + "<p>Bei der Division gilt dasselbe. Weg 1: Ziehen Sie jede Wurzel einzeln und dividieren Sie dann.</p>" + fo("root{3}{216}:root{3}{8} = 6:2 = 3"),
-      "<p>Weg 2: Dividieren Sie unter der Wurzel und ziehen Sie dann die dritte Wurzel:</p>" + fo("root{3}{216}:root{3}{8} = root{3}{216:8} = root{3}{27} = 3") + "<p>Beide Wege führen zum gleichen Ergebnis. Es gilt also in beide Richtungen:</p>" + fo("root{3}{216}:root{3}{8} = root{3}{216:8}")
+      lab("Wozu braucht man das?") + "<p>Bei " + M("sqrt{2}·sqrt{18}") + " können Sie keine der beiden Wurzeln einzeln glatt ziehen. Unter einer gemeinsamen Wurzel geht es:</p>" + fo("sqrt{2}·sqrt{18} = sqrt{2·18} = sqrt{36} = 6") + "<p>Die Regel hilft also, wenn sich das Ergebnis erst nach dem Zusammenfassen zeigt. Probieren Sie es:</p>" + '<div class="formel">' + M("sqrt{3}·sqrt{12} =") + mini("6", "Multiplizieren Sie 3 mal 12 unter der Wurzel und ziehen Sie dann die Wurzel.") + "</div>",
+      lab("Wurzeln dividieren: Beispiel vom Arbeitsblatt 3") + "<p>Bei der Division gilt dasselbe. Weg 1: Ziehen Sie jede Wurzel einzeln und dividieren Sie dann.</p>" + fo("root{3}{216}:root{3}{8} = 6:2 = 3"),
+      "<p>Weg 2: Dividieren Sie unter der Wurzel und ziehen Sie dann die dritte Wurzel:</p>" + fo("root{3}{216}:root{3}{8} = root{3}{216:8} = root{3}{27} = 3") + "<p>Beide Wege führen zum gleichen Ergebnis. Es gilt also in beide Richtungen:</p>" + fo("root{3}{216}:root{3}{8} = root{3}{216:8}"),
+      lab("Wozu braucht man das?") + "<p>Bei " + M("sqrt{72}:sqrt{2}") + " ist keine der Wurzeln einzeln glatt zu ziehen. Unter einer gemeinsamen Wurzel schon:</p>" + fo("sqrt{72}:sqrt{2} = sqrt{72:2} = sqrt{36} = 6") + "<p>Probieren Sie es:</p>" + '<div class="formel">' + M("sqrt{50}:sqrt{2} =") + mini("5", "Dividieren Sie 50 durch 2 unter der Wurzel und ziehen Sie dann die Wurzel.") + "</div>",
+      '<div class="regel"><p>Regel für ' + M("a, b ≥ 0") + " und denselben Wurzelexponenten " + M("n") + ":</p>" + fo("root{n}{a}·root{n}{b} = root{n}{a·b}") + fo("root{n}{a}:root{n}{b} = root{n}{a:b}") + "<p>Bei der Division muss " + M("b > 0") + " sein, denn durch 0 darf man nicht teilen. Sie dürfen also beide Wurzeln einzeln ziehen oder zuerst unter einer Wurzel zusammenfassen. Das Ergebnis ist gleich.</p></div>"
     ],
     achtung: "<strong>Achtung:</strong> Die Regel gilt nur bei <b>gleichem Wurzelexponenten</b>. Eine dritte und eine zweite Wurzel, wie " + M("root{3}{a}·sqrt{b}") + ", lassen sich so nicht zu einer Wurzel zusammenfassen."
   },
   a2: {
-    teil: "a", kz: "A2", titel: "Teilweise Wurzelziehen und Faktor unter die Wurzel", bsp: "sqrt{72} = 6sqrt{2}", gen: wrap("a2", genA2),
+    teil: "a", kz: "A2", titel: "Teilweise Wurzelziehen", bsp: "sqrt{72} = 6sqrt{2}", gen: wrap("a2", genA2),
     blocks: [
-      '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " gilt:</p>" + fo("sqrt{a^2·b} = a·sqrt{b}") + "<p>und umgekehrt</p>" + fo("a·sqrt{b} = sqrt{a^2·b}") + "</div>",
-      lab("Beispiel vom Arbeitsblatt 1: teilweise Wurzelziehen") + "<p>Suchen Sie in 72 einen Faktor, der eine Quadratzahl ist (hier 36):</p>" + fo("sqrt{72} = sqrt{36·2}"),
-      "<p>Ziehen Sie die Wurzel aus dem Quadratzahl-Faktor:</p>" + fo("sqrt{72} = sqrt{36·2} = 6sqrt{2}"),
-      lab("Beispiel vom Arbeitsblatt 2: Faktor unter die Wurzel") + "<p>Der Faktor wird quadriert und kommt unter die Wurzel:</p>" + fo("3sqrt{2} = sqrt{3^2·2}"),
-      "<p>Rechnen Sie unter der Wurzel aus:</p>" + fo("3sqrt{2} = sqrt{9·2} = sqrt{18}")
+      lab("Warum vereinfacht man Wurzeln?") + "<p>Eine Wurzel wie " + M("sqrt{72}") + " ist keine ganze Zahl. Man kann sie aber einfacher schreiben, wenn unter der Wurzel ein Faktor steht, der eine Quadratzahl ist (1, 4, 9, 16, 25, 36, …). Aus dieser Quadratzahl lässt sich die Wurzel ziehen. Das macht Terme kürzer und ist die Voraussetzung, um später Wurzeln zu addieren (Station A3).</p>",
+      lab("Beispiel vom Arbeitsblatt 1: teilweise Wurzelziehen") + "<p>Suchen Sie in 72 einen Faktor, der eine Quadratzahl ist. Hier passt 36, denn " + M("72 = 36·2") + ":</p>" + fo("sqrt{72} = sqrt{36·2}"),
+      "<p>Mit der Regel aus A1 zerlegen Sie die Wurzel aus dem Produkt in ein Produkt von Wurzeln. Dann ziehen Sie die Wurzel aus der Quadratzahl:</p>" + fo("sqrt{72} = sqrt{36·2} = sqrt{36}·sqrt{2} = 6sqrt{2}") + "<p>Probieren Sie es:</p>" + '<div class="formel">' + M("sqrt{50} = sqrt{25·2} =") + mini("5", "Die Wurzel aus 25 ergibt die Zahl vor der Wurzel.", M("·sqrt{2}")) + "</div>",
+      '<div class="regel"><p>Für ' + M("a, b ≥ 0") + " gilt:</p>" + fo("sqrt{a^2·b} = a·sqrt{b}") + "<p>Die Quadratzahl " + M("a^2") + " wird zu " + M("a") + " und kommt vor die Wurzel. Die Zahl " + M("b") + " bleibt unter der Wurzel.</p></div>",
+      lab("Was passiert, wenn man nicht die größte Quadratzahl nimmt?") + "<p>Betrachten Sie " + M("sqrt{48}") + ". Sie können zuerst mit der Quadratzahl 4 zerlegen, denn " + M("48 = 4·12") + ":</p>" + fo("sqrt{48} = sqrt{4·12} = sqrt{4}·sqrt{12} = 2sqrt{12}") + "<p>Das ist noch nicht fertig, denn unter der Wurzel steckt wieder eine Quadratzahl: " + M("12 = 4·3") + ". Ziehen Sie noch einmal teilweise die Wurzel:</p>" + fo("2sqrt{12} = 2·sqrt{4·3} = 2·2·sqrt{3} = 4sqrt{3}") + "<p>Wenn Sie gleich mit der größten Quadratzahl 16 zerlegen, sind Sie in einem Schritt fertig:</p>" + fo("sqrt{48} = sqrt{16·3} = 4sqrt{3}") + "<p>Das Ergebnis ist gleich, aber der Weg ist kürzer. Prüfen Sie am Ende immer, ob unter der Wurzel noch eine Quadratzahl als Faktor steckt.</p>"
     ],
-    achtung: "<strong>Achtung:</strong> Nehmen Sie die <b>größte</b> Quadratzahl, die Faktor ist. Sonst bleibt unter der Wurzel noch eine Quadratzahl stehen und Sie müssen weiter vereinfachen. Beim Faktor unter die Wurzel muss der Faktor <b>quadriert</b> werden."
+    achtung: "<strong>Achtung:</strong> Nehmen Sie die <b>größte</b> Quadratzahl, die Faktor ist. Sonst bleibt unter der Wurzel noch eine Quadratzahl stehen und Sie müssen weiter vereinfachen."
   },
   a3: {
     teil: "a", kz: "A3", titel: "Wurzeln addieren und subtrahieren", bsp: "8sqrt{5}+7sqrt{5} = 15sqrt{5}", gen: wrap("a3", genA3),
     blocks: [
-      '<div class="regel"><p>Gleiche Wurzeln fasst man zusammen wie gleiche Variablen:</p>' + fo("r sqrt{b}+s sqrt{b} = (r+s)sqrt{b}") + "<p>Außerdem gilt für alle " + M("x ∈ ℝ") + ":</p>" + fo("sqrt{x^2} = |x|") + "</div>",
-      lab("Beispiel vom Arbeitsblatt 1") + "<p>Gleiche Wurzel " + M("sqrt{5}") + ": Rechnen Sie die Zahlen davor zusammen.</p>" + fo("8sqrt{5}+7sqrt{5} = (8+7)sqrt{5} = 15sqrt{5}"),
-      lab("Beispiel vom Arbeitsblatt 2") + "<p>Unter der Wurzel darf man nicht addieren:</p>" + fo("sqrt{9}+sqrt{16} = 3+4 = 7") + "<p>aber</p>" + fo("sqrt{25} = 5"),
-      lab("Beispiel vom Arbeitsblatt 3") + "<p>Die Wurzel ist nie negativ. Erst quadrieren, dann die Wurzel ziehen:</p>" + fo("sqrt{(-3)^2} = sqrt{9} = 3")
+      lab("Gleiche Wurzeln zusammenfassen") + "<p>Eine Wurzel wie " + M("sqrt{5}") + " verhält sich beim Addieren wie eine Variable. So wie " + M("8x+7x = 15x") + " gilt, zählen Sie auch hier, wie oft die Wurzel vorkommt.</p>",
+      lab("Beispiel vom Arbeitsblatt 1") + "<p>Gleiche Wurzel " + M("sqrt{5}") + ": Rechnen Sie die Zahlen davor zusammen.</p>" + fo("8sqrt{5}+7sqrt{5} = (8+7)sqrt{5} = 15sqrt{5}") + "<p>Probieren Sie es:</p>" + '<div class="formel">' + M("3sqrt{2}+4sqrt{2} =") + mini("7", "Zählen Sie: 3 + 4. Die Wurzel bleibt stehen.", M("·sqrt{2}")) + "</div>",
+      '<div class="regel"><p>Gleiche Wurzeln fasst man zusammen wie gleiche Variablen:</p>' + fo("r sqrt{b}+s sqrt{b} = (r+s)sqrt{b}") + "<p>Nur die Zahlen vor der Wurzel werden verrechnet. Die Wurzel selbst bleibt unverändert stehen.</p></div>",
+      '<div class="achtung"><p><strong>Achtung:</strong> Zusammenfassen darf man nur <b>gleiche</b> Wurzeln. Die Zahl unter der Wurzel und der Wurzelexponent müssen übereinstimmen.</p><p>Verschiedene Zahlen unter der Wurzel:</p>' + fo("3sqrt{5}+7sqrt{3}") + "<p>Hier stehen " + M("5") + " und " + M("3") + " unter der Wurzel. Der Ausdruck lässt sich nicht zusammenfassen.</p><p>Verschiedene Wurzelexponenten:</p>" + fo("3root{3}{5}+3root{6}{5}") + "<p>Hier sind die Wurzelexponenten " + M("3") + " und " + M("6") + ". Auch das lässt sich nicht zusammenfassen. Beide Ausdrücke bleiben so stehen.</p></div>",
+      lab("Beispiel vom Arbeitsblatt 2: Achtung bei Summen") + "<p>Unter der Wurzel darf man nicht addieren. Für Produkte gibt es eine Regel (Station A1), für Summen nicht. Rechnen Sie nach:</p>" + fo("sqrt{9}+sqrt{16} = 3+4 = 7") + "<p>aber</p>" + fo("sqrt{9+16} = sqrt{25} = 5") + "<p>Die beiden Ergebnisse sind verschieden. Es gilt also " + M("sqrt{a}+sqrt{b} ≠ sqrt{a+b}") + ".</p>",
+      lab("Was ist der Betrag?") + "<p>Der Betrag einer Zahl ist ihr Abstand von der Null auf der Zahlengeraden. Er ist deshalb nie negativ. Man schreibt ihn mit senkrechten Strichen und lässt dabei das Vorzeichen einfach weg:</p>" + fo("|3| = 3") + fo("|-3| = 3") + "<p>Probieren Sie es:</p>" + '<div class="formel">' + M("|-7| =") + mini("7", "Der Betrag ist der Abstand von der Null und nie negativ.") + "</div>",
+      lab("Wurzel aus einem Quadrat") + "<p>Die Wurzel ist nie negativ, aber " + M("x") + " kann negativ sein. Setzen Sie zum Beispiel " + M("x = -3") + " ein: Erst quadrieren, dann die Wurzel ziehen. Heraus kommt " + M("3") + ", also der Betrag von " + M("-3") + ", nicht " + M("-3") + " selbst.</p>",
+      lab("Beispiel vom Arbeitsblatt 3") + "<p>Erst quadrieren, dann die Wurzel ziehen:</p>" + fo("sqrt{(-3)^2} = sqrt{9} = 3"),
+      '<div class="regel"><p>Für alle ' + M("x ∈ ℝ") + " gilt:</p>" + fo("sqrt{x^2} = |x|") + "<p>Wurzelziehen und Quadrieren heben sich nur dann auf, wenn " + M("x ≥ 0") + " ist. Sonst bleibt der Betrag.</p></div>"
     ],
     achtung: "<strong>Achtung:</strong> " + M("sqrt{a}+sqrt{b} ≠ sqrt{a+b}") + ". Probieren Sie es mit 9 und 16. Zusammenfassen können Sie nur <b>gleiche</b> Wurzeln. Manchmal werden Wurzeln erst durch teilweises Wurzelziehen gleich, z. B. " + M("sqrt{8} = 2sqrt{2}") + "."
   },
   a4: {
     teil: "a", kz: "A4", titel: "Bonus: Wurzel im Nenner beseitigen", bonus: true, bsp: "frac{1}{sqrt{2}} = frac{sqrt{2}}{2}", gen: wrap("a4", genA4),
     blocks: [
-      '<div class="regel"><p>Bonus, freiwillig. Eine Wurzel im Nenner beseitigt man durch Erweitern mit dieser Wurzel:</p>' + fo("frac{a}{sqrt{b}} = frac{a·sqrt{b}}{b}") + "</div>",
+      lab("Warum die Wurzel aus dem Nenner entfernen?") + "<p>Bonus, freiwillig. Mit einer Wurzel im Nenner lässt sich schlecht weiterrechnen, zum Beispiel beim Zusammenfassen von Brüchen. Deshalb bringt man die Wurzel aus dem Nenner heraus.</p><p>Dazu nutzen Sie zwei Dinge. Erstens ändert Erweitern den Wert eines Bruchs nicht, wenn man Zähler und Nenner mit derselben Zahl multipliziert, zum Beispiel " + M("frac{1}{2} = frac{2}{4}") + ". Zweitens gilt " + M("sqrt{b}·sqrt{b} = b") + ", denn Wurzelziehen und Quadrieren heben sich auf.</p>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Erweitern Sie mit " + M("sqrt{2}") + ". Im Nenner steht dann " + M("sqrt{2}·sqrt{2} = 2") + ".</p>" + fo("frac{1}{sqrt{2}} = frac{1·sqrt{2}}{sqrt{2}·sqrt{2}} = frac{sqrt{2}}{2}"),
-      lab("Beispiel vom Arbeitsblatt 2") + "<p>Nach dem Erweitern kürzen Sie, wenn möglich:</p>" + fo("frac{6}{sqrt{3}} = frac{6sqrt{3}}{3} = 2sqrt{3}")
+      lab("Beispiel vom Arbeitsblatt 2") + "<p>Nach dem Erweitern kürzen Sie, wenn möglich:</p>" + fo("frac{6}{sqrt{3}} = frac{6sqrt{3}}{3} = 2sqrt{3}"),
+      '<div class="regel"><p>Eine Wurzel im Nenner beseitigt man durch Erweitern mit dieser Wurzel:</p>' + fo("frac{a}{sqrt{b}} = frac{a·sqrt{b}}{sqrt{b}·sqrt{b}} = frac{a·sqrt{b}}{b}") + "<p>für " + M("b > 0") + ".</p></div>"
     ],
     achtung: null
   },
   b1: {
     teil: "b", kz: "B1", titel: "Hochzahl 1/2, 1/3, …: Wurzel als Potenz", titelH: "Hochzahl " + M("frac{1}{2}") + ", " + M("frac{1}{3}") + ", …: Wurzel als Potenz", bsp: "9^{frac{1}{2}} = 3", gen: wrap("b1", genB1),
     blocks: [
-      lab("Schritt 1") + "<p>Das Potenzgesetz soll auch gelten, wenn der Exponent ein Bruch ist:</p>" + fo("(a^r)^s = a^{r·s}"),
+      lab("Was soll ein Bruch im Exponenten bedeuten?") + "<p>Bisher kennen Sie nur ganze Zahlen im Exponenten: " + M("a^3 = a·a·a") + ". Einen halben oder drittel Faktor gibt es nicht. Deshalb legt man fest, was " + M("a^{frac{1}{2}}") + " bedeuten soll, und zwar so, dass die bekannten Potenzgesetze weiter gelten. Ein Bruch mit dem Zähler 1 heißt Stammbruch.</p>",
+      lab("Schritt 1") + "<p>Das Potenzgesetz für Potenzen von Potenzen soll auch gelten, wenn der Exponent ein Bruch ist:</p>" + fo("(a^r)^s = a^{r·s}"),
       lab("Schritt 2") + "<p>Probieren Sie es mit " + M("9^{frac{1}{2}}") + " aus. Quadrieren Sie die Potenz:</p>" + '<div class="formel">' + M("(9^{frac{1}{2}})^2 = 9^{frac{1}{2}·2} = 9^1 =") + mini("9", "Rechnen Sie im Exponenten " + M("frac{1}{2}·2") + ".") + "</div>",
       lab("Schritt 3") + "<p>Das Quadrat von " + M("9^{frac{1}{2}}") + " ist also 9. Also ist " + M("9^{frac{1}{2}}") + " die positive Zahl, deren Quadrat 9 ist:</p>" + fo("9^{frac{1}{2}} = 3 = sqrt{9}"),
       lab("Schritt 4") + "<p>Ebenso: " + M("(8^{frac{1}{3}})^3 = 8^{frac{1}{3}·3} = 8^1 = 8") + ". Also ist " + M("8^{frac{1}{3}}") + " die Zahl, deren dritte Potenz 8 ist:</p>" + fo("8^{frac{1}{3}} = root{3}{8} = 2"),
-      '<div class="regel">' + lab("Schritt 5: Regel") + fo("a^{frac{1}{n}} = root{n}{a}") + "<p>für " + M("a > 0") + ".</p></div>",
+      '<div class="regel">' + lab("Schritt 5: Regel") + fo("a^{frac{1}{n}} = root{n}{a}") + "<p>für " + M("a > 0") + ". Der Nenner des Stammbruchs wird zum Wurzelexponenten.</p></div>",
       lab("Beispiel vom Arbeitsblatt") + fo("1024^{frac{1}{5}} = root{5}{1024} = 4") + "<p>Denn " + M("4^5 = 1024") + ".</p>"
     ],
     achtung: "<strong>Achtung:</strong> Der Exponent " + M("frac{1}{n}") + " ist kein Faktor. " + M("9^{frac{1}{2}}") + " ist nicht " + M("frac{9}{2}") + ", sondern die Zahl, die zum Quadrat 9 ergibt."
@@ -1067,6 +1070,8 @@ const STATIONS = {
   b2: {
     teil: "b", kz: "B2", titel: "Potenz und Wurzel, ohne Taschenrechner berechnen", bsp: "27^{frac{2}{3}} = 9", gen: wrap("b2", genB2),
     blocks: [
+      lab("Beliebige Brüche im Exponenten") + "<p>Ein beliebiger Bruch lässt sich in einen Stammbruch und eine ganze Zahl zerlegen, zum Beispiel " + M("frac{2}{3} = frac{1}{3}·2") + ". Mit dem Potenzgesetz " + M("(a^r)^s = a^{r·s}") + " und der Regel aus B1 folgt:</p>" + fo("a^{frac{2}{3}} = (a^{frac{1}{3}})^2 = (root{3}{a})^2"),
+      lab("Negative Exponenten") + "<p>Bei ganzen Zahlen kennen Sie das schon: " + M("2^{-2} = frac{1}{2^2} = frac{1}{4}") + ". Ein Minus im Exponenten bedeutet den Kehrwert. Das gilt auch bei Brüchen im Exponenten.</p>",
       '<div class="regel"><p>Für ' + M("a > 0") + ":</p>" + fo("a^{frac{m}{n}} = root{n}{a^m} = (root{n}{a})^m") + fo("a^{-frac{m}{n}} = frac{1}{a^{frac{m}{n}}}") + "<p><b>Merkhilfe: Der Nenner wird zum Wurzelexponenten, der Zähler zur Hochzahl.</b></p></div>",
       lab("Beispiel vom Arbeitsblatt 1") + "<p>Erst die Wurzel ziehen, dann potenzieren. Die Zahlen bleiben klein:</p>" + fo("27^{frac{2}{3}} = (root{3}{27})^2 = 3^2 = 9"),
       lab("Beispiel vom Arbeitsblatt 2") + "<p>Das Minus im Exponenten bedeutet Kehrwert:</p>" + fo("16^{-frac{3}{4}} = frac{1}{16^{frac{3}{4}}} = frac{1}{(root{4}{16})^3}") + fo("frac{1}{(root{4}{16})^3} = frac{1}{2^3} = frac{1}{8}"),
@@ -1077,6 +1082,7 @@ const STATIONS = {
   b3: {
     teil: "b", kz: "B3", titel: "Wurzelterme vereinfachen", bsp: "sqrt{a}·root{3}{a} = a^{frac{5}{6}}", gen: wrap("b3", genB3),
     blocks: [
+      lab("Wozu braucht man das?") + "<p>Bei " + M("sqrt{a}·root{3}{a}") + " haben die Wurzeln verschiedene Wurzelexponenten. Die Regeln aus Teil A (Station A1) greifen dann nicht. Als Potenzen mit gleicher Basis " + M("a") + " lassen sich die Terme aber mit den Potenzgesetzen zusammenfassen.</p>",
       '<div class="regel"><p>Vorgehen in drei Schritten:</p><ol style="margin:0 0 .4rem;padding-left:1.3rem"><li>Wurzeln als Potenzen schreiben.</li><li>Potenzgesetze anwenden.</li><li>Ergebnis ggf. wieder als Wurzel schreiben.</li></ol>' +
         '<details class="nachschlagen"><summary>Potenzgesetze zum Nachschlagen</summary><ul><li>' + M("a^r·a^s = a^{r+s}") + "</li><li>" + M("a^r:a^s = a^{r-s}") + "</li><li>" + M("(a^r)^s = a^{r·s}") + "</li><li>" + M("a^r·b^r = (a·b)^r") + "</li><li>" + M("a^r:b^r = (a:b)^r") + "</li></ul></details></div>",
       lab("Beispiel vom Arbeitsblatt, Schritt 1") + "<p>Wurzeln als Potenzen schreiben:</p>" + fo("sqrt{a}·root{3}{a} = a^{frac{1}{2}}·a^{frac{1}{3}}"),
@@ -1088,7 +1094,7 @@ const STATIONS = {
   b4: {
     teil: "b", kz: "B4", titel: "Warum a > 0? und Abschluss-Check", bsp: '(-8)^{frac{1}{3}} = "?"', gen: null, need: 8,
     blocks: [
-      '<div class="regel"><p>Lena und Tom berechnen denselben Ausdruck.</p><p><b>Lena:</b></p><div class="wz">' + M("(-8)^{frac{1}{3}} = root{3}{-8} = -2") + '</div><p style="margin-top:.6rem"><b>Tom:</b></p><div class="wz">' + M("(-8)^{frac{1}{3}} = (-8)^{frac{2}{6}}") + '</div><div class="wz">' + M("= root{6}{(-8)^2} = root{6}{64} = 2") + "</div><p>Beide Rechnungen sind in sich richtig. <b>Wo ist das Problem?</b></p></div>",
+      '<div class="regel"><p>Bei Brüchen im Exponenten soll das Ergebnis nicht davon abhängen, wie man den Bruch schreibt. So sind ' + M("frac{1}{3}") + " und " + M("frac{2}{6}") + ' derselbe Bruch. Prüfen Sie, ob das auch bei einer negativen Basis klappt.</p><p>Lena und Tom berechnen denselben Ausdruck.</p><p><b>Lena:</b></p><div class="wz">' + M("(-8)^{frac{1}{3}} = root{3}{-8} = -2") + '</div><p style="margin-top:.6rem"><b>Tom:</b></p><div class="wz">' + M("(-8)^{frac{1}{3}} = (-8)^{frac{2}{6}}") + '</div><div class="wz">' + M("= root{6}{(-8)^2} = root{6}{64} = 2") + "</div><p>Beide Rechnungen sind in sich richtig. <b>Wo ist das Problem?</b></p></div>",
       '<div class="b4mc"></div>'
     ],
     eintragText: "Tragen Sie in Ihre Regelübersicht (Arbeitsblatt S. 2) ein, dass " + M("a^{frac{m}{n}}") + " nur für " + M("a > 0") + " festgelegt wird.",
