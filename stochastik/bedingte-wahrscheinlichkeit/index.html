@@ -201,7 +201,7 @@ details.aufklapp > div { padding: var(--space-2) 0 0; }
 
 /* Baumdiagramm */
 .baum { position: relative; width: 100%; height: 360px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
-.baum.mitlab { height: 440px; }
+.baum.mitlab { height: 500px; }
 .baum svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .baum line { stroke: var(--color-text); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 .baum line.hi { stroke: var(--color-primary); stroke-width: 5; }
@@ -224,6 +224,7 @@ details.aufklapp > div { padding: var(--space-2) 0 0; }
 .slot { border: 2px dashed var(--color-control-border); background: var(--color-surface); padding: 0; }
 .slot.bereit { border-color: var(--color-primary); background: var(--color-primary-soft); }
 .slot.belegt { border-style: solid; border-color: var(--color-text); }
+.slot.ziel { border: 3px solid var(--color-warning); background: var(--color-warning-soft); }
 .wert.hi { background: var(--color-primary-soft); border: 2px solid var(--color-primary); line-height: 34px; }
 td.z .wert { background: var(--d1-soft); border: 2px solid var(--graph-d1); line-height: 34px; }
 td.n .wert { background: var(--d2-soft); border: 2px solid var(--graph-d2); line-height: 34px; }
@@ -238,6 +239,8 @@ table.tafel { border-collapse: collapse; width: 100%; max-width: 560px; backgrou
 .tafel th { font: 600 1.1rem var(--font-math); background: var(--color-surface-subtle); }
 .tafel tr > :first-child { width: 17%; }
 .tafel td.ecke { background: var(--color-surface-subtle); }
+.tafel .mname { display: block; margin-top: 2px; font: 400 12px/15px var(--font-ui); color: var(--color-text-secondary); hyphens: auto; overflow-wrap: anywhere; }
+.tafel.namen tr > :first-child { width: 24%; }
 .tafel td.innen { background: #EEF1F6; }
 .tafel td.ges { font: 600 1.05rem var(--font-math); }
 .tafel td .lab { position: static; display: block; margin-bottom: 3px; }
@@ -482,7 +485,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
 
 <div id="v-g4" data-titel="Welche Darstellung passt?" hidden>
   <div class="kopfplatz"></div>
-  <p>Dieselbe Situation lässt sich auf drei Arten darstellen. Alle drei enthalten dieselbe Information. Entscheidend ist, <b>wo sich die gegebenen Angaben direkt eintragen lassen</b>.</p>
+  <p>Dieselbe Situation lässt sich auf drei Arten darstellen. Alle drei enthalten dieselbe Information, möglich sind also immer alle. Für einen guten Start entscheidend ist, <b>wo sich die gegebenen Angaben direkt eintragen lassen</b> und wie wenig Sie dafür rechnen müssen.</p>
   <section class="karte" aria-labelledby="g4-ent">
     <h2 id="g4-ent">Darstellungen vergleichen</h2>
     <p class="auftrag">Suchen Sie die Werte 0,05 und 0,9 in allen drei Darstellungen. Wo stehen sie, wo fehlen sie?</p>
@@ -500,8 +503,9 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
     <p class="karte-kopf" id="g4-merke">Merke: So entscheiden Sie</p>
     <ol>
       <li>Prüfen Sie jede Angabe: Bezieht sie sich auf <b>alle</b> oder nur auf eine <b>Teilgruppe</b>? Hinweise auf eine Teilgruppe: „von den …“, „unter den …“, „bei den …“, „falls …“, „wenn …“.</li>
-      <li>Gibt es eine Angabe zu einer Teilgruppe (bedingte Wahrscheinlichkeit), wählen Sie das <b>Baumdiagramm</b>. Auf die <b>1. Stufe</b> kommt das Merkmal, das die Teilgruppe beschreibt (die Bedingung).</li>
-      <li>Beziehen sich alle Angaben auf alle (ein einzelnes Merkmal oder „… und …“), wählen Sie die <b>Vierfeldertafel</b>.</li>
+      <li>Gibt es eine Angabe zu einer Teilgruppe (bedingte Wahrscheinlichkeit), starten Sie meist am besten mit dem <b>Baumdiagramm</b>. Auf die <b>1. Stufe</b> kommt das Merkmal, das die Teilgruppe beschreibt (die Bedingung).</li>
+      <li>Beziehen sich alle Angaben auf alle (ein einzelnes Merkmal oder „… und …“), starten Sie mit der <b>Vierfeldertafel</b>.</li>
+      <li>Sonderfall: Sind <b>beide</b> Merkmale mit ihrem Anteil an allen gegeben und dazu eine bedingte Angabe, ist die Vierfeldertafel <b>genauso gut</b>. Die bedingte Angabe rechnen Sie mit einer Multiplikation in ein inneres Feld um, zum Beispiel <span class="m">P(<i>d</i> ∩ <i>a</i>) = P(<i>d</i>) · P<sub><i>d</i></sub>(<i>a</i>)</span>.</li>
       <li>Was im gewählten Diagramm keinen Platz hat, tragen Sie in die andere Darstellung ein. Dann wechseln Sie zwischen Baum und Tafel hin und her.</li>
     </ol>
   </section>
@@ -538,7 +542,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
   <section class="karte" aria-labelledby="g6-ab">
     <h2 id="g6-ab">Vier Schritte je Aufgabe</h2>
     <ol>
-      <li><b>Darstellung wählen:</b> Baumdiagramm (mit welchem Merkmal zuerst?) oder Vierfeldertafel.</li>
+      <li><b>Darstellung wählen:</b> Womit starten Sie am besten? Baumdiagramm (mit welchem Merkmal zuerst?) oder Vierfeldertafel. Wenn Sie unsicher sind, ordnen Sie zuerst die Angaben ein.</li>
       <li><b>Angaben einsetzen:</b> Tippen Sie eine Angabe an und dann das Feld, in das sie gehört.</li>
       <li><b>Vervollständigen:</b> Ergänzen Sie Baumdiagramm und Vierfeldertafel mit den Rechenregeln.</li>
       <li><b>Fragen beantworten:</b> Erst die Schreibweise wählen, dann den Wert berechnen.</li>
@@ -701,10 +705,12 @@ function tafelHTML(ctx, zelle, o = {}) {
     const tag = m === 'z' ? '<span class="tag">Zähler</span>' : m === 'n' ? '<span class="tag">Nenner</span>' : '';
     return '<td class="' + (f.art === 'innen' ? 'innen ' : '') + m + '" data-f="' + id + '">' + lab + zelle(f) + tag + '</td>';
   };
-  let h = '<table class="tafel ' + (o.klasse || '') + '"' + (o.label ? ' aria-label="' + o.label + '"' : '') + '>';
-  h += '<tr><td class="ecke"></td><th scope="col">' + sym(ctx, ev('c', 1)) + '</th><th scope="col">' + sym(ctx, ev('c', 0)) + '</th><th scope="col"><span class="sr">Summe</span></th></tr>';
-  h += '<tr><th scope="row">' + sym(ctx, ev('r', 1)) + '</th>' + td('x_11') + td('x_10') + td('xr_1') + '</tr>';
-  h += '<tr><th scope="row">' + sym(ctx, ev('r', 0)) + '</th>' + td('x_01') + td('x_00') + td('xr_0') + '</tr>';
+  const namen = ctx.col.ja && o.klasse !== 'mini';
+  const kopf = e => sym(ctx, e) + (namen ? '<span class="mname">' + wort(ctx, e) + '</span>' : '');
+  let h = '<table class="tafel ' + (o.klasse || '') + (namen ? ' namen' : '') + '"' + (o.label ? ' aria-label="' + o.label + '"' : '') + '>';
+  h += '<tr><td class="ecke"></td><th scope="col">' + kopf(ev('c', 1)) + '</th><th scope="col">' + kopf(ev('c', 0)) + '</th><th scope="col"><span class="sr">Summe</span></th></tr>';
+  h += '<tr><th scope="row">' + kopf(ev('r', 1)) + '</th>' + td('x_11') + td('x_10') + td('xr_1') + '</tr>';
+  h += '<tr><th scope="row">' + kopf(ev('r', 0)) + '</th>' + td('x_01') + td('x_00') + td('xr_0') + '</tr>';
   h += '<tr><th scope="row"><span class="sr">Summe</span></th>' + td('xc_1') + td('xc_0') + '<td class="ges">1</td></tr>';
   return h + '</table>';
 }
@@ -1104,6 +1110,7 @@ let A = null; // Zustand der offenen Aufgabe
 const gezeigt = new Set(); // Aufgaben, bei denen eine Lösung angezeigt wurde
 function neuerZustand(t) {
   return { t, schritt: 1, wahl: null, wahlMsg: '', platz: {}, fest: {}, sel: null, platzMsg: '', werte: {}, ok: {}, bad: {}, msg: '', tipp: null, tippStufe: 0, lab: false,
+    start: null, ord: null, miss: {}, ziel: {},
     fragen: t.fragen.map(fr => ({ opts: mischen(optionen(t, fr.q)), notaOk: false, notaMsg: '', wahl: null, eingabe: '', fertig: false, msg: '', tipp: false, geloest: false })) };
 }
 function mischen(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -1119,6 +1126,33 @@ function oeffne(id) {
 function darstText(t, d) {
   if (d === 'tafel') return 'Vierfeldertafel';
   return 'Baumdiagramm mit <span class="m">' + sym(t, ev(d, 1)) + '</span> / <span class="m">' + sym(t, ev(d, 0)) + '</span> auf der 1. Stufe';
+}
+// Gute Startdarstellungen. Baum und Tafel sind gleich gut, wenn beide Merkmale mit ihrem Anteil an allen
+// gegeben sind und dazu eine bedingte Angabe: In der Tafel genügt dann eine Multiplikation.
+function gutStarts(t) {
+  const m = new Set(t.gegeben.filter(g => g.q.t === 'm').map(g => g.q.a.side));
+  const bedingt = t.gegeben.some(g => g.q.t === 'c');
+  return bedingt && m.size === 2 && t.darst !== 'tafel' ? [t.darst, 'tafel'] : [t.darst];
+}
+function warumTafel(t) {
+  const c = t.gegeben.find(g => g.q.t === 'c').q;
+  return 'Beide Merkmale sind mit ihrem Anteil an allen gegeben. Diese Werte stehen am Rand der Vierfeldertafel. Die bedingte Angabe hat in der Tafel kein eigenes Feld, aber eine Multiplikation genügt: ' + notaM(t, notaJT(t, qj(c.a, c.b))) + ' = ' + notaM(t, qm(c.a)) + ' · ' + notaM(t, c) + '. Die bedingte Angabe selbst tragen Sie dafür in den Baum ein. Danach fehlen in der Tafel nur noch Summen und Differenzen. Mit dem Baumdiagramm zu starten, wäre ebenso gut gewesen.';
+}
+function ordHTML(t) {
+  let h = '<div class="ordnen"><p class="unter" style="margin-top:var(--space-4)">Angaben einordnen</p><p>Bezieht sich die Angabe auf <b>alle</b> oder nur auf eine <b>Teilgruppe</b> („von den …“, „unter den …“, „bei den …“)?</p>';
+  t.gegeben.forEach((g, i) => {
+    const w = A.ord[i], richtig = g.q.t === 'c' ? 'grp' : 'alle';
+    const b = (v, l) => '<button type="button" class="chip" data-act="ord" data-i="' + i + '" data-w="' + v + '" id="ord' + i + v + '" aria-pressed="' + (w === v) + '">' + l + '</button>';
+    h += '<div class="test"><p>„' + g.txt + '“</p><div class="chips" role="group" aria-label="Angabe ' + (i + 1) + ' einordnen">' + b('alle', 'Anteil an allen') + b('grp', 'Anteil in einer Gruppe') + '</div><div aria-live="polite">';
+    if (w === richtig) h += fb('gut', 'Richtig.', '<p>' + (g.q.t === 'c' ? 'Eine bedingte Wahrscheinlichkeit: Sie bezieht sich nur auf eine Teilgruppe und gehört an einen Ast der 2. Stufe.' : g.q.t === 'j' ? 'Ein Anteil an allen mit zwei Merkmalen („… und …“): inneres Feld der Tafel oder Ende eines Pfades.' : 'Ein Anteil an allen für ein einzelnes Merkmal: Rand der Tafel oder 1. Stufe im Baum, wenn dieses Merkmal dort steht.') + '</p>');
+    else if (w) h += fb('falsch', 'Noch nicht.', '<p>' + (w === 'alle' ? 'Achten Sie auf die Bezugsgruppe. Wird nur ein Teil betrachtet, etwa „von den …“ oder „der …“ mit einer bestimmten Eigenschaft?' : 'Die Angabe nennt keine Teilgruppe. Auch bei zwei Merkmalen („… und …“) kann der Anteil an allen gemeint sein.') + '</p>');
+    h += '</div></div>';
+  });
+  if (t.gegeben.every((g, i) => A.ord[i] === (g.q.t === 'c' ? 'grp' : 'alle'))) {
+    const bed = t.gegeben.some(g => g.q.t === 'c'), beide = gutStarts(t).length > 1;
+    h += fb('info', 'Alle Angaben sind eingeordnet.', '<p>' + (!bed ? 'Alle Angaben sind Anteile an allen. Welche Darstellung nimmt solche Werte direkt auf?' : 'Mindestens eine Angabe ist bedingt. Welches Merkmal legt die Teilgruppe fest? ' + (beide ? 'Beachten Sie auch: Beide Merkmale sind zusätzlich mit ihrem Anteil an allen gegeben.' : '')) + ' Wählen Sie dann oben die Darstellung.</p>');
+  }
+  return h + '</div>';
 }
 const SCHRITT_NAME = ['', 'Darstellung wählen', 'Angaben einsetzen', 'Baum und Tafel vervollständigen', 'Fragen beantworten'];
 function schrittKopf(n, titel, erledigt) {
@@ -1137,11 +1171,13 @@ function zeigeAufgabe(fokus) {
   h += '<div class="ereig"><p><span class="m"><i>' + t.col.s + '</i></span>: ' + t.col.ja + '</p><p><span class="m"><i>' + t.row.s + '</i></span>: ' + t.row.ja + '</p></div></section>';
 
   // Schritt 1
-  h += '<section class="karte schritt-karte ' + (A.schritt === 1 ? 'aktiv' : 'erledigt') + '">' + schrittKopf(1, 'Welche Darstellung passt zu den Angaben?', A.schritt > 1);
-  if (A.schritt === 1) h += '<p>Prüfen Sie, ob sich eine Angabe nur auf eine Teilgruppe bezieht. Grundlagen dazu: <a href="#g4">Welche Darstellung passt?</a></p>';
+  h += '<section class="karte schritt-karte ' + (A.schritt === 1 ? 'aktiv' : 'erledigt') + '">' + schrittKopf(1, 'Womit starten Sie am besten?', A.schritt > 1);
+  if (A.schritt === 1) h += '<p>Möglich sind alle drei Darstellungen. Gut starten Sie mit der, in die die meisten Angaben direkt passen und die am wenigsten Rechnen verlangt. Grundlagen dazu: <a href="#g4">Welche Darstellung passt?</a></p>';
   h += '<div class="wahl" role="group" aria-label="Darstellung">';
   for (const d of ['c', 'r', 'tafel']) h += '<button type="button" data-act="wahl" data-d="' + d + '" id="wahl-' + d + '" aria-pressed="' + (A.wahl === d) + '"' + (A.schritt > 1 ? ' disabled' : '') + '>' + darstText(t, d) + '</button>';
-  h += '</div><div aria-live="polite">' + A.wahlMsg + '</div></section>';
+  h += '</div><div aria-live="polite">' + A.wahlMsg + '</div>';
+  if (A.schritt === 1) h += A.ord ? ordHTML(t) : '<div class="aktionen"><button type="button" class="btn btn-sekundaer" data-act="ordnen">Angaben einordnen</button></div>';
+  h += '</section>';
 
   if (A.schritt >= 2) {
     const zweiAktiv = A.schritt === 2;
@@ -1157,14 +1193,14 @@ function zeigeAufgabe(fokus) {
       h += '</div>';
     } else {
       h += schrittKopf(3, 'Baumdiagramm und Vierfeldertafel vervollständigen', A.schritt > 3);
-      if (A.schritt === 3) h += '<p class="auftrag">' + (t.darst === 'tafel' ? 'Vervollständigen Sie die Vierfeldertafel und übertragen Sie die Werte in das Baumdiagramm.' : 'Vervollständigen Sie das Baumdiagramm und übertragen Sie die Werte in die Vierfeldertafel. Was im Baum fehlt, bestimmen Sie über die Tafel.') + '</p><p class="meta">Eingabe als Dezimalzahl, wo nötig auf vier Nachkommastellen gerundet. Mit der Eingabetaste prüfen Sie direkt.</p>';
+      if (A.schritt === 3) h += '<p class="auftrag">' + ((A.start || t.darst) === 'tafel' ? 'Vervollständigen Sie die Vierfeldertafel und übertragen Sie die Werte in das Baumdiagramm.' : 'Vervollständigen Sie das Baumdiagramm und übertragen Sie die Werte in die Vierfeldertafel. Was im Baum fehlt, bestimmen Sie über die Tafel.') + '</p><p class="meta">Eingabe als Dezimalzahl, wo nötig auf vier Nachkommastellen gerundet. Mit der Eingabetaste prüfen Sie direkt.</p>';
     }
     h += '<label class="schalter"><input type="checkbox" data-act="lab" id="labschalter"' + (A.lab ? ' checked' : '') + '> Bezeichnungen der Felder anzeigen</label>';
 
     const zelle = f => zelleHTML(t, f);
     const baum = '<div><p class="unter">Baumdiagramm</p>' + baumHTML(t, t.baum, zelle, { lab: A.lab, label: 'Baumdiagramm' }) + '</div>';
     const tafel = '<div><p class="unter">Vierfeldertafel</p><div class="tafelbox">' + tafelHTML(t, zelle, { lab: A.lab, label: 'Vierfeldertafel' }) + '</div></div>';
-    h += '<div class="zwei gleich" style="margin-top:var(--space-3)">' + (t.darst === 'tafel' ? tafel + baum : baum + tafel) + '</div>';
+    h += '<div class="zwei gleich" style="margin-top:var(--space-3)">' + ((A.start || t.darst) === 'tafel' ? tafel + baum : baum + tafel) + '</div>';
 
     if (zweiAktiv) {
       h += '<div class="aktionen"><button type="button" class="btn btn-primaer" data-act="platzpruefen">Angaben prüfen</button></div><div aria-live="polite">' + A.platzMsg + '</div>';
@@ -1222,9 +1258,9 @@ function zelleHTML(t, f) {
   if (geg !== undefined) return '<span class="wert geg" title="gegeben">' + fmtW(wert(t, f.q)) + '</span>';
   if (A.schritt === 2) {
     const p = A.platz[f.id];
-    const bad = A.bad[f.id] ? ' bad' : '';
+    const bad = (A.bad[f.id] ? ' bad' : '') + (A.ziel[f.id] && p === undefined ? ' ziel' : '');
     if (p !== undefined) return '<button type="button" class="slot belegt' + bad + '" data-act="slot" data-id="' + f.id + '" id="sl-' + f.id + '" aria-label="' + ort(t, f) + ': ' + fmt(wert(t, t.gegeben[p].q)) + (bad ? ', passt nicht' : '') + ', antippen zum Entfernen">' + fmtW(wert(t, t.gegeben[p].q)) + '</button>';
-    return '<button type="button" class="slot' + (A.sel !== null ? ' bereit' : '') + '" data-act="slot" data-id="' + f.id + '" id="sl-' + f.id + '" aria-label="' + ort(t, f) + ': leer"></button>';
+    return '<button type="button" class="slot' + (A.sel !== null ? ' bereit' : '') + (A.ziel[f.id] ? ' ziel' : '') + '" data-act="slot" data-id="' + f.id + '" id="sl-' + f.id + '" aria-label="' + ort(t, f) + ': leer' + (A.ziel[f.id] ? ', markiert' : '') + '"></button>';
   }
   if (A.ok[f.id] || A.schritt >= 4) return '<span class="wert ok">' + fmtW(wert(t, f.q)) + '</span>';
   const cls = (A.bad[f.id] ? ' bad' : '') + (A.tipp && A.tipp.f.id === f.id ? ' tipp' : '');
@@ -1265,21 +1301,25 @@ document.getElementById('v-aufgabe').addEventListener('click', e => {
   if (act === 'neu') { oeffne(t.id); window.scrollTo(0, 0); fokusH1('v-aufgabe'); return; }
   if (act === 'wahl') {
     const d = b.dataset.d; A.wahl = d;
-    if (d === t.darst) {
-      A.schritt = 2;
-      A.wahlMsg = fb('gut', 'Richtig: ' + darstText(t, d) + '.', '<p>' + t.warum + '</p>');
+    const gute = gutStarts(t);
+    if (gute.includes(d)) {
+      A.schritt = 2; A.start = d;
+      const text = d === 'tafel' && t.darst !== 'tafel' ? warumTafel(t) : t.warum + (gute.length > 1 ? ' Mit der Vierfeldertafel zu starten, wäre ebenso gut gewesen.' : '');
+      A.wahlMsg = fb('gut', 'Guter Start: ' + darstText(t, d) + '.', '<p>' + text + '</p>');
       zeigeAufgabe('chip0');
     } else {
       const bedingt = t.gegeben.some(g => g.q.t === 'c');
       let m;
-      if (!bedingt) m = 'Keine Angabe bezieht sich auf eine Teilgruppe. Alle Angaben sind Anteile an allen. Für Angaben ohne Bedingung hat ein Baum keine passenden Äste der 2. Stufe.';
-      else if (d === 'tafel') m = 'Mindestens eine Angabe bezieht sich nur auf eine Teilgruppe („von den …“). Solche Anteile haben in der Vierfeldertafel kein eigenes Feld.';
-      else m = 'Prüfen Sie, auf welche Gruppe sich die bedingte Angabe bezieht. Dieses Merkmal ist die Bedingung und gehört auf die 1. Stufe.';
-      A.wahlMsg = fb('falsch', 'Noch nicht passend.', '<p>' + m + '</p>');
+      if (!bedingt) m = 'Keine Angabe bezieht sich auf eine Teilgruppe, alle sind Anteile an allen. Im Baumdiagramm müssten Sie die Äste der 2. Stufe erst durch Division berechnen. Gibt es eine Darstellung, in der Addieren und Subtrahieren genügt?';
+      else if (d === 'tafel') m = 'Mindestens eine Angabe bezieht sich nur auf eine Teilgruppe („von den …“). Dafür hat die Vierfeldertafel kein eigenes Feld, Sie müssten jede solche Angabe erst umrechnen. Gibt es eine Darstellung, in die sie direkt passt?';
+      else m = 'Ein Baumdiagramm passt, aber die Reihenfolge ist ungünstig. Eine bedingte Angabe passt nur an einen Ast, wenn ihre Bedingung auf der 1. Stufe steht. Auf welche Gruppe bezieht sie sich?';
+      A.wahlMsg = fb('hinweis', 'Möglich, aber kein guter Start.', '<p>' + m + ' Wählen Sie noch einmal.</p>');
       zeigeAufgabe('wahl-' + d);
     }
     return;
   }
+  if (act === 'ordnen') { A.ord = {}; zeigeAufgabe('ord0alle'); return; }
+  if (act === 'ord') { A.ord[+b.dataset.i] = b.dataset.w; zeigeAufgabe(b.id); return; }
   if (act === 'chip') { const i = +b.dataset.i; A.sel = A.sel === i ? null : i; A.platzMsg = ''; zeigeAufgabe('chip' + i); return; }
   if (act === 'slot') {
     const id = b.dataset.id;
@@ -1295,8 +1335,18 @@ document.getElementById('v-aufgabe').addEventListener('click', e => {
     const fehler = [];
     for (const [fid, gi] of Object.entries(A.platz)) {
       const f = A.fs.find(x => x.id === fid), g = t.gegeben[gi];
-      if (key(f.q) === key(g.q)) { A.fest[fid] = gi; delete A.platz[fid]; }
-      else { A.bad[fid] = true; fehler.push('<li>„' + g.txt + '“: ' + hinweisPlatz(t, g, f) + '</li>'); }
+      if (key(f.q) === key(g.q)) { A.fest[fid] = gi; delete A.platz[fid]; A.fs.forEach(x => { if (key(x.q) === key(g.q)) delete A.ziel[x.id]; }); }
+      else {
+        A.bad[fid] = true;
+        A.miss[gi] = (A.miss[gi] || 0) + 1;
+        let hilfe = '';
+        if (A.miss[gi] >= 2) {
+          A.lab = true;
+          A.fs.filter(x => key(x.q) === key(g.q)).forEach(x => { A.ziel[x.id] = true; });
+          hilfe = ' <b>Hilfe:</b> Der Wert ist ' + notaM(t, g.q) + '. Die Bezeichnungen der Felder sind jetzt eingeblendet, das passende Feld ist dick umrandet.';
+        }
+        fehler.push('<li>„' + g.txt + '“: ' + hinweisPlatz(t, g, f) + hilfe + '</li>');
+      }
     }
     const offen = t.gegeben.filter((g, i) => !Object.values(A.fest).includes(i) && !Object.values(A.platz).includes(i)).length;
     if (!fehler.length && !offen) {
