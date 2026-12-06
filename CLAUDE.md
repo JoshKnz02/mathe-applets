@@ -36,7 +36,7 @@ Eine wachsende **Sammlung einzelner Mathe-Applets** für den Unterricht in der g
 
 - Jedes Applet ist **eine einzige, eigenständige HTML-Datei** (HTML, CSS und JavaScript darin). Kein Build, keine Installation.
 - Nichts von fremden Servern laden (keine CDNs, Schriften, Tracker). Ist eine Ausnahme fachlich nötig (zum Beispiel GeoGebra), vorher fragen und den Datenschutz nennen.
-- Nichts speichern und nichts übertragen. Keine Eingabe von Namen oder anderen persönlichen Daten.
+- Nichts übertragen. Lokales Speichern im Browser ist erlaubt, wenn die Lehrkraft es wünscht: nur der Lernstand, nur nach Zustimmung per Schalter (standardmäßig aus), mit Möglichkeit zum Löschen. Keine Eingabe von Namen oder anderen persönlichen Daten.
 - Jede Seite enthält `<meta name="robots" content="noindex, nofollow">` und die Viewport-Angabe für Handys.
 - Applets verlinken **nicht** auf andere Applets, die Startseite oder das Repository.
 - Änderungen an einem Applet verändern keine anderen Applets. Kein gemeinsamer Code zwischen Applets.
