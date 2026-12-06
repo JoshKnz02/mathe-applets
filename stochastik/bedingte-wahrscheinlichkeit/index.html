@@ -71,6 +71,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; cursor: poin
 .ui { font-size: 14px; line-height: 20px; }
 .m { font-family: var(--font-math); white-space: nowrap; font-size: 1.06em; }
 .m i, .lab i, .kn i, .tafel th i, .chip i, .opt i { font-style: italic; }
+.bruch { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 .15em; line-height: 1.3; white-space: nowrap; font-style: normal; }
+.bruch > .bz { border-bottom: 1.5px solid currentColor; padding: 0 .25em 2px; }
+.bruch > .bn { padding: 2px .25em 0; }
 .ov { text-decoration: overline; text-decoration-thickness: 1.5px; }
 sub { font-size: .72em; line-height: 0; }
 .ico { width: 20px; height: 20px; flex: none; }
@@ -298,9 +301,16 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
 .schritt-kopf .erl { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-success); }
 .wahl { display: grid; grid-template-columns: 1fr; gap: var(--space-2); margin: var(--space-3) 0 0; }
 @media (min-width: 900px) { .wahl { grid-template-columns: repeat(3, 1fr); } }
-.wahl button { min-height: 56px; border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); padding: var(--space-2) var(--space-4); text-align: left; font-size: 15px; line-height: 22px; }
+.wahl button { display: grid; grid-template-columns: 64px 1fr; column-gap: var(--space-3); align-items: center; min-height: 56px; border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); padding: var(--space-2) var(--space-4); text-align: left; font-size: 15px; line-height: 22px; }
 .wahl button:hover:not(:disabled) { background: var(--color-surface-subtle); }
-.wahl button[aria-pressed="true"] { border: 2px solid var(--color-primary); background: var(--color-primary-soft); padding: 7px 15px; font-weight: 600; }
+.wahl button[aria-pressed="true"] { border-color: var(--color-primary); box-shadow: inset 0 0 0 1px var(--color-primary); background: var(--color-primary-soft); }
+.wahl .mini { grid-row: span 2; width: 64px; height: 32px; color: var(--color-text-secondary); }
+.wahl b { font-size: 16px; line-height: 22px; font-weight: 650; }
+.wahl small { font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+@media (min-width: 900px) {
+  .wahl button { grid-template-columns: 1fr; justify-items: start; align-content: start; row-gap: var(--space-1); padding: var(--space-4); }
+  .wahl .mini { grid-row: auto; width: 110px; height: 52px; justify-self: center; margin-bottom: var(--space-2); }
+}
 .wahl button:disabled { cursor: default; color: var(--color-text-secondary); }
 .wahl button[aria-pressed="true"]:disabled { color: var(--color-text); }
 .schalter { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: 14px; line-height: 20px; }
@@ -461,7 +471,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
     <p class="karte-kopf" id="g3-def">Definition</p>
     <p>Die Wahrscheinlichkeiten an den <b>zweiten Ästen</b> des Baumdiagramms sind <b>bedingte Wahrscheinlichkeiten</b>. <span class="m">P<sub><i>A</i></sub>(<i>B</i>)</span> ist die Wahrscheinlichkeit von <span class="m"><i>B</i></span> unter der Bedingung, dass <span class="m"><i>A</i></span> schon eingetreten ist.</p>
     <p>Aus der Pfadmultiplikationsregel <span class="formel">P(<i>A</i>) · P<sub><i>A</i></sub>(<i>B</i>) = P(<i>A</i> ∩ <i>B</i>)</span> folgt</p>
-    <p class="formel">P<sub><i>A</i></sub>(<i>B</i>) = P(<i>A</i> ∩ <i>B</i>) : P(<i>A</i>)</p>
+    <p class="formel">P<sub><i>A</i></sub>(<i>B</i>) = <span class="bruch"><span class="bz">P(<i>A</i> ∩ <i>B</i>)</span><span class="sr"> geteilt durch </span><span class="bn">P(<i>A</i>)</span></span></p>
     <p>In der Vierfeldertafel ist eine bedingte Wahrscheinlichkeit der <b>Anteil eines inneren Feldes an einer Zeilen- oder Spaltensumme</b>. Die Bedingung (unten im Index) bestimmt, durch welche Randsumme geteilt wird.</p>
   </section>
   <section class="karte" aria-labelledby="g3-ent">
@@ -526,8 +536,8 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
       <tbody>
         <tr><td data-k="Formulierung">Wie viel Prozent <b>aller</b> Kopfhörer sind defekt?</td><td data-k="Gesucht"><span class="m">P(<i>d</i>)</span></td><td data-k="Wo finde ich den Wert?">Randfeld der Tafel, 1. Stufe im Baum</td></tr>
         <tr><td data-k="Formulierung">Wie groß ist der Anteil <b>aller</b> Kopfhörer, die defekt sind <b>und</b> aussortiert werden?</td><td data-k="Gesucht"><span class="m">P(<i>d</i> ∩ <i>a</i>)</span></td><td data-k="Wo finde ich den Wert?">inneres Feld der Tafel, Ende des Pfades</td></tr>
-        <tr><td data-k="Formulierung">Wie viel Prozent <b>der defekten</b> Kopfhörer werden aussortiert?<br>Ein defekter Kopfhörer: Wie wahrscheinlich wird er aussortiert?</td><td data-k="Gesucht"><span class="m">P<sub><i>d</i></sub>(<i>a</i>)</span></td><td data-k="Wo finde ich den Wert?">Ast der 2. Stufe im Baum mit <span class="m"><i>d</i></span> zuerst oder <span class="m">P(<i>d</i> ∩ <i>a</i>) : P(<i>d</i>)</span></td></tr>
-        <tr><td data-k="Formulierung">Ein <b>aussortierter</b> Kopfhörer wird untersucht. Wie wahrscheinlich ist er defekt?</td><td data-k="Gesucht"><span class="m">P<sub><i>a</i></sub>(<i>d</i>)</span></td><td data-k="Wo finde ich den Wert?">Tafel: <span class="m">P(<i>a</i> ∩ <i>d</i>) : P(<i>a</i>)</span>, oder umgekehrtes Baumdiagramm</td></tr>
+        <tr><td data-k="Formulierung">Wie viel Prozent <b>der defekten</b> Kopfhörer werden aussortiert?<br>Ein defekter Kopfhörer: Wie wahrscheinlich wird er aussortiert?</td><td data-k="Gesucht"><span class="m">P<sub><i>d</i></sub>(<i>a</i>)</span></td><td data-k="Wo finde ich den Wert?">Ast der 2. Stufe im Baum mit <span class="m"><i>d</i></span> zuerst oder <span class="m"><span class="bruch"><span class="bz">P(<i>d</i> ∩ <i>a</i>)</span><span class="sr"> geteilt durch </span><span class="bn">P(<i>d</i>)</span></span></span></td></tr>
+        <tr><td data-k="Formulierung">Ein <b>aussortierter</b> Kopfhörer wird untersucht. Wie wahrscheinlich ist er defekt?</td><td data-k="Gesucht"><span class="m">P<sub><i>a</i></sub>(<i>d</i>)</span></td><td data-k="Wo finde ich den Wert?">Tafel: <span class="m"><span class="bruch"><span class="bz">P(<i>a</i> ∩ <i>d</i>)</span><span class="sr"> geteilt durch </span><span class="bn">P(<i>a</i>)</span></span></span>, oder umgekehrtes Baumdiagramm</td></tr>
       </tbody>
     </table>
   </section>
@@ -584,6 +594,7 @@ function fmt(x) { let s = r4(x).toFixed(4).replace(/0+$/, '').replace(/\.$/, '')
 const exakt = x => Math.abs(r4(x) - x) < 1e-9;
 const fmtA = x => (exakt(x) ? '= ' : '≈ ') + fmt(x);
 const fmtW = x => (exakt(x) ? '' : '≈ ') + fmt(x);
+const bruch = (z, n) => '<span class="bruch"><span class="bz">' + z + '</span><span class="sr"> geteilt durch </span><span class="bn">' + n + '</span></span>';
 function fmtP(x) { const p = Math.round(x * 10000) / 100; return p.toFixed(2).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + ' %'; }
 function lies(raw) {
   let s = String(raw).trim().replace(/\s+/g, '').replace(/,/g, '.');
@@ -784,7 +795,7 @@ function g2() {
 
 function erklBedingt(ctx, q) {
   const a = q.a, b = q.b, J = qj(a, b), N = qm(a);
-  return '<p class="formel">' + nota(ctx, q) + ' = ' + nota(ctx, J) + ' : ' + nota(ctx, N) + '<br>= ' + fmt(wert(ctx, J)) + ' : ' + fmt(wert(ctx, N)) + ' ' + fmtA(wert(ctx, q)) + '</p>';
+  return '<p class="formel">' + nota(ctx, q) + ' = ' + bruch(nota(ctx, J), nota(ctx, N)) + ' = ' + bruch(fmt(wert(ctx, J)), fmt(wert(ctx, N))) + ' ' + fmtA(wert(ctx, q)) + '</p>';
 }
 function markBedingt(q) {
   const [r, c] = rc(qj(q.a, q.b)), m = {};
@@ -975,7 +986,7 @@ function schritte(t, fs, bekannteFelder) {
       let ok = false;
       for (const w of [1, 0]) {
         const c = qc(q.a, ev(o, w)), j = qj(q.a, ev(o, w));
-        if (!ok && hat(c) && hat(j)) { out.push({ f, prio: 6, regel: 'Pfadregel rückwärts: ' + notaM(t, j) + ' = ' + notaM(t, q) + ' · ' + notaM(t, c) + '. Teilen Sie also den Schnitt durch den Astwert.', rechnung: n + ' = ' + W(j) + ' : ' + W(c) }); ok = true; }
+        if (!ok && hat(c) && hat(j)) { out.push({ f, prio: 6, regel: 'Pfadregel rückwärts: ' + notaM(t, j) + ' = ' + notaM(t, q) + ' · ' + notaM(t, c) + '. Teilen Sie also den Schnitt durch den Astwert.', rechnung: n + ' = ' + bruch(W(j), W(c)) }); ok = true; }
       }
       continue;
     }
@@ -997,7 +1008,7 @@ function schritte(t, fs, bekannteFelder) {
     const g = qc(q.a, gegen(q.b));
     if (hat(g)) { out.push({ f, prio: 1, regel: 'Die Äste an einem Verzweigungspunkt ergeben zusammen 1.', rechnung: n + ' = 1 − ' + W(g) }); continue; }
     const j = qj(q.a, q.b), m = qm(q.a);
-    if (hat(j) && hat(m)) out.push({ f, prio: 5, regel: 'Bedingte Wahrscheinlichkeit: Schnittfeld geteilt durch die Randsumme der Bedingung.', rechnung: n + ' = ' + W(j) + ' : ' + W(m) });
+    if (hat(j) && hat(m)) out.push({ f, prio: 5, regel: 'Bedingte Wahrscheinlichkeit: Schnittfeld geteilt durch die Randsumme der Bedingung.', rechnung: n + ' = ' + bruch(W(j), W(m)) });
   }
   out.sort((a, b) => a.prio - b.prio);
   return out;
@@ -1080,7 +1091,7 @@ function hinweisWert(t, q, p) {
   if (q.t === 'c') {
     if (nahe(x, wert(t, qc(q.b, q.a)))) return 'Sie haben durch die falsche Randsumme geteilt. Die Bedingung ' + notaM(t, qm(q.a)) + ' gehört in den Nenner.';
     if (nahe(x, wert(t, qj(q.a, q.b)))) return 'Das ist der Schnitt. Er bezieht sich auf alle. Teilen Sie noch durch die Randsumme der Bedingung.';
-    return 'Rechnen Sie ' + notaM(t, q) + ' = ' + notaM(t, qj(q.a, q.b)) + ' : ' + notaM(t, qm(q.a)) + '. Suchen Sie beide Werte in der Tafel.';
+    return 'Rechnen Sie ' + notaM(t, q) + ' = ' + bruch(notaM(t, qj(q.a, q.b)), notaM(t, qm(q.a))) + '. Suchen Sie beide Werte in der Tafel.';
   }
   if (q.t === 'j') {
     for (const c of [qc(q.a, q.b), qc(q.b, q.a)]) if (nahe(x, wert(t, c))) return 'Das ist eine bedingte Wahrscheinlichkeit. Gesucht ist ein Anteil an allen: das innere Feld.';
@@ -1154,6 +1165,14 @@ function ordHTML(t) {
   }
   return h + '</div>';
 }
+const MINI = {
+  tafel: '<svg class="mini" viewBox="0 0 120 58" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="116" height="54" rx="3"/><path d="M32 2v54M74 2v54M2 20h116M2 38h116"/></g></svg>',
+  baum: '<svg class="mini" viewBox="0 0 120 58" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 29L46 13M6 29L46 45M54 13L100 5M54 13L100 21M54 45L100 37M54 45L100 53"/></g><g fill="currentColor"><circle cx="6" cy="29" r="3"/><circle cx="50" cy="13" r="4"/><circle cx="50" cy="45" r="4"/></g></svg>'
+};
+function wahlInhalt(t, d) {
+  if (d === 'tafel') return MINI.tafel + '<b>Vierfeldertafel</b><small>Beide Merkmale in Zeilen und Spalten</small>';
+  return MINI.baum + '<b>Baumdiagramm</b><small>1. Stufe: <span class="m">' + sym(t, ev(d, 1)) + '</span> und <span class="m">' + sym(t, ev(d, 0)) + '</span> (' + ereig(t, d).ja + ')</small>';
+}
 const SCHRITT_NAME = ['', 'Darstellung wählen', 'Angaben einsetzen', 'Baum und Tafel vervollständigen', 'Fragen beantworten'];
 function schrittKopf(n, titel, erledigt) {
   return '<div class="schritt-kopf"><span class="nrtext">Schritt ' + n + ' von 4</span>' + (erledigt ? '<span class="erl">' + HAKEN.replace('class="ico"', 'class="ico" style="width:16px;height:16px"') + 'erledigt</span>' : '') + '</div><h2>' + titel + '</h2>';
@@ -1174,7 +1193,7 @@ function zeigeAufgabe(fokus) {
   h += '<section class="karte schritt-karte ' + (A.schritt === 1 ? 'aktiv' : 'erledigt') + '">' + schrittKopf(1, 'Womit starten Sie am besten?', A.schritt > 1);
   if (A.schritt === 1) h += '<p>Möglich sind alle drei Darstellungen. Gut starten Sie mit der, in die die meisten Angaben direkt passen und die am wenigsten Rechnen verlangt. Grundlagen dazu: <a href="#g4">Welche Darstellung passt?</a></p>';
   h += '<div class="wahl" role="group" aria-label="Darstellung">';
-  for (const d of ['c', 'r', 'tafel']) h += '<button type="button" data-act="wahl" data-d="' + d + '" id="wahl-' + d + '" aria-pressed="' + (A.wahl === d) + '"' + (A.schritt > 1 ? ' disabled' : '') + '>' + darstText(t, d) + '</button>';
+  for (const d of ['tafel', 'c', 'r']) h += '<button type="button" data-act="wahl" data-d="' + d + '" id="wahl-' + d + '" aria-pressed="' + (A.wahl === d) + '"' + (A.schritt > 1 ? ' disabled' : '') + '>' + wahlInhalt(t, d) + '</button>';
   h += '</div><div aria-live="polite">' + A.wahlMsg + '</div>';
   if (A.schritt === 1) h += A.ord ? ordHTML(t) : '<div class="aktionen"><button type="button" class="btn btn-sekundaer" data-act="ordnen">Angaben einordnen</button></div>';
   h += '</section>';
@@ -1275,7 +1294,7 @@ function tippHTML() {
 }
 function antTipp(t, q) {
   if (q.t === 'c') {
-    let s = 'Bedingte Wahrscheinlichkeit: ' + notaM(t, q) + ' = ' + notaM(t, qj(q.a, q.b)) + ' : ' + notaM(t, qm(q.a)) + '. Zähler ist ein inneres Feld, Nenner die Randsumme der Bedingung.';
+    let s = 'Bedingte Wahrscheinlichkeit: ' + notaM(t, q) + ' = ' + bruch(notaM(t, qj(q.a, q.b)), notaM(t, qm(q.a))) + '. Zähler ist ein inneres Feld, Nenner die Randsumme der Bedingung.';
     if (q.a.side === A.t.baum) s += ' Diesen Wert finden Sie auch direkt im Baumdiagramm.';
     return s;
   }
@@ -1285,11 +1304,11 @@ function antTipp(t, q) {
 function loesungHTML(t, q, angezeigt) {
   const v = wert(t, q);
   let rech, mark = {};
-  if (q.t === 'c') { rech = nota(t, q) + ' = ' + nota(t, qj(q.a, q.b)) + ' : ' + nota(t, qm(q.a)) + ' = ' + fmt(wert(t, qj(q.a, q.b))) + ' : ' + fmt(wert(t, qm(q.a))) + ' ' + fmtA(v); mark = markBedingt(q); }
+  if (q.t === 'c') { rech = nota(t, q) + ' = ' + bruch(nota(t, qj(q.a, q.b)), nota(t, qm(q.a))) + ' = ' + bruch(fmt(wert(t, qj(q.a, q.b))), fmt(wert(t, qm(q.a)))) + ' ' + fmtA(v); mark = markBedingt(q); }
   else if (q.t === 'j') { rech = nota(t, q) + ' = ' + fmt(v); const [r, c] = rc(q); mark['x_' + r.v + c.v] = 'z'; }
   else { rech = nota(t, q) + ' = ' + fmt(v); mark[(q.a.side === 'r' ? 'xr_' : 'xc_') + q.a.v] = 'n'; }
   if (q.t !== 'c') { for (const k in mark) mark[k] = 'hiz'; }
-  return fb(angezeigt ? 'loesung' : 'gut', angezeigt ? 'Lösung' : 'Richtig.', '<p class="formel">' + rech + ' (' + (exakt(v) ? '' : 'etwa ') + fmtP(v) + ')</p>' +
+  return fb(angezeigt ? 'loesung' : 'gut', angezeigt ? 'Lösung' : 'Richtig.', '<p class="formel">' + rech.replace(/ ([=≈] [^ <]+)$/, ' <span style="white-space:nowrap">$1') + ' (' + (exakt(v) ? '' : 'etwa ') + fmtP(v) + ')' + (/ [=≈] [^ <]+$/.test(rech) ? '</span>' : '') + '</p>' +
     '<div class="tafelbox">' + tafelHTML(t, nurWert(t), { mark, klasse: 'mini', label: 'Lösung in der Vierfeldertafel' }) + '</div>');
 }
 
