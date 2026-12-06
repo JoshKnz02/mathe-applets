@@ -12,6 +12,10 @@ Die Regeln für die Zusammenarbeit stehen in [CLAUDE.md](CLAUDE.md).
 Zuordnung von Ausdrücken zu Mengenbildern am Würfelbeispiel, danach Herleitung des Additionssatzes; Einsatz in der Stunde zu Verknüpfungen von Ereignissen.
 https://joshknz02.github.io/mathe-applets/stochastik/verknuepfungen/
 
+**Vierfeldertafel und bedingte Wahrscheinlichkeit**
+Grundlagen zum Nachlesen (Übertrag vom Baum in die Tafel, bedingte Wahrscheinlichkeit, Wahl der Darstellung) und 13 Aufgaben in drei Stufen, in denen die Lernenden die Startdarstellung wählen, Baum und Tafel vervollständigen und bedingte Wahrscheinlichkeiten berechnen; Einsatz zum selbstständigen Üben nach der Einführung. Fortschritt kann auf Wunsch lokal im Browser gespeichert werden.
+https://joshknz02.github.io/mathe-applets/stochastik/bedingte-wahrscheinlichkeit/
+
 ### Algebra
 
 **Wurzeln und rationale Exponenten (Lernpfad mit acht Stationen)**
