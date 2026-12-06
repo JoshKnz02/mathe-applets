@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vierfeldertafel und bedingte Wahrscheinlichkeit</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #f4f6f9; color: #14202e; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .w { max-width: 960px; margin: 0 auto; padding: 0 14px; }
+  h1 { font-size: 1.2rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  h3 { font-size: 1rem; margin: 16px 0 6px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  button { font: inherit; touch-action: manipulation; cursor: pointer; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #e69f00; outline-offset: 2px; }
+  a { color: #0b57a4; }
+
+  .kopf { background: #fff; border-bottom: 1px solid #cfd8e3; position: sticky; top: 0; z-index: 5; }
+  .kopf .w { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding-top: 8px; padding-bottom: 8px; }
+  .reiter { display: flex; gap: 6px; }
+  .reiter a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border: 1px solid #0b57a4; border-radius: 8px; text-decoration: none; color: #0b57a4; font-weight: 600; }
+  .reiter a[aria-current="page"] { background: #0b57a4; color: #fff; }
+
+  main { padding-top: 12px; padding-bottom: 40px; }
+  .karte { background: #fff; border: 1px solid #cfd8e3; border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; }
+  .karte > h2 .nr { display: inline-block; min-width: 1.6em; color: #0b57a4; }
+  .inhalt { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+  .inhalt a { display: inline-block; padding: 6px 10px; border: 1px solid #cfd8e3; border-radius: 6px; background: #fff; text-decoration: none; font-size: .93rem; }
+  .merk { border-left: 5px solid #0b57a4; background: #eef4fb; padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 10px 0; }
+  .formel { font: 600 1.1rem/1.9 Cambria, "Times New Roman", serif; }
+  .m { font-family: Cambria, "Times New Roman", serif; white-space: nowrap; }
+  .m i, .lab i, .kn i, th i, .chip i { font-style: italic; }
+  .ov { text-decoration: overline; text-decoration-thickness: 1.5px; }
+  sub { font-size: .72em; }
+
+  .knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .kn-b { min-height: 44px; padding: 6px 12px; border: 2px solid #9fb2ca; border-radius: 8px; background: #fff; color: inherit; }
+  .kn-b[aria-pressed="true"] { border-color: #14202e; background: #14202e; color: #fff; }
+  .haupt { min-height: 44px; padding: 8px 16px; border: 1px solid #0b57a4; border-radius: 8px; background: #0b57a4; color: #fff; font-weight: 600; }
+  .neben { min-height: 44px; padding: 8px 14px; border: 1px solid #0b57a4; border-radius: 8px; background: #fff; color: #0b57a4; }
+  .haupt:disabled, .neben:disabled { background: #e8eef5; border-color: #9fb2ca; color: #5b6b7e; cursor: default; }
+  .info { min-height: 1.4em; margin: 8px 0; }
+  .info:empty { display: none; }
+  .gut { color: #0a6b3d; font-weight: 600; }
+  .falsch { color: #a33a00; font-weight: 600; }
+  .box-gut { border: 2px solid #0a6b3d; background: #f1faf4; border-radius: 8px; padding: 8px 12px; }
+  .box-tipp { border: 2px solid #c27c0e; background: #fff8eb; border-radius: 8px; padding: 8px 12px; }
+  .box-falsch { border: 2px solid #a33a00; background: #fff4ef; border-radius: 8px; padding: 8px 12px; }
+  .box-falsch ul, .box-tipp ul { margin: 4px 0; }
+
+  /* Baumdiagramm */
+  .baum { position: relative; width: 100%; height: 360px; background: #fff; border: 1px solid #cfd8e3; border-radius: 8px; margin: 8px 0; }
+  .baum.mitlab { height: 440px; }
+  .baum svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .baum line { stroke: #14202e; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+  .baum line.hi { stroke: #0b57a4; stroke-width: 5; }
+  .kn { position: absolute; transform: translate(-50%, -50%); font: 600 1.15rem Cambria, "Times New Roman", serif; background: #fff; padding: 0 2px; }
+  .wurzel { position: absolute; left: 1%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -2px; border-radius: 50%; background: #14202e; }
+  .tf { position: absolute; transform: translate(-50%, -50%); }
+  .tf.k-s1 { width: 27%; max-width: 120px; }
+  .tf.k-s2 { width: 25%; max-width: 120px; }
+  .tf.k-pfad { width: 25%; max-width: 140px; }
+  .lab { position: absolute; bottom: 100%; left: 0; right: 0; text-align: center; font: .8rem/1.3 Cambria, "Times New Roman", serif; white-space: nowrap; padding-bottom: 1px; }
+  .feld, .wert, .slot { display: block; width: 100%; height: 36px; border-radius: 6px; text-align: center; font: 600 1rem Cambria, "Times New Roman", serif; color: #14202e; }
+  .wert { line-height: 34px; border: 1px solid #cfd8e3; background: #fff; white-space: nowrap; overflow: hidden; }
+  .feld { border: 2px solid #9fb2ca; background: #fff; padding: 0 2px; font-size: 16px; }
+  .feld.bad, .slot.bad { border-color: #a33a00; border-style: dashed; background: #fff4ef; }
+  .feld.tipp { border-color: #c27c0e; box-shadow: 0 0 0 3px #ffd98a; }
+  .wert.ok { border: 2px solid #0a6b3d; background: #f1faf4; }
+  .wert.geg { border: 2px solid #14202e; background: #eef1f5; }
+  .wert.ok::after { content: " ✓"; color: #0a6b3d; font-size: .8rem; }
+  .slot { border: 2px dashed #9fb2ca; background: #fafbfc; padding: 0; }
+  .slot.bereit { border-color: #0b57a4; background: #eef4fb; }
+  .slot.belegt { border-style: solid; border-color: #14202e; background: #fff; }
+  .slot.fest { border-style: solid; border-color: #0a6b3d; background: #f1faf4; cursor: default; }
+  .wert.hi { background: #fff3b0; border: 2px solid #8a6d00; }
+  .wert.z, td.z .wert { background: #c9efb4; border: 2px solid #2f6b12; }
+  .wert.n, td.n .wert { background: #ffe680; border: 2px solid #8a6d00; }
+  .tag { display: block; font: 600 .68rem/1.2 system-ui, sans-serif; color: #14202e; text-align: center; }
+
+  /* Vierfeldertafel */
+  .tafelbox { overflow-x: auto; margin: 8px 0; }
+  table.tafel { border-collapse: collapse; width: 100%; max-width: 560px; background: #fff; table-layout: fixed; }
+  .tafel th, .tafel td { border: 1.5px solid #14202e; padding: 6px 4px; text-align: center; vertical-align: middle; }
+  .tafel th { font: 600 1.1rem Cambria, "Times New Roman", serif; background: #f4f6f9; }
+  .tafel th:first-child { width: 17%; }
+  .tafel td.innen { background: #e9edf2; }
+  .tafel td.ges { font: 600 1.05rem Cambria, "Times New Roman", serif; }
+  .tafel td .lab { position: static; display: block; margin-bottom: 3px; }
+  .tafel td.hiz { box-shadow: inset 0 0 0 3px #0b57a4; }
+  .tafel.mini { max-width: 380px; font-size: .9rem; }
+  .tafel.mini td, .tafel.mini th { padding: 4px 3px; }
+  .tafel.mini .wert { height: 30px; line-height: 28px; font-size: .95rem; }
+  .tafel.erkl td { height: 58px; }
+  .tafel.erkl td .lab { font-size: .95rem; margin: 0; }
+  .tafel.erkl td.an { background: #ffe680; }
+  .tafel.erkl td.an .lab::after { content: " ●"; font-size: .7rem; }
+
+  .zwei { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 760px) { .zwei { grid-template-columns: 1fr 1fr; } .drei { grid-template-columns: 1fr 1fr; } }
+  .drei { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .unter { font-weight: 600; margin: 8px 0 0; }
+
+  .test { border-top: 1px solid #e1e7ee; padding: 8px 0; }
+  .test p { margin: 0 0 4px; }
+
+  table.lesen { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  .lesen th, .lesen td { border: 1px solid #cfd8e3; padding: 6px; text-align: left; vertical-align: top; }
+  .lesen th { background: #eef1f5; }
+  @media (max-width: 560px) {
+    .lesen thead { display: none; }
+    .lesen tr { display: block; border: 1px solid #cfd8e3; border-radius: 8px; margin-bottom: 8px; padding: 4px 8px; background: #fff; }
+    .lesen td { display: block; border: 0; padding: 3px 0; }
+    .lesen td::before { content: attr(data-k) ": "; font-weight: 600; }
+  }
+
+  /* Üben */
+  .stufen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+  .stufe { min-height: 54px; border: 2px solid #9fb2ca; border-radius: 10px; background: #fff; color: inherit; font-weight: 700; padding: 6px; }
+  .stufe[aria-pressed="true"] { border-color: #0b57a4; background: #0b57a4; color: #fff; }
+  .liste { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0; }
+  @media (min-width: 640px) { .liste { grid-template-columns: 1fr 1fr; } }
+  .aufg-b { text-align: left; border: 1px solid #cfd8e3; border-radius: 10px; background: #fff; color: inherit; padding: 10px 12px; min-height: 60px; }
+  .aufg-b b { display: block; }
+  .aufg-b .st { font-size: .85rem; color: #4a5a6c; }
+  .aufg-b.fertig { border: 2px solid #0a6b3d; }
+  .zurueck { margin-bottom: 8px; }
+  .text { font-size: 1.02rem; }
+  .ereig { font-size: .95rem; background: #f4f6f9; border-radius: 8px; padding: 6px 10px; margin: 8px 0; }
+  .schritt { border-left: 4px solid #9fb2ca; }
+  .schritt.aktiv { border-left-color: #0b57a4; }
+  .schritt.erledigt { border-left-color: #0a6b3d; }
+  .schritt h2 .sn { font-size: .8rem; font-weight: 700; color: #4a5a6c; display: block; text-transform: uppercase; letter-spacing: .05em; }
+  .wahl { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 8px 0; }
+  @media (min-width: 640px) { .wahl { grid-template-columns: repeat(3, 1fr); } }
+  .wahl button { min-height: 54px; border: 2px solid #9fb2ca; border-radius: 10px; background: #fff; color: inherit; padding: 6px 10px; }
+  .wahl button[aria-pressed="true"] { border-color: #14202e; background: #14202e; color: #fff; }
+  .wahl button:disabled { cursor: default; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .chip { text-align: left; min-height: 44px; border: 2px solid #9fb2ca; border-radius: 8px; background: #fff; color: inherit; padding: 6px 10px; max-width: 100%; }
+  .chip[aria-pressed="true"] { border-color: #0b57a4; background: #0b57a4; color: #fff; }
+  .chip:disabled { border-style: dashed; color: #5b6b7e; background: #f4f6f9; cursor: default; }
+  .schalter { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .schalter input { width: 22px; height: 22px; }
+  .frage { border-top: 1px solid #e1e7ee; padding: 10px 0; }
+  .frage:first-of-type { border-top: 0; }
+  .frage .ft { font-weight: 600; }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .opt { min-width: 76px; min-height: 44px; border: 2px solid #9fb2ca; border-radius: 8px; background: #fff; color: inherit; font: 600 1.05rem Cambria, "Times New Roman", serif; padding: 4px 10px; }
+  .opt.richtig { border-color: #0a6b3d; background: #f1faf4; }
+  .opt:disabled { cursor: default; }
+  .eingabe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+  .eingabe input { width: 9rem; height: 44px; border: 2px solid #9fb2ca; border-radius: 6px; font: 600 1.05rem Cambria, "Times New Roman", serif; text-align: center; }
+  .klein { font-size: .88rem; color: #4a5a6c; }
+  .fuss { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  @media (max-width: 420px) {
+    .w { padding: 0 10px; }
+    .karte { padding: 10px; }
+    .stufen { gap: 5px; }
+    .feld, .wert, .slot { font-size: 15px; }
+    .tafel th, .tafel td { padding: 5px 2px; }
+    .lab { font-size: .72rem; }
+  }
+</style>
+</head>
+<body>
+<header class="kopf"><div class="w">
+  <h1>Vierfeldertafel und bedingte Wahrscheinlichkeit</h1>
+  <nav class="reiter" aria-label="Bereiche">
+    <a href="#grundlagen" id="r-grundlagen">Grundlagen</a>
+    <a href="#ueben" id="r-ueben">Üben</a>
+  </nav>
+</div></header>
+
+<main class="w">
+<!-- ============ GRUNDLAGEN ============ -->
+<div id="v-grundlagen">
+  <section class="karte">
+    <p>Hier können Sie nachlesen, was im Unterricht eingeführt wurde. Danach üben Sie im Bereich <b>Üben</b> auf drei Schwierigkeitsstufen.</p>
+    <ul class="inhalt">
+      <li><a href="#g1">1 Innen und außen</a></li>
+      <li><a href="#g2">2 Vom Baum zur Tafel</a></li>
+      <li><a href="#g3">3 Bedingte Wahrscheinlichkeit</a></li>
+      <li><a href="#g4">4 Welche Darstellung?</a></li>
+      <li><a href="#g5">5 Fragen richtig lesen</a></li>
+      <li><a href="#g6">6 So üben Sie</a></li>
+    </ul>
+  </section>
+
+  <section class="karte" id="g1">
+    <h2><span class="nr">1</span> Die Vierfeldertafel: innen und außen</h2>
+    <p>Eine Vierfeldertafel ordnet zwei Merkmale <span class="m"><i>A</i></span> und <span class="m"><i>B</i></span> zusammen mit ihren Gegenereignissen <span class="m"><i class="ov">A</i></span> und <span class="m"><i class="ov">B</i></span>.</p>
+    <ul>
+      <li>Die <b>vier inneren Felder</b> enthalten <b>Schnittwahrscheinlichkeiten</b>: Beide Merkmale treten ein („und“, Zeichen ∩). Sie beziehen sich immer auf <b>alle</b>.</li>
+      <li>Die <b>Randfelder</b> enthalten <b>Summen</b>: Wie wahrscheinlich ist ein einzelnes Merkmal insgesamt? Unten rechts steht immer 1.</li>
+    </ul>
+    <p>Tippen Sie an, was hervorgehoben werden soll:</p>
+    <div class="knoepfe" id="g1-knoepfe"></div>
+    <div class="tafelbox" id="g1-tafel"></div>
+    <div class="info" id="g1-info" aria-live="polite"></div>
+    <div class="merk">
+      <p><b>Merkhilfe:</b> Alles, was mit <span class="m"><i>A</i></span> zu tun hat, steht in der Zeile <span class="m"><i>A</i></span>: <span class="m">P(<i>A</i> ∩ <i>B</i>)</span>, <span class="m">P(<i>A</i> ∩ <i class="ov">B</i>)</span> und <span class="m">P(<i>A</i>)</span>. Für eine Angabe zu <span class="m"><i>A</i></span> bleiben also nur diese drei Felder. Kommt in der Angabe noch ein zweites Merkmal vor, gehört sie nach innen, sonst an den Rand.</p>
+    </div>
+    <h3>Rechenregeln in der Tafel</h3>
+    <ul>
+      <li>Zeilensumme: <span class="m">P(<i>A</i> ∩ <i>B</i>) + P(<i>A</i> ∩ <i class="ov">B</i>) = P(<i>A</i>)</span></li>
+      <li>Spaltensumme: <span class="m">P(<i>A</i> ∩ <i>B</i>) + P(<i class="ov">A</i> ∩ <i>B</i>) = P(<i>B</i>)</span></li>
+      <li>Gegenereignis: <span class="m">P(<i>A</i>) + P(<i class="ov">A</i>) = 1</span> und <span class="m">P(<i>B</i>) + P(<i class="ov">B</i>) = 1</span></li>
+      <li>Alle vier inneren Felder zusammen ergeben 1.</li>
+    </ul>
+  </section>
+
+  <section class="karte" id="g2">
+    <h2><span class="nr">2</span> Vom Baumdiagramm zur Vierfeldertafel</h2>
+    <p class="ereig"><b>Beispiel:</b> Ein Hersteller prüft Kopfhörer vor dem Versand. Erfahrungsgemäß sind 5&nbsp;% der Kopfhörer defekt (<span class="m"><i>d</i></span>). Eine Prüfstation sortiert 90&nbsp;% der defekten und 2&nbsp;% der intakten Kopfhörer aus (<span class="m"><i>a</i></span>).</p>
+    <div class="zwei">
+      <div><p class="unter">Baumdiagramm</p><div id="g2-baum"></div></div>
+      <div><p class="unter">Vierfeldertafel</p><div class="tafelbox" id="g2-tafel"></div></div>
+    </div>
+    <p>Wählen Sie einen Pfad. Pfad und zugehöriges Feld der Tafel werden markiert.</p>
+    <div class="knoepfe" id="g2-knoepfe"></div>
+    <div class="info" id="g2-info" aria-live="polite"></div>
+    <div class="merk">
+      <p><b>Übertrag vom Baum in die Tafel</b></p>
+      <ul>
+        <li>Am Ende jedes Pfades steht die Wahrscheinlichkeit, dass <b>beide</b> Merkmale eintreten (Pfadmultiplikationsregel). Diese vier Werte stehen in den <b>inneren Feldern</b>.</li>
+        <li>Die Werte der <b>1. Stufe</b> stehen am <b>Rand</b> (hier die Spaltensummen).</li>
+        <li>Die Werte der <b>2. Stufe</b> stehen <b>nicht</b> direkt in der Tafel. Sie beziehen sich nur auf eine Teilgruppe (siehe Abschnitt 3).</li>
+        <li>Pfadadditionsregel: <span class="m">P(<i>a</i>) = P(<i>d</i> ∩ <i>a</i>) + P(<i class="ov">d</i> ∩ <i>a</i>)</span> <span class="m">= 0,045 + 0,019 = 0,064</span>. Das ist die Zeilensumme.</li>
+        <li><span class="m">P(<i>d</i> ∩ <i>a</i>)</span> und <span class="m">P(<i>a</i> ∩ <i>d</i>)</span> bezeichnen dasselbe.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="karte" id="g3">
+    <h2><span class="nr">3</span> Bedingte Wahrscheinlichkeit</h2>
+    <p>Die Wahrscheinlichkeiten an den <b>zweiten Ästen</b> des Baumdiagramms sind <b>bedingte Wahrscheinlichkeiten</b>. <span class="m">P<sub><i>d</i></sub>(<i>a</i>)</span> ist die Wahrscheinlichkeit von <span class="m"><i>a</i></span> unter der Bedingung, dass <span class="m"><i>d</i></span> schon eingetreten ist. Sie bezieht sich also nicht auf alle Kopfhörer, sondern nur auf die defekten.</p>
+    <div class="merk">
+      <p>Pfadmultiplikationsregel: <span class="formel">P(<i>A</i>) · P<sub><i>A</i></sub>(<i>B</i>) = P(<i>A</i> ∩ <i>B</i>)</span></p>
+      <p>Daraus folgt: <span class="formel">P<sub><i>A</i></sub>(<i>B</i>) = P(<i>A</i> ∩ <i>B</i>) : P(<i>A</i>)</span></p>
+      <p>In der Vierfeldertafel ist eine bedingte Wahrscheinlichkeit der <b>Anteil eines inneren Feldes an einer Zeilen- oder Spaltensumme</b>. Die Bedingung (unten im Index) bestimmt, durch welche Randsumme geteilt wird.</p>
+    </div>
+    <p>Wählen Sie eine bedingte Wahrscheinlichkeit. <b>Zähler</b> und <b>Nenner</b> werden in der Tafel markiert.</p>
+    <div class="knoepfe" id="g3-knoepfe"></div>
+    <div class="zwei">
+      <div><div class="tafelbox" id="g3-tafel"></div></div>
+      <div><div class="info" id="g3-info" aria-live="polite"></div></div>
+    </div>
+    <p><b>Achtung:</b> <span class="m">P<sub><i>d</i></sub>(<i>a</i>) = 0,9</span>, aber <span class="m">P<sub><i>a</i></sub>(<i>d</i>) ≈ 0,7031</span>. Von den aussortierten Kopfhörern sind also nur etwa 70&nbsp;% wirklich defekt. Bedingung und Ereignis dürfen nicht vertauscht werden.</p>
+  </section>
+
+  <section class="karte" id="g4">
+    <h2><span class="nr">4</span> Welche Darstellung passt?</h2>
+    <p>Dieselbe Situation lässt sich auf drei Arten darstellen. Alle drei enthalten dieselbe Information. Entscheidend ist, <b>wo sich die gegebenen Angaben direkt eintragen lassen</b>.</p>
+    <div class="drei">
+      <div><p class="unter">Baumdiagramm mit <span class="m"><i>d</i></span> auf der 1. Stufe</p><div id="g4-baum1"></div></div>
+      <div><p class="unter">Baumdiagramm mit <span class="m"><i>a</i></span> auf der 1. Stufe</p><div id="g4-baum2"></div></div>
+      <div><p class="unter">Vierfeldertafel</p><div class="tafelbox" id="g4-tafel"></div></div>
+    </div>
+    <p class="klein">Werte mit ≈ sind auf vier Nachkommastellen gerundet. Die Werte im zweiten Baum (umgekehrtes Baumdiagramm) erhält man am einfachsten über die Tafel.</p>
+    <div class="merk">
+      <p><b>So entscheiden Sie</b></p>
+      <ol>
+        <li>Prüfen Sie jede Angabe: Bezieht sie sich auf <b>alle</b> oder nur auf eine <b>Teilgruppe</b>? Hinweise auf eine Teilgruppe: „von den …“, „unter den …“, „bei den …“, „falls …“, „wenn …“.</li>
+        <li>Gibt es eine Angabe zu einer Teilgruppe (bedingte Wahrscheinlichkeit), wählen Sie das <b>Baumdiagramm</b>. Auf die <b>1. Stufe</b> kommt das Merkmal, das die Teilgruppe beschreibt (die Bedingung).</li>
+        <li>Beziehen sich alle Angaben auf alle (ein einzelnes Merkmal oder „… und …“), wählen Sie die <b>Vierfeldertafel</b>.</li>
+        <li>Was im gewählten Diagramm keinen Platz hat, tragen Sie in die andere Darstellung ein. Dann wechseln Sie zwischen Baum und Tafel hin und her.</li>
+      </ol>
+    </div>
+    <h3>Kurzer Selbsttest</h3>
+    <p>In einer Schule essen manche Lernende in der Mensa (<span class="m"><i>m</i></span>), manche wählen das vegetarische Gericht (<span class="m"><i>v</i></span>). Bezieht sich die Angabe auf alle oder auf eine Teilgruppe?</p>
+    <div id="g4-test"></div>
+  </section>
+
+  <section class="karte" id="g5">
+    <h2><span class="nr">5</span> Fragen richtig lesen</h2>
+    <p>Bevor Sie rechnen, notieren Sie, welche Wahrscheinlichkeit gesucht ist. Beispiele zu den Kopfhörern:</p>
+    <table class="lesen">
+      <thead><tr><th>Formulierung</th><th>Gesucht</th><th>Wo finde ich den Wert?</th></tr></thead>
+      <tbody>
+        <tr><td data-k="Formulierung">Wie viel Prozent <b>aller</b> Kopfhörer sind defekt?</td><td data-k="Gesucht"><span class="m">P(<i>d</i>)</span></td><td data-k="Wo">Randfeld der Tafel, 1. Stufe im Baum</td></tr>
+        <tr><td data-k="Formulierung">Wie groß ist der Anteil <b>aller</b> Kopfhörer, die defekt sind <b>und</b> aussortiert werden?</td><td data-k="Gesucht"><span class="m">P(<i>d</i> ∩ <i>a</i>)</span></td><td data-k="Wo">inneres Feld der Tafel, Ende des Pfades</td></tr>
+        <tr><td data-k="Formulierung">Wie viel Prozent <b>der defekten</b> Kopfhörer werden aussortiert?<br>Ein defekter Kopfhörer: Wie wahrscheinlich wird er aussortiert?</td><td data-k="Gesucht"><span class="m">P<sub><i>d</i></sub>(<i>a</i>)</span></td><td data-k="Wo">Ast der 2. Stufe im Baum mit <span class="m"><i>d</i></span> zuerst oder <span class="m">P(<i>d</i> ∩ <i>a</i>) : P(<i>d</i>)</span></td></tr>
+        <tr><td data-k="Formulierung">Ein <b>aussortierter</b> Kopfhörer wird untersucht. Wie wahrscheinlich ist er defekt?</td><td data-k="Gesucht"><span class="m">P<sub><i>a</i></sub>(<i>d</i>)</span></td><td data-k="Wo">Tafel: <span class="m">P(<i>a</i> ∩ <i>d</i>) : P(<i>a</i>)</span>, oder umgekehrtes Baumdiagramm</td></tr>
+      </tbody>
+    </table>
+    <div class="merk"><p>Was schon bekannt ist oder worauf sich der Anteil bezieht („von den …“, „ein … wird ausgewählt“), ist die <b>Bedingung</b>. Sie steht <b>unten im Index</b> und in der Rechnung <b>im Nenner</b>.</p></div>
+  </section>
+
+  <section class="karte" id="g6">
+    <h2><span class="nr">6</span> So üben Sie</h2>
+    <p>Jede Übungsaufgabe hat vier Schritte:</p>
+    <ol>
+      <li><b>Darstellung wählen:</b> Baumdiagramm (mit welchem Merkmal zuerst?) oder Vierfeldertafel.</li>
+      <li><b>Angaben einsetzen:</b> Tippen Sie eine Angabe an und dann das Feld, in das sie gehört.</li>
+      <li><b>Vervollständigen:</b> Ergänzen Sie Baumdiagramm und Vierfeldertafel mit den Rechenregeln.</li>
+      <li><b>Fragen beantworten:</b> Erst die Schreibweise wählen, dann den Wert berechnen.</li>
+    </ol>
+    <p>Eingabe als Dezimalzahl (<span class="m">0,25</span>) oder in Prozent mit Prozentzeichen (<span class="m">25&nbsp;%</span>). Runden Sie, wo nötig, auf vier Nachkommastellen.</p>
+    <p><a class="haupt" style="display:inline-flex;align-items:center;text-decoration:none" href="#ueben">Zu den Übungen</a></p>
+  </section>
+</div>
+
+<!-- ============ ÜBEN ============ -->
+<div id="v-ueben" hidden>
+  <section class="karte">
+    <h2>Schwierigkeitsstufe wählen</h2>
+    <div class="stufen" role="group" aria-label="Schwierigkeitsstufe">
+      <button type="button" class="stufe" data-stufe="leicht" aria-pressed="false">Leicht</button>
+      <button type="button" class="stufe" data-stufe="mittel" aria-pressed="false">Mittel</button>
+      <button type="button" class="stufe" data-stufe="schwer" aria-pressed="false">Schwer</button>
+    </div>
+    <p id="stufe-text" class="klein"></p>
+    <div class="liste" id="liste"></div>
+  </section>
+</div>
+
+<!-- ============ AUFGABE ============ -->
+<div id="v-aufgabe" hidden></div>
+</main>
+
+<script>
+'use strict';
+/* ---------- Zahlen ---------- */
+const TOL = 0.00005 + 1e-9;
+const r4 = x => Math.round(x * 10000) / 10000;
+function fmt(x) { let s = r4(x).toFixed(4).replace(/0+$/, '').replace(/\.$/, ''); if (s === '-0') s = '0'; return s.replace('.', ','); }
+const exakt = x => Math.abs(r4(x) - x) < 1e-9;
+const fmtA = x => (exakt(x) ? '= ' : '≈ ') + fmt(x);
+const fmtW = x => (exakt(x) ? '' : '≈ ') + fmt(x);
+function fmtP(x) { const p = Math.round(x * 10000) / 100; return p.toFixed(2).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',') + ' %'; }
+function lies(raw) {
+  let s = String(raw).trim().replace(/\s+/g, '').replace(/,/g, '.');
+  if (!s) return null;
+  let pc = false;
+  if (s.endsWith('%')) { pc = true; s = s.slice(0, -1); }
+  const z = '(\\d+(?:\\.\\d*)?|\\.\\d+)';
+  let m = s.match(new RegExp('^' + z + '$')), v;
+  if (m) v = parseFloat(m[1]);
+  else {
+    m = s.match(new RegExp('^' + z + '[/:]' + z + '$'));
+    if (!m) return { err: true };
+    const b = parseFloat(m[2]);
+    if (b === 0) return { err: true };
+    v = parseFloat(m[1]) / b;
+  }
+  return { v: pc ? v / 100 : v, pc };
+}
+function urteil(p, t) {
+  if (!p) return 'leer';
+  if (p.err) return 'form';
+  if (!p.pc && p.v > 1) return 'gross';
+  const d = Math.abs(p.v - t);
+  if (d <= TOL) return 'ok';
+  if (d <= Math.max(0.0006, 0.02 * t)) return 'rund';
+  return 'falsch';
+}
+const nahe = (x, y) => Math.abs(x - y) <= TOL;
+
+/* ---------- Ereignisse und Wahrscheinlichkeiten ---------- */
+// ctx: { col: {s, ja, nein}, row: {s, ja, nein}, j: [r1c1, r1c0, r0c1, r0c0] in Zehntausendsteln }
+function E(ctx, s) {
+  const neg = s[0] === '!', sym = neg ? s.slice(1) : s;
+  const side = ctx.col.s === sym ? 'c' : ctx.row.s === sym ? 'r' : null;
+  if (!side) throw new Error('Unbekanntes Ereignis ' + s);
+  return { side, v: neg ? 0 : 1 };
+}
+function Q(ctx, spec) { const [t, rest] = spec.split(':'); const p = rest.split(','); return { t, a: E(ctx, p[0]), b: p[1] ? E(ctx, p[1]) : null }; }
+const ev = (side, v) => ({ side, v });
+const gegen = e => ({ side: e.side, v: 1 - e.v });
+const andereSeite = s => s === 'c' ? 'r' : 'c';
+const qm = a => ({ t: 'm', a }), qj = (a, b) => ({ t: 'j', a, b }), qc = (a, b) => ({ t: 'c', a, b });
+function rc(q) { return q.a.side === 'r' ? [q.a, q.b] : [q.b, q.a]; }
+function key(q) {
+  if (q.t === 'm') return 'm' + q.a.side + q.a.v;
+  if (q.t === 'j') { const [r, c] = rc(q); return 'j' + r.v + c.v; }
+  return 'c' + q.a.side + q.a.v + q.b.side + q.b.v;
+}
+const Ji = (ctx, r, c) => ctx.j[(1 - r) * 2 + (1 - c)];
+function Ii(ctx, q) {
+  if (q.t === 'm') return q.a.side === 'r' ? Ji(ctx, q.a.v, 1) + Ji(ctx, q.a.v, 0) : Ji(ctx, 1, q.a.v) + Ji(ctx, 0, q.a.v);
+  const [r, c] = rc(q); return Ji(ctx, r.v, c.v);
+}
+function wert(ctx, q) {
+  if (q.t === 'c') return Ii(ctx, qj(q.a, q.b)) / Ii(ctx, qm(q.a));
+  return Ii(ctx, q) / 10000;
+}
+const ereig = (ctx, side) => side === 'c' ? ctx.col : ctx.row;
+function sym(ctx, e) { const s = ereig(ctx, e.side).s; return e.v ? '<i>' + s + '</i>' : '<i class="ov">' + s + '</i>'; }
+function symT(ctx, e) { const s = ereig(ctx, e.side).s; return e.v ? s : 'nicht ' + s; }
+function wort(ctx, e) { const o = ereig(ctx, e.side); return e.v ? o.ja : o.nein; }
+function nota(ctx, q) {
+  if (q.t === 'm') return 'P(' + sym(ctx, q.a) + ')';
+  if (q.t === 'j') return 'P(' + sym(ctx, q.a) + ' ∩ ' + sym(ctx, q.b) + ')';
+  return 'P<sub>' + sym(ctx, q.a) + '</sub>(' + sym(ctx, q.b) + ')';
+}
+const notaM = (ctx, q) => '<span class="m">' + nota(ctx, q) + '</span>';
+function notaJT(ctx, q) { const [r, c] = rc(q); return qj(r, c); } // Reihenfolge wie in der Tafel
+
+/* ---------- Felder von Baum und Tafel ---------- */
+function felder(F) {
+  const S = andereSeite(F), fs = [];
+  for (const v of [1, 0]) fs.push({ id: 't1_' + v, bereich: 'baum', art: 's1', q: qm(ev(F, v)) });
+  for (const a of [1, 0]) for (const b of [1, 0]) fs.push({ id: 't2_' + a + b, bereich: 'baum', art: 's2', q: qc(ev(F, a), ev(S, b)) });
+  for (const a of [1, 0]) for (const b of [1, 0]) fs.push({ id: 'tp_' + a + b, bereich: 'baum', art: 'pfad', q: qj(ev(F, a), ev(S, b)) });
+  for (const r of [1, 0]) for (const c of [1, 0]) fs.push({ id: 'x_' + r + c, bereich: 'tafel', art: 'innen', q: qj(ev('r', r), ev('c', c)) });
+  for (const v of [1, 0]) fs.push({ id: 'xr_' + v, bereich: 'tafel', art: 'rand', q: qm(ev('r', v)) });
+  for (const v of [1, 0]) fs.push({ id: 'xc_' + v, bereich: 'tafel', art: 'rand', q: qm(ev('c', v)) });
+  return fs;
+}
+function ort(ctx, f) {
+  const q = f.q;
+  if (f.art === 's1') return 'Baum, 1. Stufe, Ast zu ' + symT(ctx, q.a);
+  if (f.art === 's2') return 'Baum, 2. Stufe, Ast von ' + symT(ctx, q.a) + ' zu ' + symT(ctx, q.b);
+  if (f.art === 'pfad') return 'Baum, Pfadende ' + symT(ctx, q.a) + ' und ' + symT(ctx, q.b);
+  if (f.art === 'innen') { const [r, c] = rc(q); return 'Tafel, Zeile ' + symT(ctx, r) + ', Spalte ' + symT(ctx, c); }
+  return 'Tafel, Randfeld ' + (q.a.side === 'r' ? 'der Zeile ' : 'der Spalte ') + symT(ctx, q.a);
+}
+const POS = {
+  t1_1: [17.5, 37.5], t1_0: [17.5, 62.5],
+  t2_11: [53, 18.75], t2_10: [53, 31.25], t2_01: [53, 68.75], t2_00: [53, 81.25],
+  tp_11: [87, 13.5], tp_10: [87, 38.5], tp_01: [87, 63.5], tp_00: [87, 88.5]
+};
+const LINIEN = [['l1_1', 1, 50, 34, 25], ['l1_0', 1, 50, 34, 75], ['l2_11', 40, 25, 66, 12.5], ['l2_10', 40, 25, 66, 37.5], ['l2_01', 40, 75, 66, 62.5], ['l2_00', 40, 75, 66, 87.5]];
+// zelle(f) liefert den Inhalt eines Feldes; o.hi: Liste markierter Linien; o.lab: Bezeichnungen zeigen
+function baumHTML(ctx, F, zelle, o = {}) {
+  const S = andereSeite(F), fs = felder(F).filter(f => f.bereich === 'baum'), hi = o.hi || [];
+  let svg = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">';
+  for (const [id, x1, y1, x2, y2] of LINIEN) svg += '<line class="' + (hi.includes(id) ? 'hi' : '') + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
+  svg += '</svg>';
+  let h = '<div class="baum' + (o.lab ? ' mitlab' : '') + '"' + (o.label ? ' role="group" aria-label="' + o.label + '"' : '') + '>' + svg + '<span class="wurzel"></span>';
+  h += '<span class="kn" style="left:37%;top:25%">' + sym(ctx, ev(F, 1)) + '</span><span class="kn" style="left:37%;top:75%">' + sym(ctx, ev(F, 0)) + '</span>';
+  [[12.5, 1], [37.5, 0], [62.5, 1], [87.5, 0]].forEach(([y, v]) => { h += '<span class="kn" style="left:69.5%;top:' + y + '%">' + sym(ctx, ev(S, v)) + '</span>'; });
+  for (const f of fs) {
+    const [x, y] = POS[f.id];
+    const lab = (f.art === 'pfad' || o.lab) ? '<span class="lab">' + nota(ctx, f.q) + (f.art === 'pfad' ? ' =' : '') + '</span>' : '';
+    h += '<div class="tf k-' + f.art + '" style="left:' + x + '%;top:' + y + '%">' + lab + zelle(f) + '</div>';
+  }
+  return h + '</div>';
+}
+// o.mark: {feldId: 'z'|'n'|'hiz'}; o.klasse
+function tafelHTML(ctx, zelle, o = {}) {
+  const fs = felder('c').filter(f => f.bereich === 'tafel'), by = {};
+  fs.forEach(f => by[f.id] = f);
+  const mark = o.mark || {};
+  const td = (id) => {
+    const f = by[id], m = mark[id] || '';
+    const lab = o.lab ? '<span class="lab">' + nota(ctx, f.art === 'innen' ? notaJT(ctx, f.q) : f.q) + '</span>' : '';
+    const tag = m === 'z' ? '<span class="tag">Zähler</span>' : m === 'n' ? '<span class="tag">Nenner</span>' : '';
+    return '<td class="' + (f.art === 'innen' ? 'innen ' : '') + m + '" data-f="' + id + '">' + lab + zelle(f) + tag + '</td>';
+  };
+  let h = '<table class="tafel ' + (o.klasse || '') + '"' + (o.label ? ' aria-label="' + o.label + '"' : '') + '>';
+  h += '<tr><th scope="col"><span class="klein" style="font:inherit;font-size:.7rem"></span></th><th scope="col">' + sym(ctx, ev('c', 1)) + '</th><th scope="col">' + sym(ctx, ev('c', 0)) + '</th><th scope="col"></th></tr>';
+  h += '<tr><th scope="row">' + sym(ctx, ev('r', 1)) + '</th>' + td('x_11') + td('x_10') + td('xr_1') + '</tr>';
+  h += '<tr><th scope="row">' + sym(ctx, ev('r', 0)) + '</th>' + td('x_01') + td('x_00') + td('xr_0') + '</tr>';
+  h += '<tr><th scope="row"></th>' + td('xc_1') + td('xc_0') + '<td class="ges">1</td></tr>';
+  return h + '</table>';
+}
+const nurWert = ctx => f => '<span class="wert">' + fmtW(wert(ctx, f.q)) + '</span>';
+
+/* ---------- Grundlagen ---------- */
+const ALLG = { col: { s: 'B' }, row: { s: 'A' }, j: [2500, 2500, 2500, 2500] };
+const KOPF = { col: { s: 'd', ja: 'defekt', nein: 'intakt' }, row: { s: 'a', ja: 'aussortiert', nein: 'nicht aussortiert' }, j: [450, 190, 50, 9310] };
+
+function g1() {
+  const ctx = ALLG;
+  const opts = [
+    ['zA', 'Zeile ' + sym(ctx, ev('r', 1)), ['x_11', 'x_10', 'xr_1'], 'Alles, was mit <span class="m"><i>A</i></span> zu tun hat, steht in der Zeile <span class="m"><i>A</i></span>. Innen: <span class="m"><i>A</i></span> zusammen mit einem Merkmal der Spalte. Außen: <span class="m">P(<i>A</i>)</span> als Zeilensumme.'],
+    ['zN', 'Zeile ' + sym(ctx, ev('r', 0)), ['x_01', 'x_00', 'xr_0'], 'Alles, was mit <span class="m"><i class="ov">A</i></span> zu tun hat, steht in der Zeile <span class="m"><i class="ov">A</i></span>.'],
+    ['sB', 'Spalte ' + sym(ctx, ev('c', 1)), ['x_11', 'x_01', 'xc_1'], 'Alles, was mit <span class="m"><i>B</i></span> zu tun hat, steht in der Spalte <span class="m"><i>B</i></span>. Unten steht die Spaltensumme <span class="m">P(<i>B</i>)</span>.'],
+    ['sN', 'Spalte ' + sym(ctx, ev('c', 0)), ['x_10', 'x_00', 'xc_0'], 'Alles, was mit <span class="m"><i class="ov">B</i></span> zu tun hat, steht in der Spalte <span class="m"><i class="ov">B</i></span>.'],
+    ['in', 'innere Felder', ['x_11', 'x_10', 'x_01', 'x_00'], 'Innen stehen die vier Schnittwahrscheinlichkeiten: Zwei Merkmale treten gemeinsam ein. Jedes Ergebnis gehört zu genau einem inneren Feld, deshalb ist ihre Summe 1.'],
+    ['ra', 'Randfelder', ['xr_1', 'xr_0', 'xc_1', 'xc_0'], 'Am Rand stehen die Wahrscheinlichkeiten der einzelnen Merkmale. Sie sind Summen der inneren Felder ihrer Zeile bzw. Spalte.']
+  ];
+  let akt = null;
+  const kn = document.getElementById('g1-knoepfe');
+  kn.innerHTML = opts.map(o => '<button type="button" class="kn-b" data-o="' + o[0] + '" aria-pressed="false"><span class="m">' + o[1] + '</span></button>').join('');
+  function zeige() {
+    const o = opts.find(x => x[0] === akt);
+    const an = o ? o[2] : [];
+    let h = tafelHTML(ctx, () => '', { lab: true, klasse: 'erkl', label: 'Allgemeine Vierfeldertafel' });
+    // markieren
+    const div = document.getElementById('g1-tafel');
+    div.innerHTML = h;
+    an.forEach(id => { const td = div.querySelector('[data-f="' + id + '"]'); if (td) td.classList.add('an'); });
+    document.getElementById('g1-info').innerHTML = o ? '<p>' + o[3] + '</p>' : '';
+    kn.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === akt));
+  }
+  kn.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; akt = akt === b.dataset.o ? null : b.dataset.o; zeige(); });
+  zeige();
+}
+
+function g2() {
+  const ctx = KOPF, F = 'c';
+  const pfade = [[1, 1], [1, 0], [0, 1], [0, 0]];
+  let akt = null;
+  const kn = document.getElementById('g2-knoepfe');
+  kn.innerHTML = pfade.map(([a, b]) => '<button type="button" class="kn-b" data-p="' + a + b + '" aria-pressed="false"><span class="m">' + sym(ctx, ev('c', a)) + ' und ' + sym(ctx, ev('r', b)) + '</span></button>').join('');
+  function zeige() {
+    const hi = akt ? ['l1_' + akt[0], 'l2_' + akt] : [];
+    document.getElementById('g2-baum').innerHTML = baumHTML(ctx, F, f => {
+      const c = akt && (f.id === 'tp_' + akt) ? ' hi' : '';
+      return '<span class="wert' + c + '">' + fmtW(wert(ctx, f.q)) + '</span>';
+    }, { hi, lab: true, label: 'Baumdiagramm Kopfhörer' });
+    const mark = {};
+    if (akt) mark['x_' + akt[1] + akt[0]] = 'hiz';
+    document.getElementById('g2-tafel').innerHTML = tafelHTML(ctx, f => {
+      const c = akt && f.id === 'x_' + akt[1] + akt[0] ? ' hi' : '';
+      return '<span class="wert' + c + '">' + fmtW(wert(ctx, f.q)) + '</span>';
+    }, { mark, lab: true, label: 'Vierfeldertafel Kopfhörer' });
+    let info = '';
+    if (akt) {
+      const a = ev('c', +akt[0]), b = ev('r', +akt[1]);
+      info = '<p><span class="m">' + nota(ctx, qj(a, b)) + ' = ' + nota(ctx, qm(a)) + ' · ' + nota(ctx, qc(a, b)) + ' = ' + fmt(wert(ctx, qm(a))) + ' · ' + fmt(wert(ctx, qc(a, b))) + ' = ' + fmt(wert(ctx, qj(a, b))) + '</span></p>' +
+        '<p>Dieser Wert gehört in das innere Feld in Zeile <span class="m">' + sym(ctx, b) + '</span> und Spalte <span class="m">' + sym(ctx, a) + '</span>. Der Astwert ' + fmt(wert(ctx, qc(a, b))) + ' allein gehört nicht in die Tafel: Er bezieht sich nur auf die ' + (a.v ? 'defekten' : 'intakten') + ' Kopfhörer.</p>';
+    }
+    document.getElementById('g2-info').innerHTML = info;
+    kn.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === akt));
+  }
+  kn.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; akt = akt === b.dataset.p ? null : b.dataset.p; zeige(); });
+  zeige();
+}
+
+function erklBedingt(ctx, q) {
+  const a = q.a, b = q.b, J = qj(a, b), N = qm(a);
+  return '<p class="formel">' + nota(ctx, q) + ' = ' + nota(ctx, J) + ' : ' + nota(ctx, N) + '<br>= ' + fmt(wert(ctx, J)) + ' : ' + fmt(wert(ctx, N)) + ' ' + fmtA(wert(ctx, q)) + '</p>';
+}
+function markBedingt(q) {
+  const [r, c] = rc(qj(q.a, q.b)), m = {};
+  m['x_' + r.v + c.v] = 'z';
+  m[(q.a.side === 'r' ? 'xr_' : 'xc_') + q.a.v] = 'n';
+  return m;
+}
+function g3() {
+  const ctx = KOPF;
+  const qs = [qc(ev('c', 1), ev('r', 1)), qc(ev('c', 0), ev('r', 1)), qc(ev('r', 1), ev('c', 1)), qc(ev('r', 0), ev('c', 1))];
+  let akt = 0;
+  const kn = document.getElementById('g3-knoepfe');
+  kn.innerHTML = qs.map((q, i) => '<button type="button" class="kn-b" data-i="' + i + '" aria-pressed="false"><span class="m">' + nota(ctx, q) + '</span></button>').join('');
+  const texte = [
+    'Bedingung <span class="m"><i>d</i></span>: Nur die defekten Kopfhörer zählen. Geteilt wird durch die Spaltensumme <span class="m">P(<i>d</i>)</span>. Diesen Wert finden Sie auch direkt im Baum an einem Ast der 2. Stufe.',
+    'Bedingung <span class="m"><i class="ov">d</i></span>: Nur die intakten Kopfhörer zählen. Geteilt wird durch die Spaltensumme <span class="m">P(<i class="ov">d</i>)</span>.',
+    'Bedingung <span class="m"><i>a</i></span>: Nur die aussortierten Kopfhörer zählen. Geteilt wird durch die Zeilensumme <span class="m">P(<i>a</i>)</span>. Dieser Wert steht nicht im Baum mit <span class="m"><i>d</i></span> zuerst.',
+    'Bedingung <span class="m"><i class="ov">a</i></span>: Nur die nicht aussortierten Kopfhörer zählen. Geteilt wird durch die Zeilensumme <span class="m">P(<i class="ov">a</i>)</span>.'
+  ];
+  function zeige() {
+    const q = qs[akt];
+    document.getElementById('g3-tafel').innerHTML = tafelHTML(ctx, nurWert(ctx), { mark: markBedingt(q), lab: true, label: 'Vierfeldertafel Kopfhörer' });
+    document.getElementById('g3-info').innerHTML = erklBedingt(ctx, q) + '<p>' + texte[akt] + '</p>';
+    kn.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === akt));
+  }
+  kn.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; akt = +b.dataset.i; zeige(); });
+  zeige();
+}
+
+function g4() {
+  const ctx = KOPF;
+  document.getElementById('g4-baum1').innerHTML = baumHTML(ctx, 'c', nurWert(ctx), { lab: true, label: 'Baumdiagramm mit d zuerst' });
+  document.getElementById('g4-baum2').innerHTML = baumHTML(ctx, 'r', nurWert(ctx), { lab: true, label: 'Baumdiagramm mit a zuerst' });
+  document.getElementById('g4-tafel').innerHTML = tafelHTML(ctx, nurWert(ctx), { lab: true, label: 'Vierfeldertafel Kopfhörer' });
+  const tests = [
+    ['35 % aller Lernenden essen in der Mensa.', 'alle', 'Richtig. Die Angabe betrifft nur ein Merkmal und bezieht sich auf alle: <span class="m">P(<i>m</i>) = 0,35</span>, Randfeld der Tafel.'],
+    ['Von den Lernenden, die in der Mensa essen, wählen 40 % das vegetarische Gericht.', 'teil', 'Richtig. „Von den …“ beschreibt eine Teilgruppe: <span class="m">P<sub><i>m</i></sub>(<i>v</i>) = 0,4</span>, Ast der 2. Stufe im Baum mit <span class="m"><i>m</i></span> zuerst.'],
+    ['12 % aller Lernenden essen in der Mensa und wählen vegetarisch.', 'alle', 'Richtig. Zwei Merkmale, aber bezogen auf alle: <span class="m">P(<i>m</i> ∩ <i>v</i>) = 0,12</span>, inneres Feld.'],
+    ['Unter den Lernenden, die vegetarisch essen, essen 70 % in der Mensa.', 'teil', 'Richtig. Die Bedingung ist hier <span class="m"><i>v</i></span>: <span class="m">P<sub><i>v</i></sub>(<i>m</i>) = 0,7</span>, Baum mit <span class="m"><i>v</i></span> zuerst.'],
+    ['Wenn jemand nicht in der Mensa isst, wählt er mit einer Wahrscheinlichkeit von 20 % trotzdem vegetarisch, zum Beispiel beim Bäcker.', 'teil', 'Richtig. „Wenn …“ beschreibt eine Bedingung: <span class="m">P<sub><i class="ov">m</i></sub>(<i>v</i>) = 0,2</span>.']
+  ];
+  const tipp = { alle: 'Noch nicht. Achten Sie auf Signalwörter wie „von den …“, „unter den …“ oder „wenn …“. Fehlen sie, ist die Bezugsgruppe die Gesamtheit.', teil: 'Noch nicht. Die Angabe nennt keine Teilgruppe. „aller“ bedeutet: bezogen auf alle, auch wenn zwei Merkmale vorkommen.' };
+  const box = document.getElementById('g4-test');
+  box.innerHTML = tests.map((t, i) => '<div class="test"><p>' + (i + 1) + '. ' + t[0] + '</p><div class="knoepfe" role="group" aria-label="Angabe ' + (i + 1) + '"><button type="button" class="kn-b" data-i="' + i + '" data-w="alle" aria-pressed="false">bezogen auf alle</button><button type="button" class="kn-b" data-i="' + i + '" data-w="teil" aria-pressed="false">bezogen auf eine Teilgruppe</button></div><div class="info" id="g4-r' + i + '" aria-live="polite"></div></div>').join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +b.dataset.i, t = tests[i];
+    box.querySelectorAll('[data-i="' + i + '"]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const ok = b.dataset.w === t[1];
+    document.getElementById('g4-r' + i).innerHTML = ok ? '<p class="gut">' + t[2] + '</p>' : '<p class="falsch">' + tipp[b.dataset.w === 'alle' ? 'alle' : 'teil'] + '</p>';
+  });
+}
+
+/* ---------- Aufgaben ---------- */
+// j: [Zeile ja ∩ Spalte ja, Zeile ja ∩ Spalte nein, Zeile nein ∩ Spalte ja, Zeile nein ∩ Spalte nein] in Zehntausendsteln
+// darst: richtige Darstellung ('c' = Baum mit Spaltenmerkmal zuerst, 'r' = Baum mit Zeilenmerkmal zuerst, 'tafel')
+// baum: Merkmal der 1. Stufe im Baum, der in Schritt 2 und 3 gezeigt wird
+const AUFGABEN = [
+  { id: 'L1', stufe: 'leicht', titel: 'Kundenkarte im Supermarkt',
+    text: 'Ein Supermarkt wertet seine Kassendaten aus: 40 % der Kundschaft besitzen eine Kundenkarte. Von den Personen mit Kundenkarte kaufen 70 % Bio-Produkte, von den Personen ohne Kundenkarte nur 25 %.',
+    col: { s: 'k', ja: 'besitzt eine Kundenkarte', nein: 'besitzt keine Kundenkarte' }, row: { s: 'b', ja: 'kauft Bio-Produkte', nein: 'kauft keine Bio-Produkte' },
+    j: [2800, 1500, 1200, 4500], darst: 'c', baum: 'c',
+    gegeben: [['m:k', '40 % besitzen eine Kundenkarte'], ['c:k,b', 'Von den Personen mit Kundenkarte kaufen 70 % Bio-Produkte'], ['c:!k,b', 'Von den Personen ohne Kundenkarte kaufen 25 % Bio-Produkte']],
+    warum: 'Zwei Angaben beziehen sich auf Teilgruppen: „von den Personen mit Kundenkarte“ und „von den Personen ohne Kundenkarte“. Die Bedingung ist also <span class="m"><i>k</i></span> bzw. <span class="m"><i class="ov">k</i></span>. Deshalb beginnt der Baum mit <span class="m"><i>k</i></span>.',
+    fragen: [['j:k,b', 'Wie groß ist der Anteil der Kundschaft, die eine Kundenkarte besitzt und Bio-Produkte kauft?'], ['m:b', 'Wie viel Prozent der gesamten Kundschaft kaufen Bio-Produkte?'], ['c:!k,!b', 'Wie viel Prozent der Personen ohne Kundenkarte kaufen keine Bio-Produkte?'], ['c:b,k', 'Eine zufällig ausgewählte Person kauft Bio-Produkte. Mit welcher Wahrscheinlichkeit besitzt sie eine Kundenkarte?']] },
+  { id: 'L2', stufe: 'leicht', titel: 'Newsletter im Onlineshop',
+    text: 'Ein Onlineshop untersucht seine Kundschaft: 30 % haben den Newsletter abonniert. 46 % haben im letzten Monat etwas bestellt. 18 % haben den Newsletter abonniert und im letzten Monat bestellt.',
+    col: { s: 'n', ja: 'hat den Newsletter abonniert', nein: 'hat den Newsletter nicht abonniert' }, row: { s: 'b', ja: 'hat im letzten Monat bestellt', nein: 'hat im letzten Monat nicht bestellt' },
+    j: [1800, 2800, 1200, 4200], darst: 'tafel', baum: 'c',
+    gegeben: [['m:n', '30 % haben den Newsletter abonniert'], ['m:b', '46 % haben im letzten Monat bestellt'], ['j:n,b', '18 % haben den Newsletter abonniert und bestellt']],
+    warum: 'Alle drei Angaben beziehen sich auf die gesamte Kundschaft. Keine nennt eine Teilgruppe. Solche Anteile lassen sich direkt in die Vierfeldertafel eintragen.',
+    fragen: [['j:!n,!b', 'Wie groß ist der Anteil der Kundschaft, die weder den Newsletter abonniert noch im letzten Monat bestellt hat?'], ['c:n,b', 'Wie viel Prozent der Personen mit Newsletter-Abo haben im letzten Monat bestellt?'], ['c:b,n', 'Eine Person hat im letzten Monat bestellt. Mit welcher Wahrscheinlichkeit hat sie den Newsletter abonniert?']] },
+  { id: 'L3', stufe: 'leicht', titel: 'Kurse im Fitnessstudio',
+    text: 'In einem Fitnessstudio trainieren 60 % der Mitglieder regelmäßig. Von diesen buchen 35 % zusätzlich Kurse. Von den Mitgliedern, die nicht regelmäßig trainieren, buchen 10 % Kurse.',
+    col: { s: 'r', ja: 'trainiert regelmäßig', nein: 'trainiert nicht regelmäßig' }, row: { s: 'k', ja: 'bucht Kurse', nein: 'bucht keine Kurse' },
+    j: [2100, 400, 3900, 3600], darst: 'c', baum: 'c',
+    gegeben: [['m:r', '60 % trainieren regelmäßig'], ['c:r,k', 'Von den regelmäßig Trainierenden buchen 35 % Kurse'], ['c:!r,k', 'Von den nicht regelmäßig Trainierenden buchen 10 % Kurse']],
+    warum: '„Von diesen …“ und „von den Mitgliedern, die nicht regelmäßig trainieren …“ beschreiben Teilgruppen. Die Bedingung ist <span class="m"><i>r</i></span> bzw. <span class="m"><i class="ov">r</i></span>. Deshalb beginnt der Baum mit <span class="m"><i>r</i></span>.',
+    fragen: [['m:k', 'Wie viel Prozent aller Mitglieder buchen Kurse?'], ['j:r,!k', 'Wie groß ist der Anteil der Mitglieder, die regelmäßig trainieren und keine Kurse buchen?'], ['c:k,r', 'Ein Mitglied bucht Kurse. Mit welcher Wahrscheinlichkeit trainiert es regelmäßig?'], ['c:!k,!r', 'Wie viel Prozent der Mitglieder ohne Kurse trainieren nicht regelmäßig?']] },
+  { id: 'L4', stufe: 'leicht', titel: 'Streaming bei Jugendlichen',
+    text: 'Bei einer Befragung von Jugendlichen gaben 70 % an, einen Musikstreamingdienst zu nutzen. 50 % haben ein Video-Abo. 40 % nutzen Musikstreaming und haben ein Video-Abo.',
+    col: { s: 'v', ja: 'hat ein Video-Abo', nein: 'hat kein Video-Abo' }, row: { s: 'm', ja: 'nutzt Musikstreaming', nein: 'nutzt kein Musikstreaming' },
+    j: [4000, 3000, 1000, 2000], darst: 'tafel', baum: 'c',
+    gegeben: [['m:m', '70 % nutzen Musikstreaming'], ['m:v', '50 % haben ein Video-Abo'], ['j:m,v', '40 % nutzen Musikstreaming und haben ein Video-Abo']],
+    warum: 'Alle Angaben beziehen sich auf alle befragten Jugendlichen, auch die Angabe mit „und“. Deshalb passt die Vierfeldertafel.',
+    fragen: [['j:m,!v', 'Wie groß ist der Anteil der Jugendlichen, die Musikstreaming nutzen, aber kein Video-Abo haben?'], ['c:v,m', 'Wie viel Prozent der Jugendlichen mit Video-Abo nutzen auch Musikstreaming?'], ['c:m,v', 'Eine Person nutzt Musikstreaming. Mit welcher Wahrscheinlichkeit hat sie auch ein Video-Abo?'], ['j:!m,!v', 'Wie viel Prozent nutzen keines der beiden Angebote?']] },
+
+  { id: 'M1', stufe: 'mittel', titel: 'Kreditanträge bei einer Bank',
+    text: 'Eine Bank prüft Kreditanträge. Unter den abgelehnten Anträgen haben 75 % eine negative Bonitätsauskunft. Bei den angenommenen Anträgen liegt nur in 5 % der Fälle eine negative Auskunft vor. Insgesamt werden 20 % der Anträge abgelehnt.',
+    col: { s: 'n', ja: 'negative Bonitätsauskunft', nein: 'keine negative Bonitätsauskunft' }, row: { s: 'a', ja: 'Antrag wird abgelehnt', nein: 'Antrag wird angenommen' },
+    j: [1500, 500, 400, 7600], darst: 'r', baum: 'r',
+    gegeben: [['c:a,n', 'Unter den abgelehnten Anträgen haben 75 % eine negative Auskunft'], ['c:!a,n', 'Bei den angenommenen Anträgen haben 5 % eine negative Auskunft'], ['m:a', '20 % der Anträge werden abgelehnt']],
+    warum: '„Unter den abgelehnten Anträgen …“ und „bei den angenommenen Anträgen …“ beschreiben Teilgruppen. Die Bedingung ist <span class="m"><i>a</i></span> bzw. <span class="m"><i class="ov">a</i></span>, auch wenn <span class="m"><i>a</i></span> im Text erst am Ende mit seinem Anteil genannt wird.',
+    fragen: [['m:n', 'Wie viel Prozent aller Anträge haben eine negative Auskunft?'], ['c:n,a', 'Ein Antrag hat eine negative Auskunft. Mit welcher Wahrscheinlichkeit wird er abgelehnt?'], ['c:!n,!a', 'Ein Antrag hat keine negative Auskunft. Mit welcher Wahrscheinlichkeit wird er angenommen?'], ['j:n,!a', 'Wie groß ist der Anteil aller Anträge, die eine negative Auskunft haben und trotzdem angenommen werden?']] },
+  { id: 'M2', stufe: 'mittel', titel: 'Bewertungen und Reklamationen',
+    text: 'Ein Onlinehändler wertet Bewertungen aus. Von den Käufen mit Reklamation erhalten 60 % eine Bewertung. Von den Käufen ohne Reklamation erhalten nur 10 % eine Bewertung. Bei 12 % aller Käufe gibt es eine Reklamation.',
+    col: { s: 'r', ja: 'Kauf mit Reklamation', nein: 'Kauf ohne Reklamation' }, row: { s: 'b', ja: 'Kauf erhält eine Bewertung', nein: 'Kauf erhält keine Bewertung' },
+    j: [720, 880, 480, 7920], darst: 'c', baum: 'c',
+    gegeben: [['c:r,b', 'Von den Käufen mit Reklamation erhalten 60 % eine Bewertung'], ['c:!r,b', 'Von den Käufen ohne Reklamation erhalten 10 % eine Bewertung'], ['m:r', 'Bei 12 % aller Käufe gibt es eine Reklamation']],
+    warum: 'Die ersten beiden Angaben beziehen sich auf die Käufe mit bzw. ohne Reklamation. Die Bedingung ist <span class="m"><i>r</i></span>. Deshalb beginnt der Baum mit <span class="m"><i>r</i></span>.',
+    fragen: [['m:b', 'Wie viel Prozent aller Käufe erhalten eine Bewertung?'], ['c:b,r', 'Eine Bewertung wird zufällig ausgewählt. Mit welcher Wahrscheinlichkeit gehört sie zu einem Kauf mit Reklamation?'], ['c:!b,!r', 'Ein Kauf hat keine Bewertung erhalten. Mit welcher Wahrscheinlichkeit gab es keine Reklamation?']] },
+  { id: 'M3', stufe: 'mittel', titel: 'Homeoffice und Arbeitsweg',
+    text: 'In einem Unternehmen arbeiten 66 % der Beschäftigten zeitweise im Homeoffice. 30 % aller Beschäftigten haben einen Arbeitsweg von mehr als 20 km. 28 % haben einen Arbeitsweg von höchstens 20 km und arbeiten nie im Homeoffice.',
+    col: { s: 'h', ja: 'arbeitet zeitweise im Homeoffice', nein: 'arbeitet nie im Homeoffice' }, row: { s: 'w', ja: 'Arbeitsweg mehr als 20 km', nein: 'Arbeitsweg höchstens 20 km' },
+    j: [2400, 600, 4200, 2800], darst: 'tafel', baum: 'r',
+    gegeben: [['m:h', '66 % arbeiten zeitweise im Homeoffice'], ['m:w', '30 % haben mehr als 20 km Arbeitsweg'], ['j:!w,!h', '28 % haben höchstens 20 km Arbeitsweg und arbeiten nie im Homeoffice']],
+    warum: 'Alle Angaben beziehen sich auf alle Beschäftigten. Die dritte Angabe verbindet zwei Gegenereignisse mit „und“: Sie gehört in ein inneres Feld.',
+    fragen: [['c:w,h', 'Wie viel Prozent der Beschäftigten mit mehr als 20 km Arbeitsweg arbeiten zeitweise im Homeoffice?'], ['c:!h,w', 'Eine Person arbeitet nie im Homeoffice. Mit welcher Wahrscheinlichkeit hat sie mehr als 20 km Arbeitsweg?'], ['j:h,!w', 'Wie groß ist der Anteil aller Beschäftigten, die zeitweise im Homeoffice arbeiten und höchstens 20 km Arbeitsweg haben?']] },
+  { id: 'M4', stufe: 'mittel', titel: 'Spamfilter',
+    text: '30 % aller eingehenden E-Mails sind Spam. Ein Spamfilter markiert 95 % der Spam-Mails. Er markiert aber auch 2 % der erwünschten E-Mails fälschlicherweise als Spam.',
+    col: { s: 'm', ja: 'E-Mail wird markiert', nein: 'E-Mail wird nicht markiert' }, row: { s: 's', ja: 'E-Mail ist Spam', nein: 'E-Mail ist erwünscht' },
+    j: [2850, 150, 140, 6860], darst: 'r', baum: 'r',
+    gegeben: [['m:s', '30 % aller E-Mails sind Spam'], ['c:s,m', 'Der Filter markiert 95 % der Spam-Mails'], ['c:!s,m', 'Der Filter markiert 2 % der erwünschten E-Mails']],
+    warum: '„95 % der Spam-Mails“ und „2 % der erwünschten E-Mails“ beziehen sich auf Teilgruppen. Die Bedingung ist <span class="m"><i>s</i></span>, auch ohne die Wörter „von den“.',
+    fragen: [['m:m', 'Wie viel Prozent aller E-Mails werden markiert?'], ['c:m,s', 'Eine E-Mail wurde markiert. Mit welcher Wahrscheinlichkeit ist sie tatsächlich Spam?'], ['c:!m,s', 'Eine E-Mail wurde nicht markiert. Mit welcher Wahrscheinlichkeit ist sie trotzdem Spam?'], ['c:!s,!m', 'Wie viel Prozent der erwünschten E-Mails werden nicht markiert?']] },
+
+  { id: 'S1', stufe: 'schwer', titel: 'Zufriedenheit im Hotel',
+    text: 'Ein Hotel befragt seine Gäste. 40 % der Gäste sind geschäftlich unterwegs, die übrigen reisen privat. Von den Geschäftsreisenden sind 70 % mit ihrem Aufenthalt zufrieden. Insgesamt sind 82 % aller Gäste zufrieden.',
+    col: { s: 'g', ja: 'reist geschäftlich', nein: 'reist privat' }, row: { s: 'z', ja: 'ist zufrieden', nein: 'ist nicht zufrieden' },
+    j: [2800, 5400, 1200, 600], darst: 'c', baum: 'c',
+    gegeben: [['m:g', '40 % reisen geschäftlich'], ['c:g,z', 'Von den Geschäftsreisenden sind 70 % zufrieden'], ['m:z', 'Insgesamt sind 82 % aller Gäste zufrieden']],
+    warum: '„Von den Geschäftsreisenden …“ ist eine bedingte Angabe mit der Bedingung <span class="m"><i>g</i></span>. Sie passt nur an einen Ast der 2. Stufe eines Baums mit <span class="m"><i>g</i></span> zuerst. „82 % aller Gäste“ hat in diesem Baum keinen eigenen Ast: Diese Angabe gehört an den Rand der Tafel.',
+    fragen: [['c:!g,z', 'Wie viel Prozent der Privatreisenden sind zufrieden?'], ['c:!z,g', 'Ein unzufriedener Gast wird zufällig ausgewählt. Mit welcher Wahrscheinlichkeit reist er geschäftlich?'], ['j:!g,z', 'Wie groß ist der Anteil aller Gäste, die privat reisen und zufrieden sind?']] },
+  { id: 'S2', stufe: 'schwer', titel: 'Schadensmeldungen bei einer Versicherung',
+    text: 'Bei einer Kfz-Versicherung sind 25 % der Versicherten jünger als 30 Jahre. Im letzten Jahr haben 10 % aller Versicherten einen Schaden gemeldet. Von den Versicherten, die einen Schaden gemeldet haben, waren 40 % jünger als 30 Jahre.',
+    col: { s: 'j', ja: 'jünger als 30 Jahre', nein: '30 Jahre oder älter' }, row: { s: 's', ja: 'hat einen Schaden gemeldet', nein: 'hat keinen Schaden gemeldet' },
+    j: [400, 600, 2100, 6900], darst: 'r', baum: 'r',
+    gegeben: [['m:j', '25 % sind jünger als 30 Jahre'], ['m:s', '10 % aller Versicherten haben einen Schaden gemeldet'], ['c:s,j', 'Von den Versicherten mit Schadensmeldung waren 40 % jünger als 30']],
+    warum: 'Die letzte Angabe bezieht sich auf die Versicherten mit Schadensmeldung. Die Bedingung ist <span class="m"><i>s</i></span>, nicht das Alter. Der Baum beginnt deshalb mit <span class="m"><i>s</i></span>. Den Altersanteil von 25 % tragen Sie am Rand der Tafel ein.',
+    fragen: [['c:j,s', 'Mit welcher Wahrscheinlichkeit hat eine versicherte Person unter 30 Jahren einen Schaden gemeldet?'], ['c:!j,s', 'Mit welcher Wahrscheinlichkeit hat eine versicherte Person ab 30 Jahren einen Schaden gemeldet?'], ['j:!s,j', 'Wie groß ist der Anteil aller Versicherten, die jünger als 30 Jahre sind und keinen Schaden gemeldet haben?']] },
+  { id: 'S3', stufe: 'schwer', titel: 'Finanzierung im Möbelhaus',
+    text: 'Ein Möbelhaus bietet eine Finanzierung an. 25 % aller Käufe werden finanziert. Von den Käufen mit einem Warenwert über 1000 € werden 60 % finanziert. 18 % aller Käufe haben einen Warenwert über 1000 € und werden finanziert.',
+    col: { s: 'f', ja: 'Kauf wird finanziert', nein: 'Kauf wird nicht finanziert' }, row: { s: 't', ja: 'Warenwert über 1000 €', nein: 'Warenwert höchstens 1000 €' },
+    j: [1800, 1200, 700, 6300], darst: 'r', baum: 'r',
+    gegeben: [['m:f', '25 % aller Käufe werden finanziert'], ['c:t,f', 'Von den Käufen über 1000 € werden 60 % finanziert'], ['j:t,f', '18 % aller Käufe liegen über 1000 € und werden finanziert']],
+    warum: 'Nur eine Angabe ist bedingt: „von den Käufen über 1000 € …“. Ihre Bedingung <span class="m"><i>t</i></span> kommt auf die 1. Stufe. Der Wert für <span class="m"><i>t</i></span> selbst fehlt: Sie erhalten ihn rückwärts über die Pfadregel.',
+    fragen: [['m:t', 'Wie viel Prozent aller Käufe haben einen Warenwert über 1000 €?'], ['c:f,t', 'Ein Kauf wird finanziert. Mit welcher Wahrscheinlichkeit liegt sein Warenwert über 1000 €?'], ['c:!t,f', 'Wie viel Prozent der Käufe bis 1000 € werden finanziert?']] },
+  { id: 'S4', stufe: 'schwer', titel: 'Bauteile aus zwei Werken',
+    text: 'Ein Unternehmen bezieht Bauteile aus zwei Werken. 70 % der Bauteile stammen aus Werk 1, der Rest aus Werk 2. Von den Bauteilen aus Werk 1 sind 97 % fehlerfrei. Insgesamt sind 3,3 % aller Bauteile fehlerhaft.',
+    col: { s: 'w', ja: 'stammt aus Werk 1', nein: 'stammt aus Werk 2' }, row: { s: 'f', ja: 'ist fehlerhaft', nein: 'ist fehlerfrei' },
+    j: [210, 120, 6790, 2880], darst: 'c', baum: 'c',
+    gegeben: [['m:w', '70 % stammen aus Werk 1'], ['c:w,!f', 'Von den Bauteilen aus Werk 1 sind 97 % fehlerfrei'], ['m:f', '3,3 % aller Bauteile sind fehlerhaft']],
+    warum: '„Von den Bauteilen aus Werk 1 …“ beschreibt eine Teilgruppe mit der Bedingung <span class="m"><i>w</i></span>. Achtung: Gegeben ist der Anteil der fehlerfreien Teile, also ein Ast zu <span class="m"><i class="ov">f</i></span>.',
+    fragen: [['c:!w,f', 'Wie viel Prozent der Bauteile aus Werk 2 sind fehlerhaft?'], ['c:f,!w', 'Ein fehlerhaftes Bauteil wird gefunden. Mit welcher Wahrscheinlichkeit stammt es aus Werk 2?'], ['c:!f,!w', 'Ein Bauteil ist fehlerfrei. Mit welcher Wahrscheinlichkeit stammt es aus Werk 2?']] },
+  { id: 'S5', stufe: 'schwer', titel: 'Besucher einer Messe',
+    text: 'Auf einer Messe sind 40 % der Besucher Fachbesucher, die übrigen sind Privatbesucher. 35 % aller Besucher kommen aus dem Ausland. 22 % aller Besucher sind Fachbesucher aus dem Inland.',
+    col: { s: 'f', ja: 'Fachbesucher', nein: 'Privatbesucher' }, row: { s: 'a', ja: 'kommt aus dem Ausland', nein: 'kommt aus dem Inland' },
+    j: [1800, 1700, 2200, 4300], darst: 'tafel', baum: 'c',
+    gegeben: [['m:f', '40 % sind Fachbesucher'], ['m:a', '35 % kommen aus dem Ausland'], ['j:f,!a', '22 % sind Fachbesucher aus dem Inland']],
+    warum: 'Alle Angaben beziehen sich auf alle Besucher. „Fachbesucher aus dem Inland“ verbindet zwei Merkmale: <span class="m"><i>f</i></span> und das Gegenereignis <span class="m"><i class="ov">a</i></span>.',
+    fragen: [['c:a,f', 'Ein Besucher aus dem Ausland wird zufällig ausgewählt. Mit welcher Wahrscheinlichkeit ist er Fachbesucher?'], ['c:f,a', 'Wie viel Prozent der Fachbesucher kommen aus dem Ausland?'], ['c:!f,!a', 'Welcher Anteil der Privatbesucher kommt aus dem Inland?']] }
+];
+AUFGABEN.forEach(t => {
+  t.text = t.text.replace(/ (%|€|km)/g, '\u00a0$1');
+  t.gegeben.forEach(g => { g[1] = g[1].replace(/ (%|€|km)/g, '\u00a0$1'); });
+  t.fragen.forEach(g => { g[1] = g[1].replace(/ (€|km)/g, '\u00a0$1'); });
+  t.gegeben = t.gegeben.map(([s, txt]) => ({ q: Q(t, s), txt }));
+  t.fragen = t.fragen.map(([s, txt]) => ({ q: Q(t, s), txt }));
+});
+const STUFEN = {
+  leicht: 'Die Angaben passen direkt in einen Baum oder in die Tafel. Die Bedingung steht meist am Anfang.',
+  mittel: 'Angaben in anderer Reihenfolge, Gegenereignisse und Fragen mit umgekehrter Bedingung.',
+  schwer: 'Die Angaben passen nur teilweise in eine Darstellung. Sie müssen zwischen Baum und Tafel wechseln.'
+};
+const erledigt = new Set();
+
+/* ---------- Herleitbarkeit (Tipps) ---------- */
+// bekannt: Map key -> true; liefert Liste möglicher nächster Schritte
+function schritte(t, fs, bekannteFelder) {
+  const bek = new Set();
+  fs.forEach(f => { if (bekannteFelder.has(f.id)) bek.add(key(f.q)); });
+  const hat = q => bek.has(key(q));
+  const W = q => fmt(wert(t, q));
+  const out = [];
+  for (const f of fs) {
+    if (bekannteFelder.has(f.id)) continue;
+    const q = f.q, n = notaM(t, f.art === 'innen' ? notaJT(t, q) : q);
+    if (hat(q)) {
+      out.push({ f, prio: 0, regel: 'Übertrag: Derselbe Wert steht schon ' + (f.bereich === 'tafel' ? 'im Baumdiagramm' : 'in der Vierfeldertafel') + '.', rechnung: 'Suchen Sie dort ' + n + '.' });
+      continue;
+    }
+    if (q.t === 'm') {
+      const g = qm(gegen(q.a));
+      if (hat(g)) { out.push({ f, prio: 1, regel: 'Gegenwahrscheinlichkeit: ' + notaM(t, q) + ' + ' + notaM(t, g) + ' = 1.', rechnung: n + ' = 1 − ' + W(g) }); continue; }
+      const o = andereSeite(q.a.side), j1 = qj(q.a, ev(o, 1)), j0 = qj(q.a, ev(o, 0));
+      if (hat(j1) && hat(j0)) { out.push({ f, prio: 3, regel: 'Randsumme: Addieren Sie die beiden inneren Felder der ' + (q.a.side === 'r' ? 'Zeile' : 'Spalte') + '.', rechnung: n + ' = ' + W(j1) + ' + ' + W(j0) }); continue; }
+      let ok = false;
+      for (const w of [1, 0]) {
+        const c = qc(q.a, ev(o, w)), j = qj(q.a, ev(o, w));
+        if (!ok && hat(c) && hat(j)) { out.push({ f, prio: 6, regel: 'Pfadregel rückwärts: ' + notaM(t, j) + ' = ' + notaM(t, q) + ' · ' + notaM(t, c) + '. Teilen Sie also den Schnitt durch den Astwert.', rechnung: n + ' = ' + W(j) + ' : ' + W(c) }); ok = true; }
+      }
+      continue;
+    }
+    if (q.t === 'j') {
+      let ok = false;
+      for (const [x, y] of [[q.a, q.b], [q.b, q.a]]) {
+        if (!ok && hat(qm(x)) && hat(qc(x, y))) { out.push({ f, prio: 2, regel: 'Pfadmultiplikationsregel: Multiplizieren Sie entlang des Pfades.', rechnung: n + ' = ' + W(qm(x)) + ' · ' + W(qc(x, y)) }); ok = true; }
+      }
+      if (ok) continue;
+      for (const [x, y] of [[q.a, q.b], [q.b, q.a]]) {
+        const anders = qj(x, gegen(y));
+        if (!ok && hat(qm(x)) && hat(anders)) { out.push({ f, prio: 3, regel: (x.side === 'r' ? 'Zeilensumme' : 'Spaltensumme') + ': Randfeld minus das andere innere Feld.', rechnung: n + ' = ' + W(qm(x)) + ' − ' + W(anders) }); ok = true; }
+      }
+      if (ok) continue;
+      const [r, c] = rc(q), rest = [qj(gegen(r), c), qj(r, gegen(c)), qj(gegen(r), gegen(c))];
+      if (rest.every(hat)) out.push({ f, prio: 4, regel: 'Alle inneren Felder ergeben zusammen 1.', rechnung: n + ' = 1 − ' + rest.map(W).join(' − ') });
+      continue;
+    }
+    const g = qc(q.a, gegen(q.b));
+    if (hat(g)) { out.push({ f, prio: 1, regel: 'Die Äste an einem Verzweigungspunkt ergeben zusammen 1.', rechnung: n + ' = 1 − ' + W(g) }); continue; }
+    const j = qj(q.a, q.b), m = qm(q.a);
+    if (hat(j) && hat(m)) out.push({ f, prio: 5, regel: 'Bedingte Wahrscheinlichkeit: Schnittfeld geteilt durch die Randsumme der Bedingung.', rechnung: n + ' = ' + W(j) + ' : ' + W(m) });
+  }
+  out.sort((a, b) => a.prio - b.prio);
+  return out;
+}
+
+function hinweisFeld(t, f, p) {
+  const u = urteil(p, wert(t, f.q));
+  if (u === 'form') return 'Die Eingabe ist keine Zahl. Schreiben Sie zum Beispiel 0,25 oder 25 %.';
+  if (u === 'gross') return 'Wahrscheinlichkeiten liegen zwischen 0 und 1. Für Prozent schreiben Sie das %-Zeichen dazu.';
+  if (u === 'rund') return 'Fast. Runden Sie auf vier Nachkommastellen oder rechnen Sie mit genaueren Zwischenwerten.';
+  const x = p.v, q = f.q;
+  if (q.t === 'j') {
+    for (const c of [qc(q.a, q.b), qc(q.b, q.a)]) if (nahe(x, wert(t, c))) return 'Das ist ' + notaM(t, c) + ', ein Anteil an einer Teilgruppe. Hier steht der Anteil an allen: Wert der 1. Stufe mal Astwert der 2. Stufe.';
+  }
+  if (q.t === 'c') {
+    if (nahe(x, wert(t, qj(q.a, q.b)))) return 'Das ist der Schnitt ' + notaM(t, qj(q.a, q.b)) + '. Am Ast steht der Anteil an der Teilgruppe ' + notaM(t, qm(q.a)) + ': Teilen Sie noch durch diese.';
+    if (nahe(x, wert(t, qc(q.b, q.a)))) return 'Bedingung vertauscht. Dieser Ast beginnt bei <span class="m">' + sym(t, q.a) + '</span>. Teilen Sie durch ' + notaM(t, qm(q.a)) + '.';
+  }
+  if (q.t === 'm') {
+    for (const w of [1, 0]) {
+      const c = qc(q.a, ev(andereSeite(q.a.side), w)), j = qj(q.a, ev(andereSeite(q.a.side), w));
+      if (nahe(x, wert(t, j) * wert(t, c))) return 'Pfadregel rückwärts: Aus ' + notaM(t, q) + ' · ' + notaM(t, c) + ' = ' + notaM(t, j) + ' folgt, dass Sie teilen müssen, nicht multiplizieren.';
+    }
+    const o = qm(ev(andereSeite(q.a.side), q.a.v));
+    if (nahe(x, wert(t, o))) return 'Das ist der Wert des anderen Merkmals (' + notaM(t, o) + ').';
+  }
+  return {
+    s1: 'Auf der 1. Stufe steht der Anteil an allen. Die beiden Äste ergeben zusammen 1; der Wert steht auch am Rand der Tafel.',
+    s2: 'Am Ast der 2. Stufe steht eine bedingte Wahrscheinlichkeit. Die Äste an einem Verzweigungspunkt ergeben 1, oder: Schnittfeld geteilt durch die Randsumme der Bedingung.',
+    pfad: 'Pfadmultiplikationsregel: Multiplizieren Sie entlang des Pfades. Der Wert steht auch im passenden inneren Feld der Tafel.',
+    innen: 'Inneres Feld: Übertragen Sie den passenden Pfadwert oder ergänzen Sie über die Zeilen- bzw. Spaltensumme.',
+    rand: 'Randfeld: Summe der beiden inneren Felder der Zeile bzw. Spalte, oder 1 minus das andere Randfeld.'
+  }[f.art];
+}
+
+function hinweisPlatz(t, g, f) {
+  const a = g.q, b = f.q;
+  if (a.t === 'c') {
+    if (b.t === 'c') return a.a.side === b.a.side && a.a.v === b.a.v ? 'Richtiger Verzweigungspunkt, aber falscher Ast. Wohin führt der Ast?' : 'Prüfen Sie den Verzweigungspunkt: Auf welche Gruppe bezieht sich die Angabe? Von dort muss der Ast ausgehen.';
+    return 'Die Angabe bezieht sich nur auf eine Teilgruppe. ' + (b.t === 'j' ? 'Innere Felder und Pfadenden enthalten Anteile an allen.' : 'Auf der 1. Stufe und am Rand stehen Anteile an allen.') + ' Bedingte Angaben gehören an einen Ast der 2. Stufe.';
+  }
+  if (a.t === 'j') {
+    if (b.t === 'm') return 'In der Angabe kommen zwei Merkmale gemeinsam vor. Solche Anteile stehen in einem inneren Feld oder am Ende eines Pfades.';
+    if (b.t === 'c') return 'Die Angabe bezieht sich auf alle, nicht auf eine Teilgruppe. An den Ästen der 2. Stufe stehen nur bedingte Wahrscheinlichkeiten.';
+    return 'Richtiger Feldtyp, aber falsches Feld. Prüfen Sie Zeile und Spalte bzw. den Pfad: mit oder ohne „nicht“?';
+  }
+  if (b.t === 'j') return 'Die Angabe betrifft nur ein Merkmal. Sie gehört an den Rand der Tafel oder auf die 1. Stufe des Baums.';
+  if (b.t === 'c') return 'Die Angabe bezieht sich auf alle, nicht auf eine Teilgruppe. An den Ästen der 2. Stufe stehen nur bedingte Wahrscheinlichkeiten.';
+  return 'Richtiger Feldtyp, aber anderes Merkmal oder Gegenereignis. Lesen Sie die Angabe genau.';
+}
+
+/* Fragen: Auswahl der Schreibweise */
+function optionen(t, q) {
+  let os;
+  if (q.t === 'c') os = [q, qc(q.b, q.a), qj(q.a, q.b), qm(q.b)];
+  else if (q.t === 'j') os = [q, qc(q.a, q.b), qc(q.b, q.a), qm(q.a)];
+  else { const o = ev(andereSeite(q.a.side), 1); os = [q, qm(gegen(q.a)), qj(o, q.a), qc(o, q.a)]; }
+  return os;
+}
+function hinweisOption(t, richtig, gew) {
+  if (richtig.t === 'c') {
+    if (gew.t === 'c') return 'Bedingung vertauscht. Auf welche Gruppe bezieht sich die Frage, was ist schon bekannt? Diese Gruppe steht unten im Index.';
+    if (gew.t === 'j') return 'Die Frage bezieht sich nicht auf alle, sondern auf eine Teilgruppe („von den …“, „ein … wird ausgewählt“).';
+    return 'Hier spielen zwei Merkmale eine Rolle: eine Bedingung und ein gesuchtes Merkmal.';
+  }
+  if (richtig.t === 'j') {
+    if (gew.t === 'c') return 'Gefragt ist ein Anteil an allen, bei dem beide Merkmale zutreffen. Eine Bedingung gibt es nicht.';
+    return 'Beide Merkmale müssen zutreffen.';
+  }
+  if (gew.t === 'm') return 'Lesen Sie genau: Ist nach dem Merkmal oder nach seinem Gegenteil gefragt?';
+  if (gew.t === 'j') return 'Gefragt ist nur ein Merkmal, egal wie das andere ausfällt.';
+  return 'Gefragt ist ein Anteil an allen, nicht an einer Teilgruppe.';
+}
+function hinweisWert(t, q, p) {
+  const u = urteil(p, wert(t, q));
+  if (u === 'form') return 'Die Eingabe ist keine Zahl. Schreiben Sie zum Beispiel 0,25 oder 25 %.';
+  if (u === 'gross') return 'Wahrscheinlichkeiten liegen zwischen 0 und 1. Für Prozent schreiben Sie das %-Zeichen dazu.';
+  if (u === 'rund') return 'Fast. Runden Sie auf vier Nachkommastellen (in Prozent: zwei Nachkommastellen).';
+  const x = p.v;
+  if (q.t === 'c') {
+    if (nahe(x, wert(t, qc(q.b, q.a)))) return 'Sie haben durch die falsche Randsumme geteilt. Die Bedingung ' + notaM(t, qm(q.a)) + ' gehört in den Nenner.';
+    if (nahe(x, wert(t, qj(q.a, q.b)))) return 'Das ist der Schnitt. Er bezieht sich auf alle. Teilen Sie noch durch die Randsumme der Bedingung.';
+    return 'Rechnen Sie ' + notaM(t, q) + ' = ' + notaM(t, qj(q.a, q.b)) + ' : ' + notaM(t, qm(q.a)) + '. Suchen Sie beide Werte in der Tafel.';
+  }
+  if (q.t === 'j') {
+    for (const c of [qc(q.a, q.b), qc(q.b, q.a)]) if (nahe(x, wert(t, c))) return 'Das ist eine bedingte Wahrscheinlichkeit. Gesucht ist ein Anteil an allen: das innere Feld.';
+    return 'Gesucht ist ein inneres Feld der Tafel. Prüfen Sie Zeile und Spalte.';
+  }
+  return 'Gesucht ist ein Randfeld der Tafel.';
+}
+
+/* ---------- Ansicht: Aufgabe ---------- */
+let A = null; // Zustand der offenen Aufgabe
+function neuerZustand(t) {
+  return { t, schritt: 1, wahl: null, wahlMsg: '', platz: {}, fest: {}, sel: null, platzMsg: '', werte: {}, ok: {}, bad: {}, msg: '', tipp: null, tippStufe: 0, lab: false,
+    fragen: t.fragen.map(fr => ({ opts: mischen(optionen(t, fr.q)), notaOk: false, notaMsg: '', wahl: null, eingabe: '', fertig: false, msg: '', tipp: false })) };
+}
+function mischen(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function oeffne(id) {
+  const t = AUFGABEN.find(x => x.id === id);
+  if (!t) return false;
+  A = neuerZustand(t);
+  A.fs = null;
+  zeigeAufgabe();
+  return true;
+}
+function darstText(t, d) {
+  if (d === 'tafel') return 'Vierfeldertafel';
+  const o = ereig(t, d);
+  return 'Baumdiagramm mit <span class="m">' + sym(t, ev(d, 1)) + '</span> / <span class="m">' + sym(t, ev(d, 0)) + '</span> auf der 1. Stufe';
+}
+function zeigeAufgabe(fokus) {
+  const t = A.t, v = document.getElementById('v-aufgabe');
+  const fs = felder(t.baum);
+  A.fs = fs;
+  let h = '<button type="button" class="neben zurueck" data-act="liste">← Zur Aufgabenliste</button>';
+  h += '<section class="karte"><p class="klein">' + STUFEN_NAME[t.stufe] + ' · Aufgabe ' + t.id + '</p><h2>' + t.titel + '</h2><p class="text">' + t.text + '</p>';
+  h += '<p class="ereig"><span class="m"><i>' + t.col.s + '</i></span>: ' + t.col.ja + '<br><span class="m"><i>' + t.row.s + '</i></span>: ' + t.row.ja + '</p></section>';
+
+  // Schritt 1
+  h += '<section class="karte schritt ' + (A.schritt === 1 ? 'aktiv' : 'erledigt') + '"><h2><span class="sn">Schritt 1</span>Welche Darstellung passt zu den Angaben?</h2>';
+  h += '<div class="wahl" role="group" aria-label="Darstellung">';
+  for (const d of ['c', 'r', 'tafel']) h += '<button type="button" data-act="wahl" data-d="' + d + '" aria-pressed="' + (A.wahl === d) + '"' + (A.schritt > 1 ? ' disabled' : '') + '>' + darstText(t, d) + '</button>';
+  h += '</div><div class="info" aria-live="polite">' + A.wahlMsg + '</div></section>';
+
+  if (A.schritt >= 2) {
+    const zweiAktiv = A.schritt === 2;
+    h += '<section class="karte schritt ' + (A.schritt <= 3 ? 'aktiv' : 'erledigt') + '">';
+    if (zweiAktiv) {
+      h += '<h2><span class="sn">Schritt 2</span>Angaben einsetzen</h2><p>Tippen Sie eine Angabe an und dann das Feld, in das sie gehört. Ein belegtes Feld leeren Sie durch erneutes Antippen. Manche Angaben passen in den Baum <b>und</b> in die Tafel; dann genügt ein Feld.</p>';
+      h += '<div class="chips" role="group" aria-label="Angaben">';
+      t.gegeben.forEach((g, i) => {
+        const benutzt = Object.values(A.platz).includes(i) || Object.values(A.fest).includes(i);
+        h += '<button type="button" class="chip" data-act="chip" data-i="' + i + '" id="chip' + i + '" aria-pressed="' + (A.sel === i) + '"' + (benutzt ? ' disabled' : '') + '>' + g.txt + (benutzt ? ' (eingesetzt)' : '') + '</button>';
+      });
+      h += '</div>';
+    } else {
+      h += '<h2><span class="sn">Schritt 3</span>Baumdiagramm und Vierfeldertafel vervollständigen</h2>';
+      h += '<p>' + (t.darst === 'tafel' ? 'Vervollständigen Sie die Vierfeldertafel und übertragen Sie die Werte in das Baumdiagramm.' : 'Vervollständigen Sie das Baumdiagramm und übertragen Sie die Werte in die Vierfeldertafel. Was im Baum fehlt, bestimmen Sie über die Tafel.') + ' Eingabe als Dezimalzahl, gerundet auf vier Nachkommastellen.</p>';
+    }
+    h += '<label class="schalter"><input type="checkbox" data-act="lab" id="labschalter"' + (A.lab ? ' checked' : '') + '> Bezeichnungen der Felder anzeigen</label>';
+
+    const zelle = f => zelleHTML(t, f);
+    const baum = '<p class="unter">Baumdiagramm</p>' + baumHTML(t, t.baum, zelle, { lab: A.lab, label: 'Baumdiagramm' });
+    const tafel = '<p class="unter">Vierfeldertafel</p><div class="tafelbox">' + tafelHTML(t, zelle, { lab: A.lab, label: 'Vierfeldertafel' }) + '</div>';
+    h += '<div class="zwei">' + (t.darst === 'tafel' ? tafel + '<div>' + baum + '</div>' : '<div>' + baum + '</div>' + tafel) + '</div>';
+
+    if (zweiAktiv) {
+      h += '<div class="fuss"><button type="button" class="haupt" data-act="platzpruefen">Prüfen</button></div><div class="info" aria-live="polite">' + A.platzMsg + '</div>';
+    } else if (A.schritt === 3) {
+      h += '<div class="fuss"><button type="button" class="haupt" data-act="pruefen">Prüfen</button><button type="button" class="neben" data-act="tipp">' + (A.tipp && A.tippStufe === 1 ? 'Mehr Hilfe' : 'Tipp: nächster Schritt') + '</button></div>';
+      h += '<div class="info" aria-live="polite">' + A.msg + tippHTML() + '</div>';
+    } else {
+      h += '<div class="info"><div class="box-gut"><p class="gut">Baumdiagramm und Vierfeldertafel sind vollständig.</p><p>Vergleichen Sie: Die Pfadwahrscheinlichkeiten stehen in den inneren Feldern, die Werte der 1. Stufe am Rand. Die Astwerte der 2. Stufe stehen nicht in der Tafel; man erhält sie als Anteil eines inneren Feldes an einer Randsumme.</p></div></div>';
+    }
+    h += '</section>';
+  }
+
+  if (A.schritt >= 4) {
+    h += '<section class="karte schritt aktiv"><h2><span class="sn">Schritt 4</span>Fragen beantworten</h2><p>Wählen Sie zuerst die passende Schreibweise. Geben Sie dann den Wert ein (Dezimalzahl oder Prozent, auf vier Nachkommastellen bzw. zwei in Prozent gerundet).</p>';
+    t.fragen.forEach((fr, i) => {
+      const z = A.fragen[i];
+      h += '<div class="frage"><p class="ft">' + String.fromCharCode(97 + i) + ') ' + fr.txt + '</p>';
+      h += '<div class="opts" role="group" aria-label="Schreibweise zu Frage ' + String.fromCharCode(97 + i) + '">';
+      z.opts.forEach((o, k) => {
+        const r = key(o) === key(fr.q);
+        h += '<button type="button" class="opt' + (z.notaOk && r ? ' richtig' : '') + '" data-act="opt" data-f="' + i + '" data-k="' + k + '" id="opt' + i + '_' + k + '"' + (z.notaOk ? ' disabled' : '') + ' aria-pressed="' + (z.wahl === k) + '">' + nota(t, o) + '</button>';
+      });
+      h += '</div>';
+      if (z.notaMsg) h += '<div class="info" aria-live="polite">' + z.notaMsg + '</div>';
+      if (z.notaOk) {
+        if (z.fertig) {
+          h += '<div class="info">' + loesungHTML(t, fr.q) + '</div>';
+        } else {
+          h += '<div class="eingabe"><label for="ant' + i + '"><span class="m">' + nota(t, fr.q) + '</span> =</label><input id="ant' + i + '" data-act="ant" data-f="' + i + '" autocomplete="off" spellcheck="false" value="' + esc(z.eingabe) + '"><button type="button" class="haupt" data-act="antpruefen" data-f="' + i + '">Prüfen</button><button type="button" class="neben" data-act="anttipp" data-f="' + i + '">Tipp</button></div>';
+          if (z.msg || z.tipp) h += '<div class="info" aria-live="polite">' + z.msg + (z.tipp ? '<div class="box-tipp"><p>' + antTipp(t, fr.q) + '</p></div>' : '') + '</div>';
+        }
+      }
+      h += '</div>';
+    });
+    if (A.fragen.every(z => z.fertig)) {
+      const liste = AUFGABEN.filter(x => x.stufe === t.stufe), nr = liste.indexOf(t), naechste = liste[nr + 1];
+      h += '<div class="box-gut"><p class="gut">Aufgabe ' + t.id + ' ist vollständig gelöst.</p>' + (naechste ? '<p><button type="button" class="haupt" data-act="naechste" data-id="' + naechste.id + '">Nächste Aufgabe: ' + naechste.titel + '</button></p>' : '<p>Das war die letzte Aufgabe dieser Stufe. Wählen Sie in der Aufgabenliste eine weitere Stufe.</p>') + '</div>';
+    }
+    h += '</section>';
+  }
+  h += '<div class="fuss"><button type="button" class="neben" data-act="neu">Aufgabe neu beginnen</button><button type="button" class="neben" data-act="liste">Zur Aufgabenliste</button></div>';
+  v.innerHTML = h;
+  if (fokus) { const el = document.getElementById(fokus); if (el) el.focus({ preventScroll: true }); }
+}
+const STUFEN_NAME = { leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function zelleHTML(t, f) {
+  const geg = A.fest[f.id];
+  if (geg !== undefined) return '<span class="wert geg" title="gegeben">' + fmtW(wert(t, f.q)) + '</span>';
+  if (A.schritt === 2) {
+    const p = A.platz[f.id];
+    const bad = A.bad[f.id] ? ' bad' : '';
+    if (p !== undefined) return '<button type="button" class="slot belegt' + bad + '" data-act="slot" data-id="' + f.id + '" id="sl-' + f.id + '" aria-label="' + ort(t, f) + ': ' + fmt(wert(t, t.gegeben[p].q)) + ', antippen zum Entfernen">' + fmtW(wert(t, t.gegeben[p].q)) + '</button>';
+    return '<button type="button" class="slot' + (A.sel !== null ? ' bereit' : '') + '" data-act="slot" data-id="' + f.id + '" id="sl-' + f.id + '" aria-label="' + ort(t, f) + ': leer"></button>';
+  }
+  if (A.ok[f.id] || A.schritt >= 4) return '<span class="wert ok">' + fmtW(wert(t, f.q)) + '</span>';
+  const cls = (A.bad[f.id] ? ' bad' : '') + (A.tipp && A.tipp.f.id === f.id ? ' tipp' : '');
+  return '<input class="feld' + cls + '" id="in-' + f.id + '" data-act="feld" data-id="' + f.id + '" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="' + ort(t, f) + '" value="' + esc(A.werte[f.id] || '') + '">';
+}
+function tippHTML() {
+  if (!A.tipp) return '';
+  const s = A.tipp, t = A.t;
+  let h = '<div class="box-tipp"><p><b>Nächster Schritt:</b> Bestimmen Sie ' + notaM(t, s.f.art === 'innen' ? notaJT(t, s.f.q) : s.f.q) + ' (' + ort(t, s.f) + ', markiert).</p><p>' + s.regel + '</p>';
+  if (A.tippStufe >= 2) h += '<p><b>Rechnung:</b> ' + s.rechnung + '</p>';
+  return h + '</div>';
+}
+function antTipp(t, q) {
+  if (q.t === 'c') {
+    let s = 'Bedingte Wahrscheinlichkeit: ' + notaM(t, q) + ' = ' + notaM(t, qj(q.a, q.b)) + ' : ' + notaM(t, qm(q.a)) + '. Zähler ist ein inneres Feld, Nenner die Randsumme der Bedingung.';
+    if (q.a.side === A.t.baum) s += ' Diesen Wert finden Sie auch direkt im Baumdiagramm.';
+    return s;
+  }
+  if (q.t === 'j') return 'Gesucht ist ein Anteil an allen, bei dem beide Merkmale zutreffen: ein inneres Feld der Tafel bzw. ein Pfadende im Baum.';
+  return 'Gesucht ist ein Randfeld der Tafel (Zeilen- oder Spaltensumme).';
+}
+function loesungHTML(t, q) {
+  const v = wert(t, q);
+  let rech, mark = {};
+  if (q.t === 'c') { rech = nota(t, q) + ' = ' + nota(t, qj(q.a, q.b)) + ' : ' + nota(t, qm(q.a)) + ' = ' + fmt(wert(t, qj(q.a, q.b))) + ' : ' + fmt(wert(t, qm(q.a))) + ' ' + fmtA(v); mark = markBedingt(q); }
+  else if (q.t === 'j') { rech = nota(t, q) + ' = ' + fmt(v); const [r, c] = rc(q); mark['x_' + r.v + c.v] = 'z'; }
+  else { rech = nota(t, q) + ' = ' + fmt(v); mark[(q.a.side === 'r' ? 'xr_' : 'xc_') + q.a.v] = 'n'; }
+  if (q.t !== 'c') { for (const k in mark) mark[k] = 'hiz'; }
+  return '<div class="box-gut"><p class="gut">Richtig.</p><p class="formel">' + rech + ' (' + (exakt(v) ? '' : 'etwa ') + fmtP(v) + ')</p>' +
+    '<div class="tafelbox">' + tafelHTML(t, nurWert(t), { mark, klasse: 'mini', label: 'Lösung in der Vierfeldertafel' }) + '</div></div>';
+}
+
+/* Aktionen */
+document.getElementById('v-aufgabe').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || !A) return;
+  const act = b.dataset.act, t = A.t;
+  if (act === 'liste') { location.hash = 'ueben-' + t.stufe; return; }
+  if (act === 'neu') { oeffne(t.id); window.scrollTo(0, 0); return; }
+  if (act === 'naechste') { location.hash = 'aufgabe-' + b.dataset.id; return; }
+  if (act === 'wahl') {
+    const d = b.dataset.d; A.wahl = d;
+    if (d === t.darst) {
+      A.schritt = 2;
+      A.wahlMsg = '<div class="box-gut"><p class="gut">Richtig: ' + darstText(t, d) + '.</p><p>' + t.warum + '</p></div>';
+      zeigeAufgabe('chip0');
+    } else {
+      const bedingt = t.gegeben.some(g => g.q.t === 'c');
+      let m;
+      if (!bedingt) m = 'Keine Angabe bezieht sich auf eine Teilgruppe. Alle Angaben sind Anteile an allen. Für Angaben ohne Bedingung hat ein Baum keine passenden Äste der 2. Stufe.';
+      else if (d === 'tafel') m = 'Mindestens eine Angabe bezieht sich nur auf eine Teilgruppe („von den …“). Solche Anteile haben in der Vierfeldertafel kein eigenes Feld.';
+      else m = 'Prüfen Sie, auf welche Gruppe sich die bedingte Angabe bezieht. Dieses Merkmal ist die Bedingung und gehört auf die 1. Stufe.';
+      A.wahlMsg = '<div class="box-falsch"><p class="falsch">Noch nicht passend.</p><p>' + m + '</p></div>';
+      zeigeAufgabe(b.id || null);
+      const neu = document.querySelector('#v-aufgabe [data-act="wahl"][data-d="' + d + '"]'); if (neu) neu.focus();
+    }
+    return;
+  }
+  if (act === 'chip') { const i = +b.dataset.i; A.sel = A.sel === i ? null : i; A.platzMsg = ''; zeigeAufgabe('chip' + i); return; }
+  if (act === 'slot') {
+    const id = b.dataset.id;
+    if (A.platz[id] !== undefined) { delete A.platz[id]; delete A.bad[id]; zeigeAufgabe('sl-' + id); return; }
+    if (A.sel === null) { A.platzMsg = '<p class="falsch">Tippen Sie zuerst eine Angabe an.</p>'; zeigeAufgabe('sl-' + id); return; }
+    A.platz[id] = A.sel; A.sel = null; A.platzMsg = '';
+    const frei = t.gegeben.findIndex((g, i) => !Object.values(A.platz).includes(i) && !Object.values(A.fest).includes(i));
+    zeigeAufgabe(frei >= 0 ? 'chip' + frei : 'sl-' + id);
+    return;
+  }
+  if (act === 'platzpruefen') {
+    A.bad = {};
+    const fehler = [];
+    for (const [fid, gi] of Object.entries(A.platz)) {
+      const f = A.fs.find(x => x.id === fid), g = t.gegeben[gi];
+      if (key(f.q) === key(g.q)) { A.fest[fid] = gi; delete A.platz[fid]; }
+      else { A.bad[fid] = true; fehler.push('<li>„' + g.txt + '“: ' + hinweisPlatz(t, g, f) + '</li>'); }
+    }
+    const offen = t.gegeben.filter((g, i) => !Object.values(A.fest).includes(i) && !Object.values(A.platz).includes(i)).length;
+    if (!fehler.length && !offen) {
+      A.schritt = 3; A.bad = {}; A.msg = '<div class="box-gut"><p class="gut">Alle Angaben stehen richtig.</p></div>';
+      zeigeAufgabe();
+      const erstes = document.querySelector('#v-aufgabe input.feld'); if (erstes) erstes.focus();
+      return;
+    }
+    let m = '';
+    const richtig = Object.keys(A.fest).length;
+    if (richtig) m += '<p class="gut">' + richtig + (richtig === 1 ? ' Angabe steht' : ' Angaben stehen') + ' richtig und ' + (richtig === 1 ? 'ist' : 'sind') + ' jetzt fest eingetragen.</p>';
+    if (fehler.length) m += '<div class="box-falsch"><p class="falsch">Gestrichelt markierte Felder passen nicht. Tippen Sie sie an, um sie zu leeren.</p><ul>' + fehler.join('') + '</ul></div>';
+    if (offen) m += '<p>' + (offen === 1 ? 'Eine Angabe ist' : offen + ' Angaben sind') + ' noch nicht eingesetzt.</p>';
+    A.platzMsg = m;
+    zeigeAufgabe();
+    return;
+  }
+  if (act === 'pruefen') { pruefeFelder(); return; }
+  if (act === 'tipp') {
+    const bek = new Set(Object.keys(A.fest).concat(Object.keys(A.ok)));
+    const s = schritte(t, A.fs, bek);
+    if (!s.length) return;
+    if (A.tipp && A.tipp.f.id === s[0].f.id && A.tippStufe === 1) A.tippStufe = 2;
+    else { A.tipp = s[0]; A.tippStufe = 1; }
+    zeigeAufgabe('in-' + A.tipp.f.id);
+    return;
+  }
+  if (act === 'opt') {
+    const i = +b.dataset.f, k = +b.dataset.k, z = A.fragen[i], q = t.fragen[i].q, o = z.opts[k];
+    z.wahl = k;
+    if (key(o) === key(q)) { z.notaOk = true; z.notaMsg = '<p class="gut">Richtig: Gesucht ist <span class="m">' + nota(t, q) + '</span>.</p>'; zeigeAufgabe('ant' + i); }
+    else { z.notaMsg = '<div class="box-falsch"><p class="falsch">Noch nicht.</p><p>' + hinweisOption(t, q, o) + '</p></div>'; zeigeAufgabe('opt' + i + '_' + k); }
+    return;
+  }
+  if (act === 'antpruefen') { pruefeAntwort(+b.dataset.f); return; }
+  if (act === 'anttipp') { const i = +b.dataset.f; A.fragen[i].tipp = true; zeigeAufgabe('ant' + i); return; }
+});
+document.getElementById('v-aufgabe').addEventListener('input', e => {
+  const el = e.target;
+  if (!A) return;
+  if (el.dataset.act === 'feld') A.werte[el.dataset.id] = el.value;
+  if (el.dataset.act === 'ant') A.fragen[+el.dataset.f].eingabe = el.value;
+});
+document.getElementById('v-aufgabe').addEventListener('change', e => {
+  if (e.target.dataset.act === 'lab' && A) { A.lab = e.target.checked; zeigeAufgabe('labschalter'); }
+});
+document.getElementById('v-aufgabe').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !A) return;
+  const el = e.target;
+  if (el.dataset.act === 'feld') { e.preventDefault(); pruefeFelder(el.id); }
+  if (el.dataset.act === 'ant') { e.preventDefault(); pruefeAntwort(+el.dataset.f); }
+});
+
+function pruefeFelder(fokusId) {
+  const t = A.t, fehler = [];
+  let leer = 0, neuOk = 0;
+  A.bad = {};
+  for (const f of A.fs) {
+    if (A.fest[f.id] !== undefined || A.ok[f.id]) continue;
+    const p = lies(A.werte[f.id] || '');
+    if (!p) { leer++; continue; }
+    if (urteil(p, wert(t, f.q)) === 'ok') { A.ok[f.id] = true; neuOk++; }
+    else { A.bad[f.id] = true; fehler.push('<li>' + ort(t, f) + ': ' + hinweisFeld(t, f, p) + '</li>'); }
+  }
+  if (A.tipp && A.ok[A.tipp.f.id]) { A.tipp = null; A.tippStufe = 0; }
+  const fertig = A.fs.every(f => A.fest[f.id] !== undefined || A.ok[f.id]);
+  if (fertig) {
+    A.schritt = 4; A.tipp = null; A.msg = '';
+    zeigeAufgabe('opt0_0');
+    return;
+  }
+  let m = '';
+  if (neuOk) m += '<p class="gut">' + neuOk + (neuOk === 1 ? ' Wert ist' : ' Werte sind') + ' richtig.</p>';
+  if (fehler.length) m += '<div class="box-falsch"><p class="falsch">Gestrichelt markierte Werte stimmen noch nicht.</p><ul>' + fehler.join('') + '</ul></div>';
+  if (leer) m += '<p>Noch ' + leer + (leer === 1 ? ' Feld ist' : ' Felder sind') + ' leer.</p>';
+  A.msg = m;
+  let ziel = fokusId && document.getElementById(fokusId) && !A.ok[fokusId.slice(3)] ? fokusId : null;
+  if (!ziel) { const f = A.fs.find(f => A.bad[f.id]) || A.fs.find(f => A.fest[f.id] === undefined && !A.ok[f.id]); if (f) ziel = 'in-' + f.id; }
+  zeigeAufgabe(ziel);
+}
+function pruefeAntwort(i) {
+  const t = A.t, z = A.fragen[i], q = t.fragen[i].q;
+  const p = lies(z.eingabe);
+  if (!p) { z.msg = '<p class="falsch">Bitte geben Sie einen Wert ein.</p>'; zeigeAufgabe('ant' + i); return; }
+  if (urteil(p, wert(t, q)) === 'ok') {
+    z.fertig = true; z.msg = '';
+    if (A.fragen.every(x => x.fertig)) erledigt.add(t.id);
+    const n = A.fragen.findIndex(x => !x.fertig);
+    zeigeAufgabe(n >= 0 ? 'opt' + n + '_0' : null);
+    if (n < 0) { const b = document.querySelector('#v-aufgabe [data-act="naechste"]'); if (b) b.focus(); }
+    return;
+  }
+  z.msg = '<div class="box-falsch"><p class="falsch">Noch nicht.</p><p>' + hinweisWert(t, q, p) + '</p></div>';
+  zeigeAufgabe('ant' + i);
+}
+
+/* ---------- Übersicht ---------- */
+let stufe = 'leicht';
+function zeigeListe() {
+  document.querySelectorAll('.stufe').forEach(b => b.setAttribute('aria-pressed', b.dataset.stufe === stufe));
+  document.getElementById('stufe-text').textContent = STUFEN[stufe];
+  document.getElementById('liste').innerHTML = AUFGABEN.filter(t => t.stufe === stufe).map(t =>
+    '<button type="button" class="aufg-b' + (erledigt.has(t.id) ? ' fertig' : '') + '" data-id="' + t.id + '"><b>' + t.id + ' · ' + t.titel + '</b><span class="st">' + (erledigt.has(t.id) ? '✓ gelöst' : 'noch offen') + '</span></button>').join('');
+}
+document.querySelector('.stufen').addEventListener('click', e => { const b = e.target.closest('.stufe'); if (!b) return; location.hash = 'ueben-' + b.dataset.stufe; });
+document.getElementById('liste').addEventListener('click', e => { const b = e.target.closest('.aufg-b'); if (!b) return; location.hash = 'aufgabe-' + b.dataset.id; });
+
+/* ---------- Navigation ---------- */
+function route() {
+  const h = location.hash.replace('#', '');
+  const zeig = v => { ['grundlagen', 'ueben', 'aufgabe'].forEach(x => document.getElementById('v-' + x).hidden = x !== v); document.getElementById('r-grundlagen').setAttribute('aria-current', v === 'grundlagen' ? 'page' : 'false'); document.getElementById('r-ueben').setAttribute('aria-current', v !== 'grundlagen' ? 'page' : 'false'); };
+  if (h.startsWith('aufgabe-')) {
+    const id = h.slice(8);
+    if (!A || A.t.id !== id) { if (!oeffne(id)) { location.hash = 'ueben'; return; } }
+    zeig('aufgabe'); window.scrollTo(0, 0); return;
+  }
+  if (h.startsWith('ueben')) {
+    const s = h.split('-')[1];
+    if (STUFEN[s]) stufe = s;
+    zeig('ueben'); zeigeListe(); window.scrollTo(0, 0); return;
+  }
+  zeig('grundlagen');
+  if (/^g[1-6]$/.test(h)) { const el = document.getElementById(h); if (el) { const y = el.getBoundingClientRect().top + window.scrollY - document.querySelector('.kopf').offsetHeight - 8; window.scrollTo(0, y); } }
+  else window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+g1(); g2(); g3(); g4();
+route();
+</script>
+</body>
+</html>
