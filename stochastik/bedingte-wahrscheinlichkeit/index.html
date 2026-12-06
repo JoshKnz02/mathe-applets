@@ -287,6 +287,10 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-text-secondary); background: var(--color-surface-subtle); }
 .status.gelöst { color: var(--color-success); background: var(--color-success-soft); border-color: #B6DCC6; }
 .status .ico { width: 14px; height: 14px; }
+.speicher { margin-top: var(--space-6); max-width: var(--reading-width); }
+.speicher .schalter { font-size: 15px; font-weight: 600; }
+.speicher p { font-size: 14px; line-height: 21px; color: var(--color-text-secondary); margin: var(--space-2) 0 0; }
+.weiter { margin-top: var(--space-5); }
 .pfeil-rechts { color: var(--color-primary); font-weight: 600; }
 
 /* Aufgabe */
@@ -389,7 +393,8 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
       <div class="fuss"><span class="meta">13 Aufgaben, Leicht bis Schwer</span><span class="pfeil-rechts" aria-hidden="true">→</span></div>
     </article>
   </div>
-  <p class="meta" style="margin-top:var(--space-5)">Ihre Eingaben bleiben nur in diesem Browserfenster und werden weder gespeichert noch übertragen. Nach dem Neuladen ist alles wieder leer.</p>
+  <div id="weiter"></div>
+  <div class="speicherplatz"></div>
 </div>
 
 <!-- ============ GRUNDLAGEN ============ -->
@@ -472,6 +477,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
     <p>Die Wahrscheinlichkeiten an den <b>zweiten Ästen</b> des Baumdiagramms sind <b>bedingte Wahrscheinlichkeiten</b>. <span class="m">P<sub><i>A</i></sub>(<i>B</i>)</span> ist die Wahrscheinlichkeit von <span class="m"><i>B</i></span> unter der Bedingung, dass <span class="m"><i>A</i></span> schon eingetreten ist.</p>
     <p>Aus der Pfadmultiplikationsregel <span class="formel">P(<i>A</i>) · P<sub><i>A</i></sub>(<i>B</i>) = P(<i>A</i> ∩ <i>B</i>)</span> folgt</p>
     <p class="formel">P<sub><i>A</i></sub>(<i>B</i>) = <span class="bruch"><span class="bz">P(<i>A</i> ∩ <i>B</i>)</span><span class="sr"> geteilt durch </span><span class="bn">P(<i>A</i>)</span></span></p>
+    <p><b>In Worten:</b> Man betrachtet nur die Gruppe, in der <span class="m"><i>A</i></span> eingetreten ist, und fragt, welcher Anteil dieser Gruppe auch <span class="m"><i>B</i></span> hat.</p>
     <p>In der Vierfeldertafel ist eine bedingte Wahrscheinlichkeit der <b>Anteil eines inneren Feldes an einer Zeilen- oder Spaltensumme</b>. Die Bedingung (unten im Index) bestimmt, durch welche Randsumme geteilt wird.</p>
   </section>
   <section class="karte" aria-labelledby="g3-ent">
@@ -579,6 +585,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
   </div>
   <p id="stufe-text" class="lernziel"></p>
   <div class="kartenraster drei-sp" id="liste" style="margin-top:var(--space-5)"></div>
+  <div class="speicherplatz"></div>
 </div>
 
 <!-- ============ AUFGABE ============ -->
@@ -810,15 +817,19 @@ function g3() {
   const kn = document.getElementById('g3-knoepfe');
   kn.innerHTML = qs.map((q, i) => '<button type="button" class="chip" data-i="' + i + '" aria-pressed="false"><span class="m">' + nota(ctx, q) + '</span></button>').join('');
   const texte = [
-    'Bedingung <span class="m"><i>d</i></span>: Nur die defekten Kopfhörer zählen. Geteilt wird durch die Spaltensumme <span class="m">P(<i>d</i>)</span>. Diesen Wert finden Sie auch direkt im Baum an einem Ast der 2. Stufe.',
-    'Bedingung <span class="m"><i class="ov">d</i></span>: Nur die intakten Kopfhörer zählen. Geteilt wird durch die Spaltensumme <span class="m">P(<i class="ov">d</i>)</span>.',
-    'Bedingung <span class="m"><i>a</i></span>: Nur die aussortierten Kopfhörer zählen. Geteilt wird durch die Zeilensumme <span class="m">P(<i>a</i>)</span>. Dieser Wert steht nicht im Baum mit <span class="m"><i>d</i></span> zuerst.',
-    'Bedingung <span class="m"><i class="ov">a</i></span>: Nur die nicht aussortierten Kopfhörer zählen. Geteilt wird durch die Zeilensumme <span class="m">P(<i class="ov">a</i>)</span>.'
+    ['Bedingung <span class="m"><i>d</i></span>: Nur die defekten Kopfhörer zählen. Geteilt wird durch die Spaltensumme <span class="m">P(<i>d</i>)</span>. Diesen Wert finden Sie auch direkt im Baum an einem Ast der 2. Stufe.',
+     'Man betrachtet nur die defekten Kopfhörer und fragt, welcher Anteil davon aussortiert wird. Ergebnis: Von den defekten Kopfhörern werden 90&nbsp;% aussortiert.'],
+    ['Bedingung <span class="m"><i class="ov">d</i></span>: Nur die intakten Kopfhörer zählen. Geteilt wird durch die Spaltensumme <span class="m">P(<i class="ov">d</i>)</span>.',
+     'Man betrachtet nur die intakten Kopfhörer und fragt, welcher Anteil davon trotzdem aussortiert wird. Ergebnis: Von den intakten Kopfhörern werden 2&nbsp;% aussortiert, obwohl sie in Ordnung sind.'],
+    ['Bedingung <span class="m"><i>a</i></span>: Nur die aussortierten Kopfhörer zählen. Geteilt wird durch die Zeilensumme <span class="m">P(<i>a</i>)</span>. Dieser Wert steht nicht im Baum mit <span class="m"><i>d</i></span> zuerst.',
+     'Man betrachtet nur die aussortierten Kopfhörer und fragt, welcher Anteil davon wirklich defekt ist. Ergebnis: Von den aussortierten Kopfhörern sind etwa 70,31&nbsp;% defekt. Die übrigen knapp 30&nbsp;% wurden aussortiert, obwohl sie intakt sind.'],
+    ['Bedingung <span class="m"><i class="ov">a</i></span>: Nur die nicht aussortierten Kopfhörer zählen. Geteilt wird durch die Zeilensumme <span class="m">P(<i class="ov">a</i>)</span>.',
+     'Man betrachtet nur die nicht aussortierten Kopfhörer, also die, die in den Versand gehen, und fragt, welcher Anteil davon trotzdem defekt ist. Ergebnis: Von den nicht aussortierten Kopfhörern sind etwa 0,53&nbsp;% defekt, also etwa 5 von 1000.']
   ];
   function zeige() {
     const q = akt === null ? null : qs[akt];
     document.getElementById('g3-tafel').innerHTML = tafelHTML(ctx, nurWert(ctx), { mark: q ? markBedingt(q) : {}, lab: true, label: 'Vierfeldertafel Kopfhörer' });
-    document.getElementById('g3-info').innerHTML = q ? erklBedingt(ctx, q) + '<p>' + texte[akt] + '</p>' : '<p class="meta">Noch keine Auswahl. Zähler und Nenner werden in der Tafel markiert und beschriftet.</p>';
+    document.getElementById('g3-info').innerHTML = q ? erklBedingt(ctx, q) + '<p>' + texte[akt][0] + '</p><p><b>In Worten:</b> ' + texte[akt][1] + '</p>' : '<p class="meta">Noch keine Auswahl. Zähler und Nenner werden in der Tafel markiert und beschriftet.</p>';
     kn.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', akt !== null && +b.dataset.i === akt));
   }
   kn.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; akt = akt === +b.dataset.i ? null : +b.dataset.i; zeige(); });
@@ -1129,7 +1140,7 @@ function mischen(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 function oeffne(id) {
   const t = AUFGABEN.find(x => x.id === id);
   if (!t) return false;
-  A = neuerZustand(t);
+  A = ZUST[id] ? entpacke(t, ZUST[id]) : neuerZustand(t);
   A.fs = null;
   zeigeAufgabe();
   return true;
@@ -1267,6 +1278,7 @@ function zeigeAufgabe(fokus) {
   }
   h += '<div class="schrittnav"><button type="button" class="btn btn-text" data-act="neu">Aufgabe zurücksetzen</button><a class="btn btn-sekundaer" href="#ueben-' + t.stufe + '">Zur Aufgabenliste</a></div>';
   v.innerHTML = h;
+  merke();
   if (fokus) { const el = document.getElementById(fokus); if (el) el.focus({ preventScroll: true }); }
 }
 const STUFEN_NAME = { leicht: 'Leicht', mittel: 'Mittel', schwer: 'Schwer' };
@@ -1317,7 +1329,7 @@ document.getElementById('v-aufgabe').addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b || !A) return;
   const act = b.dataset.act, t = A.t;
-  if (act === 'neu') { oeffne(t.id); window.scrollTo(0, 0); fokusH1('v-aufgabe'); return; }
+  if (act === 'neu') { delete ZUST[t.id]; oeffne(t.id); window.scrollTo(0, 0); fokusH1('v-aufgabe'); return; }
   if (act === 'wahl') {
     const d = b.dataset.d; A.wahl = d;
     const gute = gutStarts(t);
@@ -1468,6 +1480,81 @@ function pruefeAntwort(i) {
   zeigeAufgabe('ant' + i);
 }
 
+/* ---------- Fortschritt im Browser speichern (nur nach Zustimmung) ----------
+   Gespeichert wird nur auf diesem Gerät (localStorage), nichts wird übertragen.
+   Inhalt: gelöste Aufgaben, angesehene Lösungen und der Bearbeitungsstand je Aufgabe. */
+const SPEICHER = 'mathe-applets/stochastik/bedingte-wahrscheinlichkeit';
+let speichernAn = false, ZUST = {}, zuletzt = null;
+function packe(a) {
+  const o = {};
+  for (const k of ['schritt', 'wahl', 'start', 'wahlMsg', 'platz', 'fest', 'platzMsg', 'werte', 'ok', 'bad', 'msg', 'lab', 'ord', 'miss', 'ziel']) o[k] = a[k];
+  o.fragen = a.fragen.map(z => Object.assign({}, z, { opts: z.opts.map(key) }));
+  return o;
+}
+function entpacke(t, o) {
+  try {
+    const a = neuerZustand(t);
+    Object.assign(a, o, { t, tipp: null, tippStufe: 0, sel: null });
+    a.fragen = t.fragen.map((fr, i) => {
+      const f = o.fragen[i], moegl = optionen(t, fr.q);
+      const opts = f.opts.map(k => moegl.find(q => key(q) === k));
+      if (opts.some(x => !x) || opts.length !== moegl.length) throw new Error('Optionen passen nicht');
+      return Object.assign({}, f, { opts });
+    });
+    if (!(a.schritt >= 1 && a.schritt <= 4)) throw new Error('Schritt');
+    return a;
+  } catch (e) { delete ZUST[t.id]; return neuerZustand(t); }
+}
+function merke() {
+  if (!A) return;
+  const begonnen = A.schritt > 1 || A.wahl || A.ord;
+  if (begonnen) { ZUST[A.t.id] = packe(A); zuletzt = A.t.id; } else delete ZUST[A.t.id];
+  speichere();
+}
+function speichere() {
+  if (!speichernAn) return;
+  try { localStorage.setItem(SPEICHER, JSON.stringify({ v: 1, erledigt: [...erledigt], gezeigt: [...gezeigt], zust: ZUST, zuletzt })); } catch (e) { /* Speicher voll oder gesperrt: still weiterarbeiten */ }
+}
+function lade() {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(SPEICHER)); } catch (e) { return; }
+  if (!o || o.v !== 1) return;
+  speichernAn = true;
+  const gibt = id => AUFGABEN.some(t => t.id === id);
+  (o.erledigt || []).filter(gibt).forEach(id => erledigt.add(id));
+  (o.gezeigt || []).filter(gibt).forEach(id => gezeigt.add(id));
+  for (const id in (o.zust || {})) if (gibt(id) && o.zust[id] && Array.isArray(o.zust[id].fragen)) ZUST[id] = o.zust[id];
+  zuletzt = gibt(o.zuletzt) ? o.zuletzt : null;
+}
+function zeigeSpeicher() {
+  const h = '<section class="karte speicher" aria-label="Fortschritt speichern"><label class="schalter"><input type="checkbox" data-speicher' + (speichernAn ? ' checked' : '') + '> Fortschritt auf diesem Gerät speichern</label>' +
+    '<p>Gespeichert wird nur in diesem Browser auf diesem Gerät: welche Aufgaben Sie bearbeitet haben und Ihre Eingaben darin. Nichts wird übertragen, Namen werden nicht erfasst. Auf Geräten, die Sie mit anderen teilen, lassen Sie das Speichern besser aus. Wenn Sie den Haken entfernen, wird der gespeicherte Fortschritt gelöscht.</p>' +
+    '<div class="aktionen"><button type="button" class="btn btn-text" data-alles-zuruecksetzen>Gesamten Fortschritt zurücksetzen</button></div><div aria-live="polite" class="speicher-msg"></div></section>';
+  document.querySelectorAll('.speicherplatz').forEach(x => { x.innerHTML = h; });
+  const w = document.getElementById('weiter');
+  const z = zuletzt && ZUST[zuletzt], t = z && AUFGABEN.find(x => x.id === zuletzt);
+  w.innerHTML = t && !z.fragen.every(f => f.fertig) ? '<div class="weiter"><a class="btn btn-primaer" href="#aufgabe-' + t.id + '">Weitermachen: Aufgabe ' + t.id + ', ' + t.titel + ' →</a></div>' : '';
+}
+function speicherMeldung(btn, text) { const m = btn.closest('.speicher').querySelector('.speicher-msg'); if (m) m.innerHTML = fb('info', text, ''); }
+document.addEventListener('change', e => {
+  if (!e.target.matches('[data-speicher]')) return;
+  speichernAn = e.target.checked;
+  if (speichernAn) { speichere(); }
+  else { try { localStorage.removeItem(SPEICHER); } catch (err) { /* nichts zu tun */ } }
+  document.querySelectorAll('[data-speicher]').forEach(x => { x.checked = speichernAn; });
+  speicherMeldung(e.target, speichernAn ? 'Der Fortschritt wird ab jetzt auf diesem Gerät gespeichert.' : 'Speichern ist aus. Der gespeicherte Fortschritt wurde gelöscht.');
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-alles-zuruecksetzen]');
+  if (!b) return;
+  if (!window.confirm('Wirklich den gesamten Fortschritt zurücksetzen? Alle Aufgaben sind danach wieder offen.')) return;
+  erledigt.clear(); gezeigt.clear(); ZUST = {}; zuletzt = null; A = null;
+  speichere();
+  if (document.getElementById('v-ueben').hidden === false) zeigeListe();
+  zeigeSpeicher();
+  speicherMeldung([...document.querySelectorAll('.speicher')].find(x => x.offsetParent) || document.querySelector('.speicher'), 'Der Fortschritt wurde zurückgesetzt.');
+});
+
 /* ---------- Übersicht ---------- */
 let stufe = 'leicht';
 function kurztext(s) { const tmp = document.createElement('div'); tmp.innerHTML = s; const x = tmp.textContent; const p = x.indexOf('. '); return p > 0 && p < 140 ? x.slice(0, p + 1) : x.slice(0, 120).replace(/\s\S*$/, '') + ' …'; }
@@ -1475,7 +1562,8 @@ function zeigeListe() {
   document.querySelectorAll('.seg').forEach(b => b.setAttribute('aria-pressed', b.dataset.stufe === stufe));
   document.getElementById('stufe-text').textContent = STUFEN[stufe];
   document.getElementById('liste').innerHTML = AUFGABEN.filter(t => t.stufe === stufe).map(t => {
-    const st = erledigt.has(t.id) ? '<span class="status gelöst">' + HAKEN.replace('class="ico"', 'class="ico"') + 'gelöst</span>' : gezeigt.has(t.id) ? '<span class="status">Lösung angesehen</span>' : '<span class="status">offen</span>';
+    const z = ZUST[t.id], fertig = z && z.fragen.every(f => f.fertig);
+    const st = erledigt.has(t.id) ? '<span class="status gelöst">' + HAKEN + 'gelöst</span>' : gezeigt.has(t.id) && fertig ? '<span class="status">Lösung angesehen</span>' : z ? '<span class="status">begonnen, Schritt ' + z.schritt + ' von 4</span>' : '<span class="status">offen</span>';
     return '<article class="lkarte"><p class="meta" style="margin:0">Aufgabe ' + t.id + '</p><h2><a class="karte-link" href="#aufgabe-' + t.id + '">' + t.titel + '</a></h2><p>' + esc(kurztext(t.text)) + '</p><div class="fuss">' + st + '<span class="pfeil-rechts" aria-hidden="true">→</span></div></article>';
   }).join('');
 }
@@ -1537,6 +1625,7 @@ function route() {
   } else if (/^g[1-6]$/.test(h)) {
     ansicht = h; navR = h; pfad = 'Grundlagen › ' + document.getElementById('v-' + h).dataset.titel;
   }
+  if (ansicht === 'start' || ansicht === 'ueben') zeigeSpeicher();
   ANSICHTEN.forEach(x => { document.getElementById('v-' + x).hidden = x !== ansicht; });
   leiste.querySelectorAll('a').forEach(a => { if (a.dataset.r === navR) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.getElementById('pfad').textContent = pfad;
@@ -1546,6 +1635,7 @@ function route() {
   ersterAufruf = false;
 }
 window.addEventListener('hashchange', route);
+lade();
 g1(); g2(); g3(); g4();
 route();
 </script>
