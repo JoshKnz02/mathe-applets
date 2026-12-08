@@ -287,6 +287,20 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-text-secondary); background: var(--color-surface-subtle); }
 .status.gelöst { color: var(--color-success); background: var(--color-success-soft); border-color: #B6DCC6; }
 .status .ico { width: 14px; height: 14px; }
+.entscheid { list-style: none; padding: 0; margin: 0 0 var(--space-3); }
+.entscheid li { display: grid; grid-template-columns: minmax(0, 1fr) 1.5em minmax(0, 1fr); gap: var(--space-2); align-items: baseline; padding: var(--space-2) 0; border-top: 1px solid #CCD3F7; margin: 0; }
+.entscheid li:first-child { border-top: 0; }
+.entscheid li > span[aria-hidden] { color: var(--color-primary); font-weight: 700; text-align: center; }
+@media (max-width: 520px) { .entscheid li { grid-template-columns: 1.5em minmax(0, 1fr); } .entscheid li > :first-child { grid-column: 1 / -1; } }
+.loes-zwei { display: grid; grid-template-columns: 1fr; gap: var(--space-4); margin-top: var(--space-3); }
+@media (min-width: 900px) { .loes-zwei { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; } }
+.loes-zwei .unter { margin-bottom: var(--space-1); }
+.loes-zwei .erkl { font-size: 14px; line-height: 21px; margin: 0 0 var(--space-2); }
+.baum.klein { height: 300px; }
+.baum.klein .tf.k-s1 { width: 30%; }
+.baum.klein .tf.k-s2 { width: 28%; }
+.baum.klein .tf.k-pfad { width: 26%; }
+.baum.klein .wert { font-size: 14px; padding: 0 2px; }
 .speicher { margin-top: var(--space-6); max-width: var(--reading-width); }
 .speicher .schalter { font-size: 15px; font-weight: 600; }
 .speicher p { font-size: 14px; line-height: 21px; color: var(--color-text-secondary); margin: var(--space-2) 0 0; }
@@ -517,13 +531,13 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
   </section>
   <section class="karte merke" aria-labelledby="g4-merke">
     <p class="karte-kopf" id="g4-merke">Merke: So entscheiden Sie</p>
-    <ol>
-      <li>Prüfen Sie jede Angabe: Bezieht sie sich auf <b>alle</b> oder nur auf eine <b>Teilgruppe</b>? Hinweise auf eine Teilgruppe: „von den …“, „unter den …“, „bei den …“, „falls …“, „wenn …“.</li>
-      <li>Gibt es eine Angabe zu einer Teilgruppe (bedingte Wahrscheinlichkeit), starten Sie meist am besten mit dem <b>Baumdiagramm</b>. Auf die <b>1. Stufe</b> kommt das Merkmal, das die Teilgruppe beschreibt (die Bedingung).</li>
-      <li>Beziehen sich alle Angaben auf alle (ein einzelnes Merkmal oder „… und …“), starten Sie mit der <b>Vierfeldertafel</b>.</li>
-      <li>Sonderfall: Sind <b>beide</b> Merkmale mit ihrem Anteil an allen gegeben und dazu eine bedingte Angabe, ist die Vierfeldertafel <b>genauso gut</b>. Die bedingte Angabe rechnen Sie mit einer Multiplikation in ein inneres Feld um, zum Beispiel <span class="m">P(<i>d</i> ∩ <i>a</i>) = P(<i>d</i>) · P<sub><i>d</i></sub>(<i>a</i>)</span>.</li>
-      <li>Was im gewählten Diagramm keinen Platz hat, tragen Sie in die andere Darstellung ein. Dann wechseln Sie zwischen Baum und Tafel hin und her.</li>
-    </ol>
+    <p>Fragen Sie bei jeder Angabe: <b>Anteil an allen</b> oder <b>Anteil einer Teilgruppe</b> („von den …“, „unter den …“, „wenn …“)?</p>
+    <ul class="entscheid">
+      <li><span>Nur Anteile an allen</span><span aria-hidden="true">→</span><b>Vierfeldertafel</b></li>
+      <li><span>Ein Anteil einer Teilgruppe</span><span aria-hidden="true">→</span><span><b>Baumdiagramm</b>, die Teilgruppe kommt auf die 1. Stufe</span></li>
+      <li><span>Beide Merkmale insgesamt gegeben und ein Anteil einer Teilgruppe</span><span aria-hidden="true">→</span><b>beide gleich gut</b></li>
+    </ul>
+    <p>Was in der gewählten Darstellung fehlt, ergänzen Sie über die andere.</p>
   </section>
   <section class="karte" aria-labelledby="g4-test-t">
     <h2 id="g4-test-t">Selbsttest</h2>
@@ -1320,8 +1334,34 @@ function loesungHTML(t, q, angezeigt) {
   else if (q.t === 'j') { rech = nota(t, q) + ' = ' + fmt(v); const [r, c] = rc(q); mark['x_' + r.v + c.v] = 'z'; }
   else { rech = nota(t, q) + ' = ' + fmt(v); mark[(q.a.side === 'r' ? 'xr_' : 'xc_') + q.a.v] = 'n'; }
   if (q.t !== 'c') { for (const k in mark) mark[k] = 'hiz'; }
-  return fb(angezeigt ? 'loesung' : 'gut', angezeigt ? 'Lösung' : 'Richtig.', '<p class="formel">' + rech.replace(/ ([=≈] [^ <]+)$/, ' <span style="white-space:nowrap">$1') + ' (' + (exakt(v) ? '' : 'etwa ') + fmtP(v) + ')' + (/ [=≈] [^ <]+$/.test(rech) ? '</span>' : '') + '</p>' +
-    '<div class="tafelbox">' + tafelHTML(t, nurWert(t), { mark, klasse: 'mini', label: 'Lösung in der Vierfeldertafel' }) + '</div>');
+  return fb(angezeigt ? 'loesung' : 'gut', angezeigt ? 'Lösung' : 'Richtig.', '<p class="formel">' + rech.replace(/ ([=≈] [^ <]+)$/, ' <span style="white-space:nowrap">$1') + ' (' + (exakt(v) ? '' : 'etwa ') + fmtP(v) + ')' + (/ [=≈] [^ <]+$/.test(rech) ? '</span>' : '') + '</p>') +
+    '<div class="loes-zwei"><div><p class="unter">In der Vierfeldertafel</p><div class="tafelbox">' + tafelHTML(t, nurWert(t), { mark, klasse: 'mini', label: 'Lösung in der Vierfeldertafel' }) + '</div></div>' + baumLoesung(t, q) + '</div>';
+}
+// Zeigt, wo der gesuchte Wert im Baumdiagramm steht. Bedingte Wahrscheinlichkeiten stehen im Baum
+// mit der Bedingung auf der 1. Stufe; ist das nicht der Baum der Aufgabe, wird der umgekehrte Baum gezeigt.
+function baumLoesung(t, q) {
+  let F = t.baum, felderHi = [], linien = [], text;
+  const ab = (x, y) => '' + x.v + y.v;
+  if (q.t === 'c') {
+    F = q.a.side;
+    felderHi = ['t2_' + ab(q.a, q.b)]; linien = ['l1_' + q.a.v, 'l2_' + ab(q.a, q.b)];
+    text = F === t.baum
+      ? 'Ast der 2. Stufe von <span class="m">' + sym(t, q.a) + '</span> nach <span class="m">' + sym(t, q.b) + '</span>: Dort können Sie den Wert direkt ablesen.'
+      : 'Im Baumdiagramm der Aufgabe steht dieser Wert nicht. Er steht im <b>umgekehrten</b> Baumdiagramm mit <span class="m">' + sym(t, q.a) + '</span> auf der 1. Stufe am Ast nach <span class="m">' + sym(t, q.b) + '</span>.';
+  } else if (q.t === 'j') {
+    const [x, y] = q.a.side === F ? [q.a, q.b] : [q.b, q.a];
+    felderHi = ['tp_' + ab(x, y)]; linien = ['l1_' + x.v, 'l2_' + ab(x, y)];
+    text = 'Ende des Pfades über <span class="m">' + sym(t, x) + '</span> und <span class="m">' + sym(t, y) + '</span> (Pfadmultiplikationsregel).';
+  } else if (q.a.side === F) {
+    felderHi = ['t1_' + q.a.v]; linien = ['l1_' + q.a.v];
+    text = 'Ast der 1. Stufe nach <span class="m">' + sym(t, q.a) + '</span>.';
+  } else {
+    felderHi = ['tp_1' + q.a.v, 'tp_0' + q.a.v]; linien = ['l1_1', 'l1_0', 'l2_1' + q.a.v, 'l2_0' + q.a.v];
+    text = 'Im Baum gibt es dafür keinen eigenen Ast. Der Wert ist die Summe der beiden Pfade, die zu <span class="m">' + sym(t, q.a) + '</span> führen (Pfadadditionsregel).';
+  }
+  const zelle = f => '<span class="wert' + (felderHi.includes(f.id) ? ' hi' : '') + '">' + fmtW(wert(t, f.q)) + '</span>';
+  return '<div><p class="unter">Im Baumdiagramm' + (F !== t.baum ? ' (umgekehrt)' : '') + '</p><p class="erkl">' + text + '</p>' +
+    baumHTML(t, F, zelle, { hi: linien, label: 'Lösung im Baumdiagramm' }).replace('class="baum"', 'class="baum klein"') + '</div>';
 }
 
 /* Aktionen */
