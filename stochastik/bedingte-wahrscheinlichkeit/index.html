@@ -591,7 +591,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
   </section>
   <section class="karte beispiel" aria-labelledby="g6-ein">
     <p class="karte-kopf" id="g6-ein">Eingabe</p>
-    <p>Als Dezimalzahl (<span class="m">0,25</span>) oder in Prozent mit Prozentzeichen (<span class="m">25&nbsp;%</span>). Runden Sie, wo nötig, auf vier Nachkommastellen.</p>
+    <p>Als Dezimalzahl (<span class="m">0,25</span>) oder in Prozent mit Prozentzeichen (<span class="m">25&nbsp;%</span>). Auch Rechenausdrücke wie <span class="m">1 − 0,3</span> oder <span class="m">0,4 · 0,7</span> sind möglich. Runden Sie, wo nötig, auf vier Nachkommastellen.</p>
   </section>
 </div>
 
@@ -639,7 +639,13 @@ function lies(raw) {
   if (m) { v = parseFloat(m[1]); dez = (m[1].split('.')[1] || '').length + (pc ? 2 : 0); }
   else {
     m = s.match(new RegExp('^' + z + '[/:]' + z + '$'));
-    if (!m) return { err: true };
+    if (!m) {
+      // Rechenausdruck ohne Variable, zum Beispiel 1 − 0,3 oder 0,4 · 0,7
+      if (pc) return { err: true };
+      const tm = liesTerm(raw);
+      if (tm.err || tm.v !== null || !isFinite(tm.b)) return { err: true };
+      return { v: tm.b, pc: false, dez: Infinity };
+    }
     const b = parseFloat(m[2]);
     if (b === 0) return { err: true };
     v = parseFloat(m[1]) / b;
@@ -1024,6 +1030,13 @@ const AUFGABEN = [
     gegeben: [['m:s', '30 % aller E-Mails sind Spam'], ['c:s,m', 'Der Filter markiert 95 % der Spam-Mails'], ['c:!s,m', 'Der Filter markiert 2 % der erwünschten E-Mails']],
     warum: '„95 % der Spam-Mails“ und „2 % der erwünschten E-Mails“ beziehen sich auf Teilgruppen. Die Bedingung ist <span class="m"><i>s</i></span>, auch ohne die Wörter „von den“.',
     fragen: [['m:m', 'Wie viel Prozent aller E-Mails werden markiert?'], ['c:m,s', 'Eine E-Mail wurde markiert. Mit welcher Wahrscheinlichkeit ist sie tatsächlich Spam?'], ['c:!m,s', 'Eine E-Mail wurde nicht markiert. Mit welcher Wahrscheinlichkeit ist sie trotzdem Spam?'], ['c:!s,!m', 'Wie viel Prozent der erwünschten E-Mails werden nicht markiert?']] },
+  { id: 'M5', stufe: 'mittel', titel: 'Besucher einer Messe',
+    text: 'Auf einer Messe sind 40 % der Besucher Fachbesucher, die übrigen sind Privatbesucher. 35 % aller Besucher kommen aus dem Ausland. 22 % aller Besucher sind Fachbesucher aus dem Inland.',
+    col: { s: 'f', ja: 'Fachbesucher', nein: 'Privatbesucher' }, row: { s: 'a', ja: 'kommt aus dem Ausland', nein: 'kommt aus dem Inland' },
+    j: [1800, 1700, 2200, 4300], darst: 'tafel', baum: 'c',
+    gegeben: [['m:f', '40 % sind Fachbesucher'], ['m:a', '35 % kommen aus dem Ausland'], ['j:f,!a', '22 % sind Fachbesucher aus dem Inland']],
+    warum: 'Alle Angaben beziehen sich auf alle Besucher. „Fachbesucher aus dem Inland“ verbindet zwei Merkmale: <span class="m"><i>f</i></span> und das Gegenereignis <span class="m"><i class="ov">a</i></span>.',
+    fragen: [['c:a,f', 'Ein Besucher aus dem Ausland wird zufällig ausgewählt. Mit welcher Wahrscheinlichkeit ist er Fachbesucher?'], ['c:f,a', 'Wie viel Prozent der Fachbesucher kommen aus dem Ausland?'], ['c:!f,!a', 'Welcher Anteil der Privatbesucher kommt aus dem Inland?']] },
 
   { id: 'S1', stufe: 'schwer', titel: 'Zufriedenheit im Hotel',
     text: 'Ein Hotel befragt seine Gäste. 40 % der Gäste sind geschäftlich unterwegs, die übrigen reisen privat. Von den Geschäftsreisenden sind 70 % mit ihrem Aufenthalt zufrieden. Insgesamt sind 82 % aller Gäste zufrieden.',
@@ -1053,21 +1066,14 @@ const AUFGABEN = [
     gegeben: [['m:w', '70 % stammen aus Werk 1'], ['c:w,!f', 'Von den Bauteilen aus Werk 1 sind 97 % fehlerfrei'], ['m:f', '3,3 % aller Bauteile sind fehlerhaft']],
     warum: '„Von den Bauteilen aus Werk 1 …“ beschreibt eine Teilgruppe mit der Bedingung <span class="m"><i>w</i></span>. Achtung: Gegeben ist der Anteil der fehlerfreien Teile, also ein Ast zu <span class="m"><i class="ov">f</i></span>.',
     fragen: [['c:!w,f', 'Wie viel Prozent der Bauteile aus Werk 2 sind fehlerhaft?'], ['c:f,!w', 'Ein fehlerhaftes Bauteil wird gefunden. Mit welcher Wahrscheinlichkeit stammt es aus Werk 2?'], ['c:!f,!w', 'Ein Bauteil ist fehlerfrei. Mit welcher Wahrscheinlichkeit stammt es aus Werk 2?']] },
-  { id: 'S5', stufe: 'schwer', titel: 'Besucher einer Messe',
-    text: 'Auf einer Messe sind 40 % der Besucher Fachbesucher, die übrigen sind Privatbesucher. 35 % aller Besucher kommen aus dem Ausland. 22 % aller Besucher sind Fachbesucher aus dem Inland.',
-    col: { s: 'f', ja: 'Fachbesucher', nein: 'Privatbesucher' }, row: { s: 'a', ja: 'kommt aus dem Ausland', nein: 'kommt aus dem Inland' },
-    j: [1800, 1700, 2200, 4300], darst: 'tafel', baum: 'c',
-    gegeben: [['m:f', '40 % sind Fachbesucher'], ['m:a', '35 % kommen aus dem Ausland'], ['j:f,!a', '22 % sind Fachbesucher aus dem Inland']],
-    warum: 'Alle Angaben beziehen sich auf alle Besucher. „Fachbesucher aus dem Inland“ verbindet zwei Merkmale: <span class="m"><i>f</i></span> und das Gegenereignis <span class="m"><i class="ov">a</i></span>.',
-    fragen: [['c:a,f', 'Ein Besucher aus dem Ausland wird zufällig ausgewählt. Mit welcher Wahrscheinlichkeit ist er Fachbesucher?'], ['c:f,a', 'Wie viel Prozent der Fachbesucher kommen aus dem Ausland?'], ['c:!f,!a', 'Welcher Anteil der Privatbesucher kommt aus dem Inland?']] },
-  { id: 'S6', stufe: 'schwer', titel: 'Schnelltest im Gewächshaus', variabel: true,
+  { id: 'S5', stufe: 'schwer', titel: 'Schnelltest im Gewächshaus', variabel: true,
     text: 'Ein Gartenbaubetrieb prüft seine Pflanzen mit einem Schnelltest auf Pilzbefall. Der Test zeigt bei 96 % der befallenen Pflanzen einen Befall an. Bei gesunden Pflanzen zeigt er in 5 % der Fälle fälschlicherweise einen Befall an. In einem Gewächshaus zeigt der Test bei 14,1 % aller untersuchten Pflanzen einen Befall an. Wie viele Pflanzen dort tatsächlich befallen sind, ist nicht bekannt.',
     col: { s: 'k', ja: 'Pflanze ist befallen', nein: 'Pflanze ist gesund' }, row: { s: 't', ja: 'Test zeigt Befall an', nein: 'Test zeigt keinen Befall an' },
     j: [960, 450, 40, 8550], darst: 'c', baum: 'c',
     gegeben: [['c:k,t', 'Bei 96 % der befallenen Pflanzen zeigt der Test einen Befall an'], ['c:!k,t', 'Bei 5 % der gesunden Pflanzen zeigt der Test einen Befall an'], ['m:t', 'Bei 14,1 % aller Pflanzen zeigt der Test einen Befall an']],
     warum: 'Zwei Angaben beziehen sich auf Teilgruppen: „der befallenen Pflanzen“ und „bei gesunden Pflanzen“. Die Bedingung ist <span class="m"><i>k</i></span> bzw. <span class="m"><i class="ov">k</i></span>. Deshalb beginnt der Baum mit <span class="m"><i>k</i></span>. Der Wert für <span class="m"><i>k</i></span> selbst fehlt, und „14,1 % aller Pflanzen“ gehört an den Rand der Tafel. <span class="m">P(<i>k</i>)</span> bestimmen Sie mit einem Ansatz mit Variable.',
     fragen: [['m:k', 'Wie groß ist der Anteil der befallenen Pflanzen in diesem Gewächshaus?'], ['c:t,k', 'Der Test zeigt bei einer Pflanze einen Befall an. Mit welcher Wahrscheinlichkeit ist sie tatsächlich befallen?'], ['c:!t,!k', 'Der Test zeigt bei einer Pflanze keinen Befall an. Mit welcher Wahrscheinlichkeit ist sie tatsächlich gesund?']] },
-  { id: 'S7', stufe: 'schwer', titel: 'Lern-App in der Fahrschule', variabel: true,
+  { id: 'S6', stufe: 'schwer', titel: 'Lern-App in der Fahrschule', variabel: true,
     text: 'Eine Fahrschule wertet die Theorieprüfungen aus. Von den Fahrschülerinnen und Fahrschülern, die die Lern-App regelmäßig genutzt haben, bestehen 85 % im ersten Versuch. Von denen, die die App nicht regelmäßig genutzt haben, fallen 60 % im ersten Versuch durch. Insgesamt fallen 33 % im ersten Versuch durch.',
     col: { s: 'a', ja: 'nutzt die App regelmäßig', nein: 'nutzt die App nicht regelmäßig' }, row: { s: 'b', ja: 'besteht im ersten Versuch', nein: 'fällt im ersten Versuch durch' },
     j: [5100, 1600, 900, 2400], darst: 'c', baum: 'c',
@@ -1151,8 +1157,8 @@ function schritte(t, fs, bekannteFelder) {
 
 function hinweisFeld(t, f, p) {
   const u = pruef(p, t, f.q);
-  if (u === 'form' && t.variabel) return 'Die Eingabe ist weder eine Zahl noch ein gültiger Term. Beispiele: 0,25 oder 0,96p oder 0,05(1 − p).';
-  if (u === 'form') return 'Die Eingabe ist keine Zahl. Schreiben Sie zum Beispiel 0,25 oder 25 %.';
+  if (u === 'form' && t.variabel) return 'Die Eingabe ist weder eine Zahl noch ein gültiger Term. Beispiele: 0,25 oder 1 − 0,3 oder 0,96p oder 0,05(1 − p).';
+  if (u === 'form') return 'Die Eingabe ist keine Zahl und kein gültiger Rechenausdruck. Schreiben Sie zum Beispiel 0,25 oder 25 % oder 1 − 0,75.';
   if (u === 'gross') return 'Wahrscheinlichkeiten liegen zwischen 0 und 1. Für Prozent schreiben Sie das %-Zeichen dazu.';
   if (FAST.has(u)) return rundHinweis(u, p);
   const x = p.v, q = f.q;
@@ -1221,7 +1227,7 @@ function hinweisOption(t, richtig, gew) {
 }
 function hinweisWert(t, q, p) {
   const u = pruef(p, t, q);
-  if (u === 'form') return 'Die Eingabe ist keine Zahl. Schreiben Sie zum Beispiel 0,25 oder 25 %.';
+  if (u === 'form') return 'Die Eingabe ist keine Zahl und kein gültiger Rechenausdruck. Schreiben Sie zum Beispiel 0,25 oder 25 % oder 1 − 0,75.';
   if (u === 'gross') return 'Wahrscheinlichkeiten liegen zwischen 0 und 1. Für Prozent schreiben Sie das %-Zeichen dazu.';
   if (FAST.has(u)) return rundHinweis(u, p);
   const x = p.v;
@@ -1735,12 +1741,19 @@ function merke() {
 }
 function speichere() {
   if (!speichernAn) return;
-  try { localStorage.setItem(SPEICHER, JSON.stringify({ v: 1, erledigt: [...erledigt], gezeigt: [...gezeigt], zust: ZUST, zuletzt })); } catch (e) { /* Speicher voll oder gesperrt: still weiterarbeiten */ }
+  try { localStorage.setItem(SPEICHER, JSON.stringify({ v: 2, erledigt: [...erledigt], gezeigt: [...gezeigt], zust: ZUST, zuletzt })); } catch (e) { /* Speicher voll oder gesperrt: still weiterarbeiten */ }
 }
 function lade() {
   let o = null;
   try { o = JSON.parse(localStorage.getItem(SPEICHER)); } catch (e) { return; }
-  if (!o || o.v !== 1) return;
+  if (!o || (o.v !== 1 && o.v !== 2)) return;
+  if (o.v === 1) {
+    // Version 1: Die Messe-Aufgabe hieß S5 und war „schwer“, jetzt heißt sie M5.
+    const neu = id => id === 'S5' ? 'M5' : id;
+    o.erledigt = (o.erledigt || []).map(neu); o.gezeigt = (o.gezeigt || []).map(neu);
+    const z = {}; for (const id in (o.zust || {})) z[neu(id)] = o.zust[id]; o.zust = z;
+    o.zuletzt = neu(o.zuletzt);
+  }
   speichernAn = true;
   const gibt = id => AUFGABEN.some(t => t.id === id);
   (o.erledigt || []).filter(gibt).forEach(id => erledigt.add(id));
