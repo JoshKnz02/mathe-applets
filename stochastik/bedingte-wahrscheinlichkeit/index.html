@@ -225,6 +225,7 @@ details.aufklapp > div { padding: var(--space-2) 0 0; }
 .feld { border: 2px solid var(--color-control-border); background: var(--color-surface); padding: 0 2px; }
 .feld:hover { border-color: var(--color-text-secondary); }
 .feld.bad, .slot.bad { border: 2px dashed var(--color-error); background: var(--color-error-soft); }
+.feld.rund { border: 3px dotted var(--color-warning); background: var(--color-warning-soft); }
 .feld.tipp { border-color: var(--color-warning); box-shadow: 0 0 0 3px #F5D58C; }
 .wert.ok { border: 2px solid var(--color-success); background: var(--color-success-soft); line-height: 34px; }
 .wert.ok::after { content: " ✓"; color: var(--color-success); font: 600 .8rem var(--font-ui); }
@@ -630,8 +631,8 @@ function lies(raw) {
   let pc = false;
   if (s.endsWith('%')) { pc = true; s = s.slice(0, -1); }
   const z = '(\\d+(?:\\.\\d*)?|\\.\\d+)';
-  let m = s.match(new RegExp('^' + z + '$')), v;
-  if (m) v = parseFloat(m[1]);
+  let m = s.match(new RegExp('^' + z + '$')), v, dez = Infinity;
+  if (m) { v = parseFloat(m[1]); dez = (m[1].split('.')[1] || '').length + (pc ? 2 : 0); }
   else {
     m = s.match(new RegExp('^' + z + '[/:]' + z + '$'));
     if (!m) return { err: true };
@@ -639,16 +640,38 @@ function lies(raw) {
     if (b === 0) return { err: true };
     v = parseFloat(m[1]) / b;
   }
-  return { v: pc ? v / 100 : v, pc };
+  return { v: pc ? v / 100 : v, pc, dez };  // dez: Nachkommastellen als Dezimalzahl (bei Brüchen unbegrenzt)
 }
-function urteil(p, t) {
+// andere: übrige Wahrscheinlichkeiten der Aufgabe. Trifft die Eingabe eine davon, ist es kein Rundungsfehler.
+function urteil(p, t, andere) {
   if (!p) return 'leer';
   if (p.err) return 'form';
   if (!p.pc && p.v > 1) return 'gross';
   const d = Math.abs(p.v - t);
   if (d <= TOL) return 'ok';
-  if (d <= Math.max(0.0006, 0.02 * t)) return 'rund';
+  // Rundungsfehler: Der Rechenweg stimmt, nur die Rundung nicht.
+  if (andere && andere.some(w => Math.abs(p.v - w) <= TOL)) return 'falsch';
+  const k = p.dez, e = 1e-9;
+  if (k >= 2 && k <= 3) {
+    const f = Math.pow(10, k);
+    if (Math.abs(p.v - Math.round(t * f) / f) < e) return 'grob';          // richtig gerundet, aber zu wenige Stellen
+    if (Math.abs(p.v - Math.floor(t * f + e) / f) < e) return 'grob';      // abgeschnitten statt gerundet
+  }
+  if (k === 4 && !exakt(t) && Math.abs(p.v - r4(t)) <= 0.0001 + e) return 'regel';     // vierte Stelle um 1 daneben
+  if (k > 4 && d <= 0.00015) return 'zwischen';                            // mit gerundeten Zwischenwerten gerechnet
   return 'falsch';
+}
+const FAST = new Set(['grob', 'regel', 'zwischen']);
+const ANDERE = {};
+function andere(t, x) {
+  if (!ANDERE[t.id]) { const w = []; for (const f of felder('c').concat(felder('r'))) { const v = wert(t, f.q); if (!w.some(y => Math.abs(y - v) <= 1e-9)) w.push(v); } ANDERE[t.id] = w; }
+  return ANDERE[t.id].filter(v => Math.abs(v - x) > TOL);
+}
+const pruef = (p, t, q) => { const x = wert(t, q); return urteil(p, x, andere(t, x)); };
+function rundHinweis(u, p) {
+  if (u === 'grob') return 'Gerundet passt der Wert, es fehlen aber Nachkommastellen. Geben Sie ihn auf vier Nachkommastellen genau an' + (p.pc ? ' (in Prozent: zwei Nachkommastellen).' : '.');
+  if (u === 'regel') return 'Nur die letzte Stelle weicht ab. Runden Sie erst das Ergebnis und beachten Sie die Rundungsregel: Ist die nächste Ziffer 5 oder größer, wird aufgerundet.';
+  return 'Ihr Ergebnis weicht nur leicht ab. Rechnen Sie mit ungerundeten Zwischenwerten und runden Sie erst das Ergebnis auf vier Nachkommastellen.';
 }
 const nahe = (x, y) => Math.abs(x - y) <= TOL;
 
@@ -1047,10 +1070,10 @@ function schritte(t, fs, bekannteFelder) {
 }
 
 function hinweisFeld(t, f, p) {
-  const u = urteil(p, wert(t, f.q));
+  const u = pruef(p, t, f.q);
   if (u === 'form') return 'Die Eingabe ist keine Zahl. Schreiben Sie zum Beispiel 0,25 oder 25 %.';
   if (u === 'gross') return 'Wahrscheinlichkeiten liegen zwischen 0 und 1. Für Prozent schreiben Sie das %-Zeichen dazu.';
-  if (u === 'rund') return 'Fast. Runden Sie auf vier Nachkommastellen oder rechnen Sie mit genaueren Zwischenwerten.';
+  if (FAST.has(u)) return rundHinweis(u, p);
   const x = p.v, q = f.q;
   if (q.t === 'j') {
     for (const c of [qc(q.a, q.b), qc(q.b, q.a)]) if (nahe(x, wert(t, c))) return 'Das ist ' + notaM(t, c) + ', ein Anteil an einer Teilgruppe. Hier steht der Anteil an allen: Wert der 1. Stufe mal Astwert der 2. Stufe.';
@@ -1115,10 +1138,10 @@ function hinweisOption(t, richtig, gew) {
   return 'Gefragt ist ein Anteil an allen, nicht an einer Teilgruppe.';
 }
 function hinweisWert(t, q, p) {
-  const u = urteil(p, wert(t, q));
+  const u = pruef(p, t, q);
   if (u === 'form') return 'Die Eingabe ist keine Zahl. Schreiben Sie zum Beispiel 0,25 oder 25 %.';
   if (u === 'gross') return 'Wahrscheinlichkeiten liegen zwischen 0 und 1. Für Prozent schreiben Sie das %-Zeichen dazu.';
-  if (u === 'rund') return 'Fast. Runden Sie auf vier Nachkommastellen (in Prozent: zwei Nachkommastellen).';
+  if (FAST.has(u)) return rundHinweis(u, p);
   const x = p.v;
   if (q.t === 'c') {
     if (nahe(x, wert(t, qc(q.b, q.a)))) return 'Sie haben durch die falsche Randsumme geteilt. Die Bedingung ' + notaM(t, qm(q.a)) + ' gehört in den Nenner.';
@@ -1152,7 +1175,7 @@ const HAKEN = SVG('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
 let A = null; // Zustand der offenen Aufgabe
 const gezeigt = new Set(); // Aufgaben, bei denen eine Lösung angezeigt wurde
 function neuerZustand(t) {
-  return { t, schritt: 1, wahl: null, wahlMsg: '', platz: {}, fest: {}, sel: null, platzMsg: '', werte: {}, ok: {}, bad: {}, msg: '', tipp: null, tippStufe: 0, lab: false,
+  return { t, schritt: 1, wahl: null, wahlMsg: '', platz: {}, fest: {}, sel: null, platzMsg: '', werte: {}, ok: {}, bad: {}, rund: {}, msg: '', tipp: null, tippStufe: 0, lab: false,
     start: null, ord: null, miss: {}, ziel: {},
     fragen: t.fragen.map(fr => ({ opts: mischen(optionen(t, fr.q)), notaOk: false, notaMsg: '', wahl: null, eingabe: '', fertig: false, msg: '', tipp: false, geloest: false })) };
 }
@@ -1315,8 +1338,8 @@ function zelleHTML(t, f) {
     return '<button type="button" class="slot' + (A.sel !== null ? ' bereit' : '') + (A.ziel[f.id] ? ' ziel' : '') + '" data-act="slot" data-id="' + f.id + '" id="sl-' + f.id + '" aria-label="' + ort(t, f) + ': leer' + (A.ziel[f.id] ? ', markiert' : '') + '"></button>';
   }
   if (A.ok[f.id] || A.schritt >= 4) return '<span class="wert ok">' + fmtW(wert(t, f.q)) + '</span>';
-  const cls = (A.bad[f.id] ? ' bad' : '') + (A.tipp && A.tipp.f.id === f.id ? ' tipp' : '');
-  return '<input class="feld' + cls + '" id="in-' + f.id + '" data-act="feld" data-id="' + f.id + '" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="' + ort(t, f) + '"' + (A.bad[f.id] ? ' aria-invalid="true"' : '') + ' value="' + esc(A.werte[f.id] || '') + '">';
+  const cls = (A.bad[f.id] ? ' bad' : A.rund[f.id] ? ' rund' : '') + (A.tipp && A.tipp.f.id === f.id ? ' tipp' : '');
+  return '<input class="feld' + cls + '" id="in-' + f.id + '" data-act="feld" data-id="' + f.id + '" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="' + ort(t, f) + (A.rund[f.id] ? ', genauer runden' : '') + '"' + (A.bad[f.id] ? ' aria-invalid="true"' : '') + ' value="' + esc(A.werte[f.id] || '') + '">';
 }
 function tippHTML() {
   if (!A.tipp) return '';
@@ -1488,12 +1511,15 @@ document.getElementById('v-aufgabe').addEventListener('keydown', e => {
 function pruefeFelder(fokusId) {
   const t = A.t, fehler = [];
   let leer = 0, neuOk = 0;
-  A.bad = {};
+  const fast = [];
+  A.bad = {}; A.rund = {};
   for (const f of A.fs) {
     if (A.fest[f.id] !== undefined || A.ok[f.id]) continue;
     const p = lies(A.werte[f.id] || '');
     if (!p) { leer++; continue; }
-    if (urteil(p, wert(t, f.q)) === 'ok') { A.ok[f.id] = true; neuOk++; }
+    const u = pruef(p, t, f.q);
+    if (u === 'ok') { A.ok[f.id] = true; neuOk++; }
+    else if (FAST.has(u)) { A.rund[f.id] = true; fast.push('<li>' + ort(t, f) + ': ' + rundHinweis(u, p) + '</li>'); }
     else { A.bad[f.id] = true; fehler.push('<li>' + ort(t, f) + ': ' + hinweisFeld(t, f, p) + '</li>'); }
   }
   if (A.tipp && A.ok[A.tipp.f.id]) { A.tipp = null; A.tippStufe = 0; }
@@ -1506,10 +1532,11 @@ function pruefeFelder(fokusId) {
   let m = '';
   if (neuOk) m += fb('gut', neuOk + (neuOk === 1 ? ' Wert ist' : ' Werte sind') + ' richtig.', '<p>Richtige Werte sind mit ✓ markiert.</p>');
   if (fehler.length) m += fb('falsch', fehler.length === 1 ? 'Ein Wert stimmt noch nicht.' : fehler.length + ' Werte stimmen noch nicht.', '<p>Die Felder sind gestrichelt rot umrandet.</p><ul>' + fehler.join('') + '</ul>');
+  if (fast.length) m += fb('hinweis', fast.length === 1 ? 'Ein Wert ist fast richtig.' : fast.length + ' Werte sind fast richtig.', '<p>Die Felder sind gelb gepunktet umrandet. Es fehlt nur die genaue Rundung.</p><ul>' + fast.join('') + '</ul>');
   if (leer) m += fb('info', 'Noch ' + leer + (leer === 1 ? ' Feld ist' : ' Felder sind') + ' leer.', '');
   A.msg = m;
   let ziel = fokusId && document.getElementById(fokusId) && !A.ok[fokusId.slice(3)] ? fokusId : null;
-  if (!ziel) { const f = A.fs.find(f => A.bad[f.id]) || A.fs.find(f => A.fest[f.id] === undefined && !A.ok[f.id]); if (f) ziel = 'in-' + f.id; }
+  if (!ziel) { const f = A.fs.find(f => A.bad[f.id]) || A.fs.find(f => A.rund[f.id]) || A.fs.find(f => A.fest[f.id] === undefined && !A.ok[f.id]); if (f) ziel = 'in-' + f.id; }
   zeigeAufgabe(ziel);
 }
 function nachAntwort() {
@@ -1522,7 +1549,9 @@ function pruefeAntwort(i) {
   const t = A.t, z = A.fragen[i], q = t.fragen[i].q;
   const p = lies(z.eingabe);
   if (!p) { z.msg = fb('info', 'Bitte geben Sie einen Wert ein.', ''); zeigeAufgabe('ant' + i); return; }
-  if (urteil(p, wert(t, q)) === 'ok') { z.fertig = true; z.msg = ''; nachAntwort(); return; }
+  const u = pruef(p, t, q);
+  if (u === 'ok') { z.fertig = true; z.msg = ''; nachAntwort(); return; }
+  if (FAST.has(u)) { z.msg = fb('hinweis', 'Fast richtig.', '<p>' + rundHinweis(u, p) + '</p>'); zeigeAufgabe('ant' + i); return; }
   z.msg = fb('falsch', 'Noch nicht.', '<p>' + hinweisWert(t, q, p) + '</p>');
   zeigeAufgabe('ant' + i);
 }
@@ -1534,7 +1563,7 @@ const SPEICHER = 'mathe-applets/stochastik/bedingte-wahrscheinlichkeit';
 let speichernAn = false, ZUST = {}, zuletzt = null;
 function packe(a) {
   const o = {};
-  for (const k of ['schritt', 'wahl', 'start', 'wahlMsg', 'platz', 'fest', 'platzMsg', 'werte', 'ok', 'bad', 'msg', 'lab', 'ord', 'miss', 'ziel']) o[k] = a[k];
+  for (const k of ['schritt', 'wahl', 'start', 'wahlMsg', 'platz', 'fest', 'platzMsg', 'werte', 'ok', 'bad', 'rund', 'msg', 'lab', 'ord', 'miss', 'ziel']) o[k] = a[k];
   o.fragen = a.fragen.map(z => Object.assign({}, z, { opts: z.opts.map(key) }));
   return o;
 }
@@ -1542,6 +1571,7 @@ function entpacke(t, o) {
   try {
     const a = neuerZustand(t);
     Object.assign(a, o, { t, tipp: null, tippStufe: 0, sel: null });
+    if (!a.rund || typeof a.rund !== 'object') a.rund = {};
     a.fragen = t.fragen.map((fr, i) => {
       const f = o.fragen[i], moegl = optionen(t, fr.q);
       const opts = f.opts.map(k => moegl.find(q => key(q) === k));
