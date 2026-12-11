@@ -1364,7 +1364,7 @@ function zeigeAufgabe(fokus) {
       if (A.pvar && !A.pOk) {
         const v = esc(A.pvar);
         h += '<div class="pbox"><p class="unter">Gleichung lösen</p><p>Sie rechnen mit ' + notaM(t, pFrage(t)) + ' = <span class="m"><i>' + v + '</i></span>. Stellen Sie mit der Pfadadditionsregel eine Gleichung auf, lösen Sie sie und geben Sie den Wert ein.</p>'
-          + '<div class="eingabe"><label for="pwert"><span class="m"><i>' + v + '</i></span> =</label><input id="pwert" data-act="pwert" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(A.pEin) + '"' + (A.pMsg.includes('fb-falsch') ? ' aria-invalid="true"' : '') + '><button type="button" class="btn btn-primaer" data-act="ppruefen">Wert prüfen</button></div><div aria-live="polite">' + A.pMsg + '</div></div>';
+          + '<div class="eingabe"><label for="pwert"><span class="m"><i>' + v + '</i></span> =</label><input id="pwert" data-act="pwert" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="' + esc(A.pEin) + '"' + (A.pMsg.includes('fb-falsch') ? ' aria-invalid="true"' : '') + '><button type="button" class="btn btn-primaer" data-act="ppruefen">Wert prüfen</button></div><div aria-live="polite">' + A.pMsg + '</div></div>';
       } else if (A.pvar && A.pOk) {
         h += fb('gut', 'Gleichung gelöst: ' + esc(A.pvar) + ' = ' + fmt(wert(t, pFrage(t))) + '.', '<p>Die Terme mit <span class="m"><i>' + esc(A.pvar) + '</i></span> sind jetzt durch Zahlen ersetzt.</p>');
       }
@@ -1393,7 +1393,7 @@ function zeigeAufgabe(fokus) {
         if (z.fertig) {
           h += loesungHTML(t, fr.q, z.geloest);
         } else {
-          h += '<div class="eingabe"><label for="ant' + i + '"><span class="m">' + nota(t, fr.q) + '</span> =</label><input id="ant' + i + '" data-act="ant" data-f="' + i + '" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(z.eingabe) + '"' + (z.msg && z.msg.includes('fb-falsch') ? ' aria-invalid="true"' : '') + '><button type="button" class="btn btn-primaer" data-act="antpruefen" data-f="' + i + '">Antwort prüfen</button>';
+          h += '<div class="eingabe"><label for="ant' + i + '"><span class="m">' + nota(t, fr.q) + '</span> =</label><input id="ant' + i + '" data-act="ant" data-f="' + i + '" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="' + esc(z.eingabe) + '"' + (z.msg && z.msg.includes('fb-falsch') ? ' aria-invalid="true"' : '') + '><button type="button" class="btn btn-primaer" data-act="antpruefen" data-f="' + i + '">Antwort prüfen</button>';
           h += z.tipp ? '<button type="button" class="btn btn-text" data-act="antloesung" data-f="' + i + '">Lösung anzeigen</button>' : '<button type="button" class="btn btn-sekundaer" data-act="anttipp" data-f="' + i + '">Hinweis anzeigen</button>';
           h += '</div><div aria-live="polite">' + z.msg + (z.tipp ? fb('hinweis', 'Ansatz', '<p>' + antTipp(t, fr.q) + '</p>') : '') + '</div>';
         }
@@ -1429,7 +1429,7 @@ function zelleHTML(t, f) {
   if (A.term[f.id] && !A.pOk && A.schritt < 4) return '<span class="wert ok term">' + termText(A.term[f.id]) + '</span>';
   if (A.ok[f.id] || A.schritt >= 4) return '<span class="wert ok">' + fmtW(wert(t, f.q)) + '</span>';
   const cls = (A.bad[f.id] ? ' bad' : A.rund[f.id] ? ' rund' : '') + (A.tipp && A.tipp.f.id === f.id ? ' tipp' : '');
-  return '<input class="feld' + cls + '" id="in-' + f.id + '" data-act="feld" data-id="' + f.id + '" inputmode="' + (t.variabel ? 'text' : 'decimal') + '" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="' + ort(t, f) + (A.rund[f.id] ? ', genauer runden' : '') + '"' + (A.bad[f.id] ? ' aria-invalid="true"' : '') + ' value="' + esc(A.werte[f.id] || '') + '">';
+  return '<input class="feld' + cls + '" id="in-' + f.id + '" data-act="feld" data-id="' + f.id + '" inputmode="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="' + ort(t, f) + (A.rund[f.id] ? ', genauer runden' : '') + '"' + (A.bad[f.id] ? ' aria-invalid="true"' : '') + ' value="' + esc(A.werte[f.id] || '') + '">';
 }
 function varTipp(t) {
   const v = '<i>' + esc(A.pvar) + '</i>', S = t.baum, o = andereSeite(S);
