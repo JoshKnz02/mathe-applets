@@ -409,8 +409,8 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
     </article>
     <article class="lkarte">
       <h2><a class="karte-link" href="#ueben-leicht">Üben</a></h2>
-      <p>13 Aufgaben in drei Stufen. Sie wählen die Darstellung, setzen die Angaben ein, vervollständigen Baum und Tafel und beantworten Fragen.</p>
-      <div class="fuss"><span class="meta">13 Aufgaben, Leicht bis Schwer</span><span class="pfeil-rechts" aria-hidden="true">→</span></div>
+      <p>15 Aufgaben in drei Stufen. Sie wählen die Darstellung, setzen die Angaben ein, vervollständigen Baum und Tafel und beantworten Fragen.</p>
+      <div class="fuss"><span class="meta">15 Aufgaben, Leicht bis Schwer</span><span class="pfeil-rechts" aria-hidden="true">→</span></div>
     </article>
   </div>
   <div id="weiter"></div>
@@ -1002,7 +1002,21 @@ const AUFGABEN = [
     j: [1800, 1700, 2200, 4300], darst: 'tafel', baum: 'c',
     gegeben: [['m:f', '40 % sind Fachbesucher'], ['m:a', '35 % kommen aus dem Ausland'], ['j:f,!a', '22 % sind Fachbesucher aus dem Inland']],
     warum: 'Alle Angaben beziehen sich auf alle Besucher. „Fachbesucher aus dem Inland“ verbindet zwei Merkmale: <span class="m"><i>f</i></span> und das Gegenereignis <span class="m"><i class="ov">a</i></span>.',
-    fragen: [['c:a,f', 'Ein Besucher aus dem Ausland wird zufällig ausgewählt. Mit welcher Wahrscheinlichkeit ist er Fachbesucher?'], ['c:f,a', 'Wie viel Prozent der Fachbesucher kommen aus dem Ausland?'], ['c:!f,!a', 'Welcher Anteil der Privatbesucher kommt aus dem Inland?']] }
+    fragen: [['c:a,f', 'Ein Besucher aus dem Ausland wird zufällig ausgewählt. Mit welcher Wahrscheinlichkeit ist er Fachbesucher?'], ['c:f,a', 'Wie viel Prozent der Fachbesucher kommen aus dem Ausland?'], ['c:!f,!a', 'Welcher Anteil der Privatbesucher kommt aus dem Inland?']] },
+  { id: 'S6', stufe: 'schwer', titel: 'Schnelltest im Gewächshaus', variabel: true,
+    text: 'Ein Gartenbaubetrieb prüft seine Pflanzen mit einem Schnelltest auf Pilzbefall. Der Test zeigt bei 96 % der befallenen Pflanzen einen Befall an. Bei gesunden Pflanzen zeigt er in 5 % der Fälle fälschlicherweise einen Befall an. In einem Gewächshaus zeigt der Test bei 14,1 % aller untersuchten Pflanzen einen Befall an. Wie viele Pflanzen dort tatsächlich befallen sind, ist nicht bekannt.',
+    col: { s: 'k', ja: 'Pflanze ist befallen', nein: 'Pflanze ist gesund' }, row: { s: 't', ja: 'Test zeigt Befall an', nein: 'Test zeigt keinen Befall an' },
+    j: [960, 450, 40, 8550], darst: 'c', baum: 'c',
+    gegeben: [['c:k,t', 'Bei 96 % der befallenen Pflanzen zeigt der Test einen Befall an'], ['c:!k,t', 'Bei 5 % der gesunden Pflanzen zeigt der Test einen Befall an'], ['m:t', 'Bei 14,1 % aller Pflanzen zeigt der Test einen Befall an']],
+    warum: 'Zwei Angaben beziehen sich auf Teilgruppen: „der befallenen Pflanzen“ und „bei gesunden Pflanzen“. Die Bedingung ist <span class="m"><i>k</i></span> bzw. <span class="m"><i class="ov">k</i></span>. Deshalb beginnt der Baum mit <span class="m"><i>k</i></span>. Der Wert für <span class="m"><i>k</i></span> selbst fehlt, und „14,1 % aller Pflanzen“ gehört an den Rand der Tafel. <span class="m">P(<i>k</i>)</span> bestimmen Sie mit einem Ansatz mit Variable.',
+    fragen: [['m:k', 'Wie groß ist der Anteil der befallenen Pflanzen in diesem Gewächshaus?'], ['c:t,k', 'Der Test zeigt bei einer Pflanze einen Befall an. Mit welcher Wahrscheinlichkeit ist sie tatsächlich befallen?'], ['c:!t,!k', 'Der Test zeigt bei einer Pflanze keinen Befall an. Mit welcher Wahrscheinlichkeit ist sie tatsächlich gesund?']] },
+  { id: 'S7', stufe: 'schwer', titel: 'Lern-App in der Fahrschule', variabel: true,
+    text: 'Eine Fahrschule wertet die Theorieprüfungen aus. Von den Fahrschülerinnen und Fahrschülern, die die Lern-App regelmäßig genutzt haben, bestehen 85 % im ersten Versuch. Von denen, die die App nicht regelmäßig genutzt haben, fallen 60 % im ersten Versuch durch. Insgesamt fallen 33 % im ersten Versuch durch.',
+    col: { s: 'a', ja: 'nutzt die App regelmäßig', nein: 'nutzt die App nicht regelmäßig' }, row: { s: 'b', ja: 'besteht im ersten Versuch', nein: 'fällt im ersten Versuch durch' },
+    j: [5100, 1600, 900, 2400], darst: 'c', baum: 'c',
+    gegeben: [['c:a,b', 'Von den regelmäßig Nutzenden bestehen 85 %'], ['c:!a,!b', 'Von den übrigen fallen 60 % durch'], ['m:!b', 'Insgesamt fallen 33 % durch']],
+    warum: 'Zwei Angaben beziehen sich auf Teilgruppen: auf die Personen, die die App regelmäßig nutzen, und auf die übrigen. Die Bedingung ist <span class="m"><i>a</i></span> bzw. <span class="m"><i class="ov">a</i></span>. Deshalb beginnt der Baum mit <span class="m"><i>a</i></span>. Der Anteil für <span class="m"><i>a</i></span> fehlt, „insgesamt 33 %“ gehört an den Rand der Tafel. <span class="m">P(<i>a</i>)</span> bestimmen Sie mit einem Ansatz mit Variable.',
+    fragen: [['m:a', 'Wie viel Prozent der Fahrschülerinnen und Fahrschüler haben die App regelmäßig genutzt?'], ['c:!b,a', 'Eine Person ist im ersten Versuch durchgefallen. Mit welcher Wahrscheinlichkeit hat sie die App regelmäßig genutzt?'], ['j:!a,b', 'Wie groß ist der Anteil aller, die die App nicht regelmäßig genutzt und trotzdem im ersten Versuch bestanden haben?']] }
 ];
 AUFGABEN.forEach(t => {
   t.text = t.text.replace(/ (%|€|km)/g, '\u00a0$1');
@@ -1014,7 +1028,7 @@ AUFGABEN.forEach(t => {
 const STUFEN = {
   leicht: 'Die Angaben passen direkt in einen Baum oder in die Tafel. Die Bedingung steht meist am Anfang.',
   mittel: 'Angaben in anderer Reihenfolge, Gegenereignisse und Fragen mit umgekehrter Bedingung.',
-  schwer: 'Die Angaben passen nur teilweise in eine Darstellung. Sie müssen zwischen Baum und Tafel wechseln.'
+  schwer: 'Die Angaben passen nur teilweise in eine Darstellung. Sie müssen zwischen Baum und Tafel wechseln, rückwärts rechnen oder einen Wert mit einer Variablen bestimmen.'
 };
 const erledigt = new Set();
 
@@ -1042,6 +1056,15 @@ function schritte(t, fs, bekannteFelder) {
       for (const w of [1, 0]) {
         const c = qc(q.a, ev(o, w)), j = qj(q.a, ev(o, w));
         if (!ok && hat(c) && hat(j)) { out.push({ f, prio: 6, regel: 'Pfadregel rückwärts: ' + notaM(t, j) + ' = ' + notaM(t, q) + ' · ' + notaM(t, c) + '. Teilen Sie also den Schnitt durch den Astwert.', rechnung: n + ' = ' + bruch(W(j), W(c)) }); ok = true; }
+      }
+      // Ansatz mit Variable: beide Äste der 2. Stufe zu y und P(y) bekannt, P(x) gesucht
+      for (const w of [1, 0]) {
+        const y = ev(o, w), c1 = qc(q.a, y), c0 = qc(gegen(q.a), y), my = qm(y);
+        if (!ok && hat(c1) && hat(c0) && hat(my)) {
+          const gl = '<span class="m">' + W(my) + ' = <i>p</i> · ' + W(c1) + ' + (1 − <i>p</i>) · ' + W(c0) + '</span>';
+          out.push({ f, prio: 7, regel: 'Ansatz mit Variable: Setzen Sie ' + notaM(t, q) + ' = <span class="m"><i>p</i></span>. Mit der Pfadadditionsregel gilt ' + notaM(t, my) + ' = <span class="m"><i>p</i> · ' + nota(t, c1) + ' + (1 − <i>p</i>) · ' + nota(t, c0) + '</span>. Lösen Sie diese Gleichung nach <span class="m"><i>p</i></span> auf.', rechnung: gl + ', also ' + n + ' = ' + bruch(W(my) + ' − ' + W(c0), W(c1) + ' − ' + W(c0)) });
+          ok = true;
+        }
       }
       continue;
     }
@@ -1089,6 +1112,7 @@ function hinweisFeld(t, f, p) {
     }
     const o = qm(ev(andereSeite(q.a.side), q.a.v));
     if (nahe(x, wert(t, o))) return 'Das ist der Wert des anderen Merkmals (' + notaM(t, o) + ').';
+    if (t.variabel && q.a.side === t.baum) return 'Dieser Wert ist nicht gegeben und lässt sich nicht direkt ablesen. Setzen Sie ihn als Variable <span class="m"><i>p</i></span> an und stellen Sie mit der Pfadadditionsregel eine Gleichung auf.';
   }
   return {
     s1: 'Auf der 1. Stufe steht der Anteil an allen. Die beiden Äste ergeben zusammen 1; der Wert steht auch am Rand der Tafel.',
