@@ -225,9 +225,13 @@ details.aufklapp > div { padding: var(--space-2) 0 0; }
 .feld { border: 2px solid var(--color-control-border); background: var(--color-surface); padding: 0 2px; }
 .feld:hover { border-color: var(--color-text-secondary); }
 .feld.bad, .slot.bad { border: 2px dashed var(--color-error); background: var(--color-error-soft); }
+.pbox { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-subtle); max-width: var(--reading-width); }
+.pbox > p:not(.unter) { margin-bottom: var(--space-2); }
 .feld.rund { border: 3px dotted var(--color-warning); background: var(--color-warning-soft); }
 .feld.tipp { border-color: var(--color-warning); box-shadow: 0 0 0 3px #F5D58C; }
 .wert.ok { border: 2px solid var(--color-success); background: var(--color-success-soft); line-height: 34px; }
+.wert.ok.term { height: auto; min-height: 38px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; white-space: normal; overflow: visible; line-height: 15px; padding: 2px; font-size: 13px; letter-spacing: -.02em; }
+@media (max-width: 599px) { .wert.ok.term { font-size: 12px; } }
 .wert.ok::after { content: " ✓"; color: var(--color-success); font: 600 .8rem var(--font-ui); }
 .wert.geg { border: 2px solid var(--color-text); background: var(--color-surface-subtle); line-height: 34px; }
 .slot { border: 2px dashed var(--color-control-border); background: var(--color-surface); padding: 0; }
@@ -662,6 +666,59 @@ function urteil(p, t, andere) {
   return 'falsch';
 }
 const FAST = new Set(['grob', 'regel', 'zwischen']);
+
+/* ---------- Terme mit einer Variablen (Aufgaben mit Ansatz über eine Variable) ----------
+   Ergebnis: { a, b, v } für a·v + b, oder { err } bei Eingaben, die kein linearer Term sind. */
+function liesTerm(raw) {
+  const s = String(raw).replace(/\s+/g, '').replace(/,/g, '.').replace(/[−–]/g, '-').replace(/[·×⋅]/g, '*').toLowerCase();
+  if (!s || !/^[0-9.a-z+\-*/()]+$/.test(s)) return { err: 'zeichen' };
+  let i = 0, vars = new Set();
+  const nl = () => { throw 'nichtlinear'; };
+  const mul = (x, y) => { if (x.a && y.a) nl(); return { a: x.a * y.b + y.a * x.b, b: x.b * y.b }; };
+  function faktor() {
+    const c = s[i];
+    if (c === '-') { i++; const x = faktor(); return { a: -x.a, b: -x.b }; }
+    if (c === '+') { i++; return faktor(); }
+    if (c === '(') { i++; const x = summe(); if (s[i] !== ')') throw 'klammer'; i++; return x; }
+    if (/[a-z]/.test(c)) { i++; vars.add(c); return { a: 1, b: 0 }; }
+    const m = s.slice(i).match(/^(\d+(\.\d*)?|\.\d+)/);
+    if (!m) throw 'form';
+    i += m[0].length; return { a: 0, b: parseFloat(m[0]) };
+  }
+  function produkt() {
+    let x = faktor();
+    for (;;) {
+      const c = s[i];
+      if (c === '*') { i++; x = mul(x, faktor()); }
+      else if (c === '/') { i++; const y = faktor(); if (y.a || y.b === 0) throw 'form'; x = { a: x.a / y.b, b: x.b / y.b }; }
+      else if (c !== undefined && /[0-9a-z(.]/.test(c)) x = mul(x, faktor());
+      else return x;
+    }
+  }
+  function summe() {
+    let x = produkt();
+    while (s[i] === '+' || s[i] === '-') { const op = s[i++]; const y = produkt(); x = op === '+' ? { a: x.a + y.a, b: x.b + y.b } : { a: x.a - y.a, b: x.b - y.b }; }
+    return x;
+  }
+  try {
+    const x = summe();
+    if (i < s.length) return { err: 'form' };
+    if (vars.size > 1) return { err: 'zwei' };
+    return { a: x.a, b: x.b, v: vars.size ? [...vars][0] : null };
+  } catch (e) { return { err: e === 'nichtlinear' ? 'nichtlinear' : 'form' }; }
+}
+const termText = raw => esc(String(raw).replace(/\s+/g, '').replace(/\*/g, '·').replace(/-/g, '−')).replace(/([+·])/g, '$1<wbr>').replace(/(\d)\(/g, '$1<wbr>(').replace(/([^(])(−)/g, '$1<wbr>$2');
+// Erwarteter Term eines Feldes, wenn P(1. Merkmal) = p gesetzt wird; null, wenn das Feld nicht linear von p abhängt
+function termSoll(t, q) {
+  const S = t.baum, x1 = ev(S, 1);
+  const mx = e => e.v === 1 ? { a: 1, b: 0 } : { a: -1, b: 1 };
+  if (q.t === 'm' && q.a.side === S) return mx(q.a);
+  if (q.t === 'c' && q.a.side === S) return { a: 0, b: wert(t, q) };
+  if (q.t === 'j') { const [x, y] = q.a.side === S ? [q.a, q.b] : [q.b, q.a]; const k = wert(t, qc(x, y)), m = mx(x); return { a: m.a * k, b: m.b * k }; }
+  if (q.t === 'm') { let a = 0, b = 0; for (const w of [1, 0]) { const j = termSoll(t, qj(ev(S, w), q.a)); a += j.a; b += j.b; } return { a, b }; }
+  return null;
+}
+const pFrage = t => qm(ev(t.baum, 1));
 const ANDERE = {};
 function andere(t, x) {
   if (!ANDERE[t.id]) { const w = []; for (const f of felder('c').concat(felder('r'))) { const v = wert(t, f.q); if (!w.some(y => Math.abs(y - v) <= 1e-9)) w.push(v); } ANDERE[t.id] = w; }
@@ -1094,6 +1151,7 @@ function schritte(t, fs, bekannteFelder) {
 
 function hinweisFeld(t, f, p) {
   const u = pruef(p, t, f.q);
+  if (u === 'form' && t.variabel) return 'Die Eingabe ist weder eine Zahl noch ein gültiger Term. Beispiele: 0,25 oder 0,96p oder 0,05(1 − p).';
   if (u === 'form') return 'Die Eingabe ist keine Zahl. Schreiben Sie zum Beispiel 0,25 oder 25 %.';
   if (u === 'gross') return 'Wahrscheinlichkeiten liegen zwischen 0 und 1. Für Prozent schreiben Sie das %-Zeichen dazu.';
   if (FAST.has(u)) return rundHinweis(u, p);
@@ -1199,7 +1257,7 @@ const HAKEN = SVG('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
 let A = null; // Zustand der offenen Aufgabe
 const gezeigt = new Set(); // Aufgaben, bei denen eine Lösung angezeigt wurde
 function neuerZustand(t) {
-  return { t, schritt: 1, wahl: null, wahlMsg: '', platz: {}, fest: {}, sel: null, platzMsg: '', werte: {}, ok: {}, bad: {}, rund: {}, msg: '', tipp: null, tippStufe: 0, lab: false,
+  return { t, schritt: 1, wahl: null, wahlMsg: '', platz: {}, fest: {}, sel: null, platzMsg: '', werte: {}, ok: {}, bad: {}, rund: {}, term: {}, pvar: null, pOk: false, pEin: '', pMsg: '', msg: '', tipp: null, tippStufe: 0, lab: false,
     start: null, ord: null, miss: {}, ziel: {},
     fragen: t.fragen.map(fr => ({ opts: mischen(optionen(t, fr.q)), notaOk: false, notaMsg: '', wahl: null, eingabe: '', fertig: false, msg: '', tipp: false, geloest: false })) };
 }
@@ -1291,7 +1349,7 @@ function zeigeAufgabe(fokus) {
       h += '</div>';
     } else {
       h += schrittKopf(3, 'Baumdiagramm und Vierfeldertafel vervollständigen', A.schritt > 3);
-      if (A.schritt === 3) h += '<p class="auftrag">' + ((A.start || t.darst) === 'tafel' ? 'Vervollständigen Sie die Vierfeldertafel und übertragen Sie die Werte in das Baumdiagramm.' : 'Vervollständigen Sie das Baumdiagramm und übertragen Sie die Werte in die Vierfeldertafel. Was im Baum fehlt, bestimmen Sie über die Tafel.') + '</p><p class="meta">Eingabe als Dezimalzahl, wo nötig auf vier Nachkommastellen gerundet. Mit der Eingabetaste prüfen Sie direkt.</p>';
+      if (A.schritt === 3) h += '<p class="auftrag">' + ((A.start || t.darst) === 'tafel' ? 'Vervollständigen Sie die Vierfeldertafel und übertragen Sie die Werte in das Baumdiagramm.' : 'Vervollständigen Sie das Baumdiagramm und übertragen Sie die Werte in die Vierfeldertafel. Was im Baum fehlt, bestimmen Sie über die Tafel.') + '</p><p class="meta">' + (t.variabel ? 'Eingabe als Dezimalzahl oder als Term mit einer Variablen, zum Beispiel 0,96p oder 0,05(1 − p).' : 'Eingabe als Dezimalzahl, wo nötig auf vier Nachkommastellen gerundet.') + ' Mit der Eingabetaste prüfen Sie direkt.</p>';
     }
     h += '<label class="schalter"><input type="checkbox" data-act="lab" id="labschalter"' + (A.lab ? ' checked' : '') + '> Bezeichnungen der Felder anzeigen</label>';
 
@@ -1303,6 +1361,13 @@ function zeigeAufgabe(fokus) {
     if (zweiAktiv) {
       h += '<div class="aktionen"><button type="button" class="btn btn-primaer" data-act="platzpruefen">Angaben prüfen</button></div><div aria-live="polite">' + A.platzMsg + '</div>';
     } else if (A.schritt === 3) {
+      if (A.pvar && !A.pOk) {
+        const v = esc(A.pvar);
+        h += '<div class="pbox"><p class="unter">Gleichung lösen</p><p>Sie rechnen mit ' + notaM(t, pFrage(t)) + ' = <span class="m"><i>' + v + '</i></span>. Stellen Sie mit der Pfadadditionsregel eine Gleichung auf, lösen Sie sie und geben Sie den Wert ein.</p>'
+          + '<div class="eingabe"><label for="pwert"><span class="m"><i>' + v + '</i></span> =</label><input id="pwert" data-act="pwert" inputmode="decimal" autocomplete="off" spellcheck="false" value="' + esc(A.pEin) + '"' + (A.pMsg.includes('fb-falsch') ? ' aria-invalid="true"' : '') + '><button type="button" class="btn btn-primaer" data-act="ppruefen">Wert prüfen</button></div><div aria-live="polite">' + A.pMsg + '</div></div>';
+      } else if (A.pvar && A.pOk) {
+        h += fb('gut', 'Gleichung gelöst: ' + esc(A.pvar) + ' = ' + fmt(wert(t, pFrage(t))) + '.', '<p>Die Terme mit <span class="m"><i>' + esc(A.pvar) + '</i></span> sind jetzt durch Zahlen ersetzt.</p>');
+      }
       h += '<div class="aktionen"><button type="button" class="btn btn-primaer" data-act="pruefen">Werte prüfen</button><button type="button" class="btn btn-sekundaer" data-act="tipp">' + (A.tipp && A.tippStufe === 1 ? 'Rechnung anzeigen' : 'Hinweis anzeigen') + '</button></div>';
       h += '<div aria-live="polite">' + A.msg + tippHTML() + '</div>';
     } else {
@@ -1361,13 +1426,23 @@ function zelleHTML(t, f) {
     if (p !== undefined) return '<button type="button" class="slot belegt' + bad + '" data-act="slot" data-id="' + f.id + '" id="sl-' + f.id + '" aria-label="' + ort(t, f) + ': ' + fmt(wert(t, t.gegeben[p].q)) + (bad ? ', passt nicht' : '') + ', antippen zum Entfernen">' + fmtW(wert(t, t.gegeben[p].q)) + '</button>';
     return '<button type="button" class="slot' + (A.sel !== null ? ' bereit' : '') + (A.ziel[f.id] ? ' ziel' : '') + '" data-act="slot" data-id="' + f.id + '" id="sl-' + f.id + '" aria-label="' + ort(t, f) + ': leer' + (A.ziel[f.id] ? ', markiert' : '') + '"></button>';
   }
+  if (A.term[f.id] && !A.pOk && A.schritt < 4) return '<span class="wert ok term">' + termText(A.term[f.id]) + '</span>';
   if (A.ok[f.id] || A.schritt >= 4) return '<span class="wert ok">' + fmtW(wert(t, f.q)) + '</span>';
   const cls = (A.bad[f.id] ? ' bad' : A.rund[f.id] ? ' rund' : '') + (A.tipp && A.tipp.f.id === f.id ? ' tipp' : '');
-  return '<input class="feld' + cls + '" id="in-' + f.id + '" data-act="feld" data-id="' + f.id + '" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="' + ort(t, f) + (A.rund[f.id] ? ', genauer runden' : '') + '"' + (A.bad[f.id] ? ' aria-invalid="true"' : '') + ' value="' + esc(A.werte[f.id] || '') + '">';
+  return '<input class="feld' + cls + '" id="in-' + f.id + '" data-act="feld" data-id="' + f.id + '" inputmode="' + (t.variabel ? 'text' : 'decimal') + '" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="' + ort(t, f) + (A.rund[f.id] ? ', genauer runden' : '') + '"' + (A.bad[f.id] ? ' aria-invalid="true"' : '') + ' value="' + esc(A.werte[f.id] || '') + '">';
+}
+function varTipp(t) {
+  const v = '<i>' + esc(A.pvar) + '</i>', S = t.baum, o = andereSeite(S);
+  const g = t.gegeben.find(g => g.q.t === 'm' && g.q.a.side === o), y = g ? g.q.a : ev(o, 1);
+  const c1 = qc(ev(S, 1), y), c0 = qc(ev(S, 0), y);
+  return { spezial: true, f: { id: '__p' },
+    regel: 'Am Pfadende steht das Produkt der Astwerte, zum Beispiel <span class="m">' + v + ' · ' + fmt(wert(t, c1)) + '</span>. Die beiden Pfade, die zu <span class="m">' + sym(t, y) + '</span> führen, ergeben zusammen ' + notaM(t, qm(y)) + '. Daraus erhalten Sie eine Gleichung für <span class="m">' + v + '</span>.',
+    rechnung: '<span class="m">' + fmt(wert(t, qm(y))) + ' = ' + v + ' · ' + fmt(wert(t, c1)) + ' + (1 − ' + v + ') · ' + fmt(wert(t, c0)) + '</span>. Multiplizieren Sie aus, fassen Sie zusammen und lösen Sie nach <span class="m">' + v + '</span> auf.' };
 }
 function tippHTML() {
   if (!A.tipp) return '';
   const s = A.tipp, t = A.t;
+  if (s.spezial) return fb('hinweis', 'Denkanstoß', '<p>' + s.regel + '</p>') + (A.tippStufe >= 2 ? fb('loesung', 'Gleichung', '<p>' + s.rechnung + '</p>') : '');
   let h = fb('hinweis', 'Denkanstoß', '<p>Bestimmen Sie als Nächstes ' + notaM(t, s.f.art === 'innen' ? notaJT(t, s.f.q) : s.f.q) + ' (' + ort(t, s.f) + ', markiert).</p><p>' + s.regel + '</p>');
   if (A.tippStufe >= 2) h += fb('loesung', 'Rechnung', '<p>' + s.rechnung + '</p>');
   return h;
@@ -1490,7 +1565,14 @@ document.getElementById('v-aufgabe').addEventListener('click', e => {
     return;
   }
   if (act === 'pruefen') { pruefeFelder(); return; }
+  if (act === 'ppruefen') { pruefeP(); return; }
   if (act === 'tipp') {
+    if (A.pvar && !A.pOk) {
+      if (A.tipp && A.tipp.spezial && A.tippStufe === 1) A.tippStufe = 2;
+      else { A.tipp = varTipp(t); A.tippStufe = 1; }
+      zeigeAufgabe('pwert');
+      return;
+    }
     const bek = new Set(Object.keys(A.fest).concat(Object.keys(A.ok)));
     const s = schritte(t, A.fs, bek);
     if (!s.length) return;
@@ -1521,6 +1603,7 @@ document.getElementById('v-aufgabe').addEventListener('input', e => {
   if (!A) return;
   if (el.dataset.act === 'feld') A.werte[el.dataset.id] = el.value;
   if (el.dataset.act === 'ant') A.fragen[+el.dataset.f].eingabe = el.value;
+  if (el.dataset.act === 'pwert') A.pEin = el.value;
 });
 document.getElementById('v-aufgabe').addEventListener('change', e => {
   if (e.target.dataset.act === 'lab' && A) { A.lab = e.target.checked; zeigeAufgabe('labschalter'); }
@@ -1530,6 +1613,7 @@ document.getElementById('v-aufgabe').addEventListener('keydown', e => {
   const el = e.target;
   if (el.dataset.act === 'feld') { e.preventDefault(); pruefeFelder(el.id); }
   if (el.dataset.act === 'ant') { e.preventDefault(); pruefeAntwort(+el.dataset.f); }
+  if (el.dataset.act === 'pwert') { e.preventDefault(); pruefeP(); }
 });
 
 function pruefeFelder(fokusId) {
@@ -1539,15 +1623,29 @@ function pruefeFelder(fokusId) {
   A.bad = {}; A.rund = {};
   for (const f of A.fs) {
     if (A.fest[f.id] !== undefined || A.ok[f.id]) continue;
-    const p = lies(A.werte[f.id] || '');
+    let p = lies(A.werte[f.id] || '');
     if (!p) { leer++; continue; }
+    if (p.err && t.variabel) {
+      const tm = liesTerm(A.werte[f.id]);
+      if (!tm.err && tm.v === null) p = { v: tm.b, pc: false, dez: Infinity };   // Rechenausdruck ohne Variable
+      else if (!tm.err) {
+        const soll = termSoll(t, f.q);
+        if (A.pvar && tm.v !== A.pvar) { A.bad[f.id] = true; fehler.push('<li>' + ort(t, f) + ': Verwenden Sie überall dieselbe Variable <span class="m"><i>' + esc(A.pvar) + '</i></span>.</li>'); continue; }
+        if (soll && Math.abs(tm.a - soll.a) < 1e-6 && Math.abs(tm.b - soll.b) < 1e-6 && soll.a !== 0) {
+          A.ok[f.id] = true; A.term[f.id] = A.werte[f.id]; if (!A.pvar) A.pvar = tm.v; neuOk++; continue;
+        }
+        A.bad[f.id] = true; fehler.push('<li>' + ort(t, f) + ': ' + termHinweis(t, f, tm) + '</li>'); continue;
+      } else if (tm.err === 'nichtlinear' || tm.err === 'zwei') {
+        A.bad[f.id] = true; fehler.push('<li>' + ort(t, f) + ': ' + (tm.err === 'zwei' ? 'Rechnen Sie mit nur einer Variablen.' : 'Hier entsteht kein Produkt aus zwei Variablen. Prüfen Sie Ihren Term.') + '</li>'); continue;
+      }
+    }
     const u = pruef(p, t, f.q);
     if (u === 'ok') { A.ok[f.id] = true; neuOk++; }
     else if (FAST.has(u)) { A.rund[f.id] = true; fast.push('<li>' + ort(t, f) + ': ' + rundHinweis(u, p) + '</li>'); }
     else { A.bad[f.id] = true; fehler.push('<li>' + ort(t, f) + ': ' + hinweisFeld(t, f, p) + '</li>'); }
   }
   if (A.tipp && A.ok[A.tipp.f.id]) { A.tipp = null; A.tippStufe = 0; }
-  const fertig = A.fs.every(f => A.fest[f.id] !== undefined || A.ok[f.id]);
+  const fertig = A.fs.every(f => A.fest[f.id] !== undefined || A.ok[f.id]) && (!A.pvar || A.pOk);
   if (fertig) {
     A.schritt = 4; A.tipp = null; A.msg = '';
     zeigeAufgabe('opt0_0');
@@ -1557,11 +1655,34 @@ function pruefeFelder(fokusId) {
   if (neuOk) m += fb('gut', neuOk + (neuOk === 1 ? ' Wert ist' : ' Werte sind') + ' richtig.', '<p>Richtige Werte sind mit ✓ markiert.</p>');
   if (fehler.length) m += fb('falsch', fehler.length === 1 ? 'Ein Wert stimmt noch nicht.' : fehler.length + ' Werte stimmen noch nicht.', '<p>Die Felder sind gestrichelt rot umrandet.</p><ul>' + fehler.join('') + '</ul>');
   if (fast.length) m += fb('hinweis', fast.length === 1 ? 'Ein Wert ist fast richtig.' : fast.length + ' Werte sind fast richtig.', '<p>Die Felder sind gelb gepunktet umrandet. Es fehlt nur die genaue Rundung.</p><ul>' + fast.join('') + '</ul>');
+  if (!leer && !fehler.length && !fast.length && A.pvar && !A.pOk) m += fb('info', 'Alle Terme stehen richtig.', '<p>Lösen Sie jetzt die Gleichung und geben Sie den Wert für <span class="m"><i>' + esc(A.pvar) + '</i></span> ein.</p>');
   if (leer) m += fb('info', 'Noch ' + leer + (leer === 1 ? ' Feld ist' : ' Felder sind') + ' leer.', '');
   A.msg = m;
   let ziel = fokusId && document.getElementById(fokusId) && !A.ok[fokusId.slice(3)] ? fokusId : null;
+  if (!ziel && A.pvar && !A.pOk && !leer && !fehler.length && !fast.length) ziel = 'pwert';
   if (!ziel) { const f = A.fs.find(f => A.bad[f.id]) || A.fs.find(f => A.rund[f.id]) || A.fs.find(f => A.fest[f.id] === undefined && !A.ok[f.id]); if (f) ziel = 'in-' + f.id; }
   zeigeAufgabe(ziel);
+}
+function termHinweis(t, f, tm) {
+  const v = '<span class="m"><i>' + esc(tm.v) + '</i></span>';
+  if (f.q.t === 'm' && f.q.a.side === t.baum) return f.q.a.v === 1 ? 'Setzen Sie hier die Variable selbst ein, zum Beispiel ' + v + '.' : 'Die beiden Äste ergeben zusammen 1. Am anderen Ast steht ' + v + ', hier also 1 minus diesen Wert.';
+  if (f.q.t === 'c') return 'Am Ast der 2. Stufe steht eine Zahl, kein Term mit ' + v + '. Die Astwerte sind gegeben oder ergänzen sich zu 1.';
+  if (f.q.t === 'j') return 'Der Term stimmt noch nicht. Am Pfadende steht das Produkt der Astwerte: Wert der 1. Stufe mal Astwert der 2. Stufe. Setzen Sie Klammern, wo nötig.';
+  return 'Der Term stimmt noch nicht. Die Randsumme ist die Summe der beiden inneren Felder der Zeile bzw. Spalte.';
+}
+function pruefeP() {
+  const t = A.t, p = lies(A.pEin), q = pFrage(t);
+  if (!p) { A.pMsg = fb('info', 'Bitte geben Sie einen Wert ein.', ''); zeigeAufgabe('pwert'); return; }
+  const u = pruef(p, t, q);
+  if (u === 'ok') { A.pOk = true; A.pMsg = ''; A.tipp = null; A.tippStufe = 0; pruefeFelder(); return; }
+  if (FAST.has(u)) A.pMsg = fb('hinweis', 'Fast richtig.', '<p>' + rundHinweis(u, p) + '</p>');
+  else if (u === 'form') A.pMsg = fb('falsch', 'Noch nicht.', '<p>Geben Sie hier eine Zahl ein, zum Beispiel 0,25.</p>');
+  else {
+    const y = qm(ev(andereSeite(t.baum), 1)), y0 = qm(ev(andereSeite(t.baum), 0));
+    const h = (nahe(p.v, wert(t, y)) || nahe(p.v, wert(t, y0))) ? 'Das ist der Gesamtanteil des anderen Merkmals. Gesucht ist ' + notaM(t, q) + '.' : 'Setzen Sie die beiden Pfade, die zum gegebenen Gesamtanteil führen, gleich diesem Wert. Multiplizieren Sie aus und lösen Sie nach <span class="m"><i>' + esc(A.pvar) + '</i></span> auf.';
+    A.pMsg = fb('falsch', 'Noch nicht.', '<p>' + h + '</p>');
+  }
+  zeigeAufgabe('pwert');
 }
 function nachAntwort() {
   const t = A.t;
@@ -1587,7 +1708,7 @@ const SPEICHER = 'mathe-applets/stochastik/bedingte-wahrscheinlichkeit';
 let speichernAn = false, ZUST = {}, zuletzt = null;
 function packe(a) {
   const o = {};
-  for (const k of ['schritt', 'wahl', 'start', 'wahlMsg', 'platz', 'fest', 'platzMsg', 'werte', 'ok', 'bad', 'rund', 'msg', 'lab', 'ord', 'miss', 'ziel']) o[k] = a[k];
+  for (const k of ['schritt', 'wahl', 'start', 'wahlMsg', 'platz', 'fest', 'platzMsg', 'werte', 'ok', 'bad', 'rund', 'term', 'pvar', 'pOk', 'pEin', 'pMsg', 'msg', 'lab', 'ord', 'miss', 'ziel']) o[k] = a[k];
   o.fragen = a.fragen.map(z => Object.assign({}, z, { opts: z.opts.map(key) }));
   return o;
 }
@@ -1595,7 +1716,7 @@ function entpacke(t, o) {
   try {
     const a = neuerZustand(t);
     Object.assign(a, o, { t, tipp: null, tippStufe: 0, sel: null });
-    if (!a.rund || typeof a.rund !== 'object') a.rund = {};
+    for (const k of ['rund', 'term']) if (!a[k] || typeof a[k] !== 'object') a[k] = {};
     a.fragen = t.fragen.map((fr, i) => {
       const f = o.fragen[i], moegl = optionen(t, fr.q);
       const opts = f.opts.map(k => moegl.find(q => key(q) === k));
