@@ -150,10 +150,12 @@ main:focus { outline: none; }
 .karte-kopf { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--color-text-secondary); }
 .definition { background: var(--color-primary-soft); border-color: #CCD3F7; }
 .definition .karte-kopf { color: var(--color-primary-hover); }
-.erkunden { background: var(--color-warning-soft); border-color: #EBCF8E; }
-.erkunden .karte-kopf { color: #8A5A00; }
-.merke { background: var(--color-success-soft); border-color: #B9DEC6; }
-.merke .karte-kopf { color: #1B6E3A; }
+/* Erkunden neutral, damit grüne, rote und gelbe Rückmeldungen darin klar hervortreten;
+   Merke weiß mit dunklem Balken, damit es nicht wie die Rückmeldung „Richtig“ aussieht */
+.erkunden { background: var(--color-surface-subtle); border-color: #C9D2E3; }
+.erkunden .karte-kopf { color: #3D4A63; }
+.merke { background: var(--color-surface); border-color: #C9D2E3; border-left: 6px solid #1E2A44; }
+.merke .karte-kopf { color: #1E2A44; font-weight: 700; }
 .weiterdenken { background: #E6F5F6; border-color: #9CD0D6; }
 .weiterdenken .karte-kopf { color: #0E6670; }
 .beispiel { background: var(--color-surface-subtle); }
@@ -368,31 +370,29 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
 #g7-def-baum .wert { font-size: 13px; white-space: nowrap; }
 
 /* Pfadfarben: Pfad im Baum und zugehöriges inneres Feld der Tafel */
-.baum line.pf1 { stroke: #2F5DB3; stroke-width: 4; } .baum line.pf2 { stroke: #D9711C; stroke-width: 4; }
-.baum line.pf3 { stroke: #1B7F4B; stroke-width: 4; } .baum line.pf4 { stroke: #7B3FB5; stroke-width: 4; }
+.baum line.pf1 { stroke: #2F5DB3; stroke-width: 4; } .baum line.pf2 { stroke: #B0307A; stroke-width: 4; }
+.baum line.pf3 { stroke: #8A5A2B; stroke-width: 4; } .baum line.pf4 { stroke: #7B3FB5; stroke-width: 4; }
 .wert.pf1 { border: 2px solid #2F5DB3; background: #EEF3FC; color: #1E3F80; }
-.wert.pf2 { border: 2px solid #D9711C; background: #FDF1E6; color: #8A4510; }
-.wert.pf3 { border: 2px solid #1B7F4B; background: #EAF7EF; color: #135C36; }
+.wert.pf2 { border: 2px solid #B0307A; background: #FBEAF3; color: #8A2361; }
+.wert.pf3 { border: 2px solid #8A5A2B; background: #F6EFE7; color: #5E3B19; }
 .wert.pf4 { border: 2px solid #7B3FB5; background: #F4EDFA; color: #5A2C86; }
 .pfpunkt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
-.pfpunkt.pf1 { background: #2F5DB3; } .pfpunkt.pf2 { background: #D9711C; } .pfpunkt.pf3 { background: #1B7F4B; } .pfpunkt.pf4 { background: #7B3FB5; }
+.pfpunkt.pf1 { background: #2F5DB3; } .pfpunkt.pf2 { background: #B0307A; } .pfpunkt.pf3 { background: #8A5A2B; } .pfpunkt.pf4 { background: #7B3FB5; }
 .bsp-g7 { min-width: 0; }
 .ausruf-g7 { font-size: 1.25rem; line-height: 1.45; }
 @media (min-width: 900px) { #g7-bsp { row-gap: 0; } #g7-bsp .bsp-g7 { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; } #g7-bsp .bsp-g7 > * { align-self: start; } }
 #g7-bsp .wert.blau { border: 2px solid #2F5DB3; color: #1E3F80; background: #EEF3FC; }
 #g7-bsp .wert.orange { border: 2px solid #D9711C; color: #8A4510; background: #FDF1E6; }
-#g7-bsp .wert.gruen { border: 2px solid #1B7F4B; color: #135C36; background: #EAF7EF; }
+#g7-bsp .wert.gruen { border: 2px solid #8A5A2B; color: #5E3B19; background: #F6EFE7; }
 #g7-bsp .wert.violett { border: 2px solid #7B3FB5; color: #5A2C86; background: #F4EDFA; }
 #g7-bsp .blau { color: #2F5DB3; font-weight: 600; } #g7-bsp .orange { color: #8A4510; font-weight: 600; }
-#g7-bsp .gruen { color: #1B7F4B; font-weight: 600; } #g7-bsp .violett { color: #7B3FB5; font-weight: 600; }
+#g7-bsp .gruen { color: #7A4E22; font-weight: 600; } #g7-bsp .violett { color: #7B3FB5; font-weight: 600; }
 
 .bspbaum-g7 { max-width: 640px; margin-top: var(--space-3); }
-.exk-marke { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #FDECEC; border: 1px solid #E8AAAA; color: #B3261E; font-size: 12px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
+.exk-marke { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: #1E2A44; border: 1px solid #1E2A44; color: #FFFFFF; font-size: 12px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
 .exk-hinweis { margin: 0 0 var(--space-3); }
 .exk-hinweis .exk-marke { margin: 0 6px 0 0; }
 
-.karte.rot-g7 { background: #FDECEC; border-color: #E8AAAA; }
-.karte.rot-g7 .karte-kopf { color: #B3261E; }
 #g7-def-baum svg line.blau, #g7-bsp-baum svg line.blau { stroke: #2F5DB3; stroke-width: 3.5; }
 #g7-def-baum svg line.orange, #g7-bsp-baum svg line.orange { stroke: #D9711C; stroke-width: 3.5; }
 #g7-def-baum .wert.blau, #g7-bsp-baum .wert.blau { border: 2px solid #2F5DB3; color: #1E3F80; }
@@ -402,7 +402,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
 .summe-g7 p:last-child { margin: var(--space-2) 0 0; }
 .summe-g7 .blau { color: #2F5DB3; font-weight: 600; }
 .summe-g7 .orange { color: #8A4510; font-weight: 600; }
-.summe-g7 .gruen, .f-g7 .gruen { color: #1B7F4B; font-weight: 700; }
+.summe-g7 .gruen, .f-g7 .gruen { color: #7A4E22; font-weight: 700; }
 .f-g7 .blau { color: #2F5DB3; } .f-g7 .orange { color: #8A4510; }
 .summe-g7 .m { white-space: normal; }
 
@@ -665,7 +665,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
   <section class="karte erkunden" aria-labelledby="g7-ent">
     <p class="karte-kopf">Erkunden</p>
     <h2 id="g7-ent">Erkennen am Baum und an der Vierfeldertafel</h2>
-    <p class="auftrag">Schalten Sie zwischen den beiden Beispielen um. Vergleichen Sie die blau und orange markierten Äste zu <span class="m"><i>S</i></span> bzw. <span class="m"><i>T</i></span> mit dem grünen Gesamtwert darunter.</p>
+    <p class="auftrag">Schalten Sie zwischen den beiden Beispielen um. Vergleichen Sie die blau und orange markierten Äste zu <span class="m"><i>S</i></span> bzw. <span class="m"><i>T</i></span> mit dem braunen Gesamtwert darunter.</p>
     <div class="chips" id="g7-wahl" role="group" aria-label="Beispiel wählen"></div>
     <label class="schalter"><input type="checkbox" id="g7-lab"> Bezeichnungen der Felder anzeigen</label>
     <div class="bspbaum-g7"><div id="g7-bsp-baum"></div><div class="summe-g7" id="g7-summe" aria-live="polite"></div></div>
@@ -704,7 +704,7 @@ table.lesen { border-collapse: collapse; width: 100%; font-size: 15px; line-heig
   </section>
   <section class="karte beispiel" aria-labelledby="g6-ein">
     <p class="karte-kopf" id="g6-ein">Eingabe</p>
-    <p>Als Dezimalzahl (<span class="m">0,25</span>) oder in Prozent mit Prozentzeichen (<span class="m">25&nbsp;%</span>). Auch Rechenausdrücke wie <span class="m">1 − 0,3</span> oder <span class="m">0,4 · 0,7</span> sind möglich. Gerundete Werte werden als richtig gewertet, wenn sie richtig gerundet sind und mindestens zwei von null verschiedene Ziffern haben.</p>
+    <p>Als Dezimalzahl (<span class="m">0,25</span>) oder in Prozent mit Prozentzeichen (<span class="m">25&nbsp;%</span>). Auch Rechenausdrücke wie <span class="m">1 − 0,3</span> oder <span class="m">0,4 · 0,7</span> sind möglich. Runden Sie, wo nötig, auf vier Nachkommastellen (in Prozent: zwei Nachkommastellen).</p>
   </section>
 </div>
 
@@ -776,11 +776,11 @@ function urteil(p, t, andere) {
   if (andere && andere.some(w => Math.abs(p.v - w) <= TOL)) return 'falsch';
   const k = p.dez;
   if (k >= 1 && isFinite(k)) {
-    // richtig auf weniger Stellen gerundet: gilt als richtig, wenn mindestens zwei geltende Ziffern dastehen
+    // richtig auf weniger als vier Stellen gerundet: noch nicht richtig, Hinweis auf vier Nachkommastellen
     const f = Math.pow(10, k), g = Math.round(t * f + 1e-7) / f;   // + 1e-7 gegen Gleitkommafehler (0,285 · 100 = 28,4999…)
-    if (g !== 0 && Math.abs(p.v - g) < e) return geltend(p.v, k) >= 2 ? 'ok' : 'grob';
+    if (k < 4 && g !== 0 && Math.abs(p.v - g) < e) return 'grob';
   }
-  if (k >= 1 && k <= 4) {
+  if (k >= 2 && k <= 4) {
     // letzte Stelle falsch gerundet oder abgeschnitten: nur der andere Nachbarwert auf k Stellen zählt,
     // und nur, wenn der genaue Wert überhaupt mehr Stellen hat (0,39 statt 0,4 ist kein Rundungsfehler)
     const f = Math.pow(10, k), x = t * f;
@@ -855,9 +855,10 @@ function andere(t, x) {
 }
 const pruef = (p, t, q) => { const x = wert(t, q); return urteil(p, x, andere(t, x)); };
 function rundHinweis(u, p) {
-  if (u === 'grob') return 'Richtig gerundet, aber zu ungenau. Geben Sie mindestens zwei von null verschiedene Ziffern an.';
-  if (u === 'regel') return 'Fast richtig, nur die letzte Stelle ist falsch gerundet. Ist die nächste Ziffer 5 oder größer, wird aufgerundet, sonst abgerundet.';
-  return 'Ihr Ergebnis weicht nur leicht ab. Vermutlich haben Sie mit gerundeten Zwischenwerten gerechnet. Rechnen Sie mit ungerundeten Werten weiter, zum Beispiel als Rechenausdruck.';
+  const vier = 'auf vier Nachkommastellen' + (p && p.pc ? ' (in Prozent: zwei Nachkommastellen)' : '');
+  if (u === 'grob') return 'Der Wert ist noch nicht richtig gerundet: Es fehlen Nachkommastellen. Runden Sie ' + vier + '.';
+  if (u === 'regel') return 'Der Wert ist noch nicht richtig gerundet: Die letzte Stelle stimmt nicht' + (p && p.dez < 4 ? ', und es fehlen Nachkommastellen' : '') + '. Runden Sie ' + vier + '. Ist die nächste Ziffer 5 oder größer, wird aufgerundet, sonst abgerundet.';
+  return 'Ihr Ergebnis weicht nur leicht ab. Vermutlich haben Sie mit gerundeten Zwischenwerten gerechnet. Rechnen Sie mit ungerundeten Werten weiter, zum Beispiel als Rechenausdruck, und runden Sie erst das Ergebnis ' + vier + '.';
 }
 const nahe = (x, y) => Math.abs(x - y) <= TOL;
 
@@ -1575,7 +1576,7 @@ function zeigeAufgabe(fokus) {
       h += '</div>';
     } else {
       h += schrittKopf(3, 'Baumdiagramm und Vierfeldertafel vervollständigen', A.schritt > 3);
-      if (A.schritt === 3) h += '<p class="auftrag">' + ((A.start || t.darst) === 'tafel' ? 'Vervollständigen Sie die Vierfeldertafel und übertragen Sie die Werte in das Baumdiagramm.' : 'Vervollständigen Sie das Baumdiagramm und übertragen Sie die Werte in die Vierfeldertafel. Was im Baum fehlt, bestimmen Sie über die Tafel.') + '</p><p class="meta">' + (t.variabel ? 'Eingabe als Dezimalzahl oder als Term mit einer Variablen, zum Beispiel 0,96p oder 0,05(1 − p).' : 'Eingabe als Dezimalzahl, in Prozent oder als Rechenausdruck.') + ' Mit der Eingabetaste prüfen Sie direkt. Sobald ' + ((A.start || t.darst) === 'tafel' ? 'die Vierfeldertafel' : 'das Baumdiagramm') + ' vollständig ist, können Sie das Übertragen überspringen.</p>';
+      if (A.schritt === 3) h += '<p class="auftrag">' + ((A.start || t.darst) === 'tafel' ? 'Vervollständigen Sie die Vierfeldertafel und übertragen Sie die Werte in das Baumdiagramm.' : 'Vervollständigen Sie das Baumdiagramm und übertragen Sie die Werte in die Vierfeldertafel. Was im Baum fehlt, bestimmen Sie über die Tafel.') + '</p><p class="meta">' + (t.variabel ? 'Eingabe als Dezimalzahl oder als Term mit einer Variablen, zum Beispiel 0,96p oder 0,05(1 − p).' : 'Eingabe als Dezimalzahl, in Prozent oder als Rechenausdruck, wo nötig auf vier Nachkommastellen gerundet.') + ' Mit der Eingabetaste prüfen Sie direkt. Sobald ' + ((A.start || t.darst) === 'tafel' ? 'die Vierfeldertafel' : 'das Baumdiagramm') + ' vollständig ist, können Sie das Übertragen überspringen.</p>';
     }
     h += '<label class="schalter"><input type="checkbox" data-act="lab" id="labschalter"' + (A.lab ? ' checked' : '') + '> Bezeichnungen der Felder anzeigen</label>';
 
@@ -1607,7 +1608,7 @@ function zeigeAufgabe(fokus) {
 
   if (A.schritt >= 4) {
     h += '<section class="karte schritt-karte ' + (alleFertig ? 'erledigt' : 'aktiv') + '">' + schrittKopf(4, 'Fragen beantworten', alleFertig);
-    h += '<p class="auftrag">Wählen Sie zuerst die passende Schreibweise. Geben Sie dann den Wert ein.</p><p class="meta">Als Dezimalzahl, in Prozent oder als Rechenausdruck, zum Beispiel 0,0625, 6,25&nbsp;% oder 0,25 · 0,25.</p>';
+    h += '<p class="auftrag">Wählen Sie zuerst die passende Schreibweise. Geben Sie dann den Wert ein.</p><p class="meta">Als Dezimalzahl, in Prozent oder als Rechenausdruck, zum Beispiel 0,0625, 6,25&nbsp;% oder 0,25 · 0,25. Wo nötig auf vier Nachkommastellen runden.</p>';
     t.fragen.forEach((fr, i) => {
       const z = A.fragen[i], bu = String.fromCharCode(97 + i);
       if (fr.q.t === 'u') {
